@@ -161,6 +161,51 @@ namespace FixNear.Features.Payments.Controllers
                 })
             };
         }
+        // ============================================
+        // TECHNICIAN - XEM THANH TOAN THEO CONG VIEC
+        // ============================================
 
+        [HttpGet("~/api/technician/repairs/{repairRequestId:int}/payment")]
+        [Authorize(Roles = "3")]
+        public async Task<IActionResult> GetTechnicianPayment(
+            int repairRequestId)
+        {
+            var userIdText = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdText, out int userId))
+            {
+                return Unauthorized(new
+                {
+                    message = "Tài khoản không hợp lệ"
+                });
+            }
+
+            var result = await _paymentService
+                .GetByRepairRequestForTechnicianAsync(
+                    repairRequestId,
+                    userId);
+
+            return result.Status switch
+            {
+                GetPaymentStatus.Success =>
+                    Ok(new
+                    {
+                        message = "Lấy thông tin thanh toán thành công",
+                        data = result.Data
+                    }),
+
+                GetPaymentStatus.NotFound =>
+                    NotFound(new
+                    {
+                        message = "Chưa có thanh toán hoặc không có quyền xem"
+                    }),
+
+                _ => StatusCode(500, new
+                {
+                    message = "Lỗi xử lý xem thanh toán"
+                })
+            };
+        }
     }
 }
