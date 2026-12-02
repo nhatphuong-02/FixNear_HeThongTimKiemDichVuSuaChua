@@ -1,5 +1,5 @@
-
 package com.example.fixnear.ui.manager
+
 
 import android.app.Dialog
 import android.graphics.Typeface
@@ -29,6 +29,8 @@ import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
+import com.example.fixnear.data.model.UpdateServicePriceRequest
+import com.example.fixnear.data.model.UpdateShopServiceRequest
 
 class ShopServicesActivity : AppCompatActivity() {
 
@@ -447,9 +449,39 @@ class ShopServicesActivity : AppCompatActivity() {
                         )
                     }.joinToString("\n")
 
-                    serviceList.addView(
-                        createDataCard(name, detail)
-                    )
+
+                    val card = createDataCard(name, detail)
+
+                    if (shopServiceId > 0) {
+                        val editButton = TextView(this@ShopServicesActivity).apply {
+                            text = "✎  Sửa dịch vụ"
+                            textSize = 14f
+                            setTextColor(caramel)
+                            setTypeface(null, Typeface.BOLD)
+                            gravity = Gravity.CENTER
+                            isClickable = true
+                            isFocusable = true
+
+                            background = GradientDrawable().apply {
+                                setColor(0xFF302925.toInt())
+                                cornerRadius = dp(12).toFloat()
+                            }
+
+                            setOnClickListener {
+                                showEditServiceDialog(item)
+                            }
+                        }
+
+                        card.addView(
+                            editButton,
+                            LinearLayout.LayoutParams(-1, dp(44)).apply {
+                                topMargin = dp(14)
+                            }
+                        )
+                    }
+
+                    serviceList.addView(card)
+
                 }
 
             } catch (e: Exception) {
@@ -538,9 +570,41 @@ class ShopServicesActivity : AppCompatActivity() {
                         )
                     }.joinToString("\n")
 
-                    priceList.addView(
-                        createDataCard(name, detail)
-                    )
+
+                    val card = createDataCard(name, detail)
+
+                    val servicePriceId = getInt(item, "servicePriceId")
+
+                    if (servicePriceId > 0) {
+                        val editButton = TextView(this@ShopServicesActivity).apply {
+                            text = "✎  Sửa giá"
+                            textSize = 14f
+                            setTextColor(caramel)
+                            setTypeface(null, Typeface.BOLD)
+                            gravity = Gravity.CENTER
+                            isClickable = true
+                            isFocusable = true
+
+                            background = GradientDrawable().apply {
+                                setColor(0xFF302925.toInt())
+                                cornerRadius = dp(12).toFloat()
+                            }
+
+                            setOnClickListener {
+                                showEditPriceDialog(item)
+                            }
+                        }
+
+                        card.addView(
+                            editButton,
+                            LinearLayout.LayoutParams(-1, dp(44)).apply {
+                                topMargin = dp(14)
+                            }
+                        )
+                    }
+
+                    priceList.addView(card)
+
                 }
 
             } catch (e: Exception) {
@@ -872,22 +936,66 @@ class ShopServicesActivity : AppCompatActivity() {
     // THÊM DỊCH VỤ
     // =====================================================
 
+
     private fun showAddServiceDialog() {
 
-        val container = createDialogContent()
+        if (shopId <= 0 || managerId <= 0 || token.isBlank()) {
+            toast("Chưa tải xong thông tin cửa hàng.")
+            return
+        }
+
+        data class ServiceChoice(
+            val serviceId: Int,
+            val serviceName: String,
+            val categoryName: String,
+            val reactivation: Boolean
+        )
+
         val dialog = Dialog(this)
+        val container = createDialogContent()
 
         addTitle(
             container,
             "Thêm dịch vụ",
-            "Chọn mã dịch vụ từ danh mục hệ thống"
+            "Chọn dịch vụ có sẵn từ danh mục hệ thống"
         )
 
-        val serviceId = addInput(
-            container,
-            "Mã dịch vụ",
-            "Nhập ServiceId",
-            numeric = true
+        container.addView(
+            TextView(this).apply {
+                text = "Dịch vụ"
+                textSize = 13f
+                setTextColor(brown)
+                setTypeface(null, Typeface.BOLD)
+            },
+            LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = dp(15)
+            }
+        )
+
+        val selector = TextView(this).apply {
+            text = "Đang tải danh mục..."
+            textSize = 14f
+            setTextColor(cream)
+            gravity = Gravity.CENTER_VERTICAL
+
+            setPadding(dp(14), 0, dp(14), 0)
+
+            background = GradientDrawable().apply {
+                setColor(0xFF302925.toInt())
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), caramel)
+            }
+
+            isClickable = false
+            isFocusable = true
+            alpha = 0.6f
+        }
+
+        container.addView(
+            selector,
+            LinearLayout.LayoutParams(-1, dp(52)).apply {
+                topMargin = dp(8)
+            }
         )
 
         val description = addInput(
@@ -896,24 +1004,281 @@ class ShopServicesActivity : AppCompatActivity() {
             "Không bắt buộc"
         )
 
+        var choices = emptyList<ServiceChoice>()
+        var selected: ServiceChoice? = null
+
         addButtons(
             container,
             dialog,
             "Lưu dịch vụ"
         ) {
-            val id = serviceId.text.toString()
-                .trim().toIntOrNull()
+            val service = selected
 
-            if (id == null || id <= 0) {
-                serviceId.error = "Mã dịch vụ không hợp lệ"
-                serviceId.requestFocus()
+            if (service == null) {
+                toast("Vui lòng chọn một dịch vụ.")
                 return@addButtons
             }
 
+            val note = description.text.toString().trim()
+
+            // Backend tự xử lý:
+            // - Chưa có: INSERT ShopService
+            // - Đã tạm ngừng: kích hoạt lại bản ghi cũ
             saveShopService(
-                serviceId = id,
-                description = description.text.toString()
-                    .trim().ifBlank { null },
+                serviceId = service.serviceId,
+                description = note.ifBlank { null },
+                dialog = dialog
+            )
+        }
+
+        // Mở danh sách khi chạm vào ô chọn
+        selector.setOnClickListener {
+
+            if (choices.isEmpty()) {
+                toast("Không có dịch vụ khả dụng.")
+                return@setOnClickListener
+            }
+
+            val pickDialog = Dialog(this)
+            val pickContent = createDialogContent()
+
+            addTitle(
+                pickContent,
+                "Chọn dịch vụ",
+                "Chọn dịch vụ muốn cung cấp tại cửa hàng"
+            )
+
+            choices.forEach { service ->
+
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+
+                    setPadding(
+                        dp(15), dp(13),
+                        dp(15), dp(13)
+                    )
+
+                    background = GradientDrawable().apply {
+                        setColor(0xFF302925.toInt())
+                        cornerRadius = dp(12).toFloat()
+                    }
+
+                    isClickable = true
+                    isFocusable = true
+                }
+
+                card.addView(
+                    TextView(this).apply {
+                        text = service.serviceName
+                        textSize = 15f
+                        setTextColor(cream)
+                        setTypeface(null, Typeface.BOLD)
+                    }
+                )
+
+                val subtitle = buildString {
+                    append(service.categoryName)
+
+                    if (service.reactivation) {
+                        if (isNotBlank()) append(" • ")
+                        append("Kích hoạt lại")
+                    }
+                }
+
+                if (subtitle.isNotBlank()) {
+                    card.addView(
+                        TextView(this).apply {
+                            text = subtitle
+                            textSize = 12f
+                            setTextColor(caramel)
+                        },
+                        LinearLayout.LayoutParams(-1, -2).apply {
+                            topMargin = dp(5)
+                        }
+                    )
+                }
+
+                card.setOnClickListener {
+                    selected = service
+
+                    selector.text =
+                        "${service.serviceName}  ▾"
+
+                    pickDialog.dismiss()
+                }
+
+                pickContent.addView(
+                    card,
+                    LinearLayout.LayoutParams(-1, -2).apply {
+                        topMargin = dp(9)
+                    }
+                )
+            }
+
+            showDialog(
+                pickContent,
+                pickDialog,
+                tall = true
+            )
+        }
+
+        showDialog(container, dialog)
+
+        // GET danh mục và dịch vụ hiện có của Shop
+        lifecycleScope.launch {
+
+            try {
+                val catalogResponse =
+                    RetrofitClient.managerServiceApi
+                        .getSystemServices(
+                            token = bearerToken()
+                        )
+
+                if (!catalogResponse.isSuccessful) {
+                    selector.text =
+                        "Không tải được danh mục: HTTP ${catalogResponse.code()}"
+                    return@launch
+                }
+
+                val shopResponse =
+                    RetrofitClient.managerServiceApi
+                        .getShopServices(
+                            token = bearerToken(),
+                            shopId = shopId,
+                            managerId = managerId
+                        )
+
+                if (!shopResponse.isSuccessful) {
+                    selector.text =
+                        "Không tải được dịch vụ Shop: HTTP ${shopResponse.code()}"
+                    return@launch
+                }
+
+                val catalog = extractItems(
+                    catalogResponse.body()
+                )
+
+                val existing = extractItems(
+                    shopResponse.body()
+                )
+
+                // Lấy trạng thái của tất cả dịch vụ Shop.
+                val activeIds = existing
+                    .filter { getBoolean(it, "isActive") }
+                    .map { getInt(it, "serviceId") }
+                    .toSet()
+
+                val inactiveIds = existing
+                    .filter { !getBoolean(it, "isActive") }
+                    .map { getInt(it, "serviceId") }
+                    .toSet()
+
+                // Ẩn dịch vụ đang hoạt động.
+                // Cho phép chọn dịch vụ tạm ngừng để kích hoạt lại.
+                choices = catalog.mapNotNull { item ->
+
+                    val id = getInt(item, "serviceId")
+                    val name = getString(item, "serviceName")
+                    val category = getString(item, "categoryName")
+
+                    if (
+                        id <= 0 ||
+                        name.isBlank() ||
+                        id in activeIds
+                    ) {
+                        null
+                    } else {
+                        ServiceChoice(
+                            serviceId = id,
+                            serviceName = name,
+                            categoryName = category,
+                            reactivation = id in inactiveIds
+                        )
+                    }
+                }.sortedWith(
+                    compareBy<ServiceChoice> { it.categoryName }
+                        .thenBy { it.serviceName }
+                )
+
+                if (!dialog.isShowing) return@launch
+
+                if (choices.isEmpty()) {
+                    selector.text =
+                        "Không còn dịch vụ để thêm"
+
+                    selector.isClickable = false
+                    selector.alpha = 0.6f
+
+                } else {
+                    selector.text =
+                        "Chọn dịch vụ (${choices.size})  ▾"
+
+                    selector.isClickable = true
+                    selector.alpha = 1f
+                }
+
+            } catch (e: Exception) {
+
+                if (dialog.isShowing) {
+                    selector.text = "Lỗi tải danh mục dịch vụ"
+                }
+
+                toast(
+                    "Lỗi kết nối: ${e.localizedMessage}"
+                )
+            }
+        }
+    }
+
+    private fun showEditServiceDialog(item: JsonObject) {
+        val shopServiceId = getInt(item, "shopServiceId")
+
+        if (shopServiceId <= 0) {
+            toast("Không tìm thấy mã dịch vụ cửa hàng.")
+            return
+        }
+
+        val serviceName = getString(item, "serviceName")
+            .ifBlank { "Dịch vụ #$shopServiceId" }
+
+        val dialog = Dialog(this)
+        val container = createDialogContent()
+
+        addTitle(
+            container,
+            "Sửa dịch vụ",
+            serviceName
+        )
+
+        val description = addInput(
+            container,
+            "Mô tả dịch vụ",
+            "Nhập mô tả dịch vụ"
+        )
+
+        description.setSingleLine(false)
+        description.minLines = 3
+        description.gravity = Gravity.TOP or Gravity.START
+
+        description.setText(getString(item, "description"))
+
+        (description.layoutParams as? LinearLayout.LayoutParams)?.let {
+            it.height = dp(110)
+            description.layoutParams = it
+        }
+
+        addButtons(
+            container,
+            dialog,
+            "Lưu thay đổi"
+        ) {
+            val newDescription = description.text
+                .toString()
+                .trim()
+
+            updateShopService(
+                shopServiceId = shopServiceId,
+                description = newDescription,
                 dialog = dialog
             )
         }
@@ -921,26 +1286,111 @@ class ShopServicesActivity : AppCompatActivity() {
         showDialog(container, dialog)
     }
 
+    private fun updateShopService(
+        shopServiceId: Int,
+        description: String,
+        dialog: Dialog
+    ) {
+        if (!canSave() || loading) return
+
+        loading = true
+
+        lifecycleScope.launch {
+            try {
+
+                val response = RetrofitClient.managerServiceApi.updateShopService(
+                    token = bearerToken(),
+                    shopId = shopId,
+                    shopServiceId = shopServiceId,
+                    request = UpdateShopServiceRequest(
+                        description = description
+                    )
+                )
+
+                if (response.isSuccessful) {
+                    dialog.dismiss()
+                    toast("Cập nhật dịch vụ thành công")
+                    loadShopServices()
+                } else {
+                    val error = response.errorBody()
+                        ?.string()
+                        .orEmpty()
+
+                    android.util.Log.e(
+                        "SHOP_SERVICE",
+                        "HTTP ${response.code()}: $error"
+                    )
+
+                    toast("Lỗi sửa dịch vụ: HTTP ${response.code()}")
+                }
+
+            } catch (e: Exception) {
+                toast("Lỗi kết nối: ${e.localizedMessage}")
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+
+
     // =====================================================
     // THÊM GIÁ
     // =====================================================
 
-    private fun showAddPriceDialog() {
 
-        val container = createDialogContent()
+    private fun showAddPriceDialog() {
+        if (!canSave()) return
+
+        data class ServiceChoice(
+            val shopServiceId: Int,
+            val serviceName: String
+        )
+
         val dialog = Dialog(this)
+        val container = createDialogContent()
 
         addTitle(
             container,
             "Thêm giá dịch vụ",
-            "Thiết lập bảng giá cho cửa hàng"
+            "Chọn dịch vụ của cửa hàng và thiết lập giá"
         )
 
-        val shopServiceId = addInput(
-            container,
-            "Mã dịch vụ cửa hàng",
-            "Nhập ShopServiceId",
-            numeric = true
+        container.addView(
+            TextView(this).apply {
+                text = "Dịch vụ"
+                textSize = 13f
+                setTextColor(brown)
+                setTypeface(null, Typeface.BOLD)
+            },
+            LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = dp(15)
+            }
+        )
+
+        val selector = TextView(this).apply {
+            text = "Đang tải dịch vụ..."
+            textSize = 14f
+            setTextColor(cream)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), 0, dp(14), 0)
+
+            background = GradientDrawable().apply {
+                setColor(0xFF302925.toInt())
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), caramel)
+            }
+
+            isClickable = false
+            isFocusable = true
+            alpha = 0.6f
+        }
+
+        container.addView(
+            selector,
+            LinearLayout.LayoutParams(-1, dp(52)).apply {
+                topMargin = dp(8)
+            }
         )
 
         val price = addInput(
@@ -970,16 +1420,73 @@ class ShopServicesActivity : AppCompatActivity() {
             "Ví dụ: lần, thiết bị"
         )
 
+        var choices = emptyList<ServiceChoice>()
+        var selected: ServiceChoice? = null
+
+        selector.setOnClickListener {
+            if (choices.isEmpty()) {
+                toast("Không có dịch vụ để chọn.")
+                return@setOnClickListener
+            }
+
+            val pickDialog = Dialog(this)
+            val pickContent = createDialogContent()
+
+            addTitle(
+                pickContent,
+                "Chọn dịch vụ",
+                "Chọn dịch vụ muốn thiết lập giá"
+            )
+
+            choices.forEach { service ->
+                val card = TextView(this).apply {
+                    text = service.serviceName
+                    textSize = 15f
+                    setTextColor(cream)
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(16), dp(14), dp(16), dp(14))
+
+                    background = GradientDrawable().apply {
+                        setColor(0xFF302925.toInt())
+                        cornerRadius = dp(12).toFloat()
+                    }
+
+                    isClickable = true
+                    isFocusable = true
+
+                    setOnClickListener {
+                        selected = service
+                        selector.text = "${service.serviceName}  ▾"
+                        pickDialog.dismiss()
+                    }
+                }
+
+                pickContent.addView(
+                    card,
+                    LinearLayout.LayoutParams(-1, -2).apply {
+                        topMargin = dp(9)
+                    }
+                )
+            }
+
+            showDialog(pickContent, pickDialog, tall = true)
+        }
+
         addButtons(
             container,
             dialog,
             "Lưu giá"
         ) {
-            val id = shopServiceId.text.toString()
-                .trim().toIntOrNull()
+            val service = selected
+
+            if (service == null) {
+                toast("Vui lòng chọn dịch vụ.")
+                return@addButtons
+            }
 
             val amount = price.text.toString()
-                .trim().toDoubleOrNull()
+                .trim()
+                .toDoubleOrNull()
 
             val minText = minPrice.text.toString().trim()
             val maxText = maxPrice.text.toString().trim()
@@ -987,25 +1494,20 @@ class ShopServicesActivity : AppCompatActivity() {
             val min = minText.toDoubleOrNull()
             val max = maxText.toDoubleOrNull()
 
-            if (id == null || id <= 0) {
-                shopServiceId.error = "Chọn dịch vụ hợp lệ"
-                return@addButtons
-            }
-
-            if (amount == null || amount <= 0) {
+            if (amount == null || !amount.isFinite() || amount <= 0) {
                 price.error = "Giá phải lớn hơn 0"
                 return@addButtons
             }
 
             if (minText.isNotEmpty() &&
-                (min == null || min < 0)
+                (min == null || !min.isFinite() || min < 0)
             ) {
                 minPrice.error = "Giá tối thiểu không hợp lệ"
                 return@addButtons
             }
 
             if (maxText.isNotEmpty() &&
-                (max == null || max < 0)
+                (max == null || !max.isFinite() || max < 0)
             ) {
                 maxPrice.error = "Giá tối đa không hợp lệ"
                 return@addButtons
@@ -1027,18 +1529,75 @@ class ShopServicesActivity : AppCompatActivity() {
             }
 
             saveServicePrice(
-                shopServiceId = id,
+                shopServiceId = service.shopServiceId,
                 price = amount,
                 minPrice = min,
                 maxPrice = max,
                 priceUnit = priceUnit.text.toString()
-                    .trim().ifBlank { null },
+                    .trim()
+                    .ifBlank { null },
                 dialog = dialog
             )
         }
 
         showDialog(container, dialog, tall = true)
+
+        lifecycleScope.launch {
+            try {
+                val response =
+                    RetrofitClient.managerServiceApi.getShopServices(
+                        token = bearerToken(),
+                        shopId = shopId,
+                        managerId = managerId
+                    )
+
+                if (!dialog.isShowing) return@launch
+
+                if (!response.isSuccessful) {
+                    selector.text =
+                        "Không tải được dịch vụ: HTTP ${response.code()}"
+                    return@launch
+                }
+
+                choices = extractItems(response.body())
+                    .filter { getBoolean(it, "isActive") }
+                    .mapNotNull { item ->
+                        val id = getInt(item, "shopServiceId")
+
+                        if (id <= 0) {
+                            null
+                        } else {
+                            val name = getString(item, "serviceName")
+                                .ifBlank { "Dịch vụ #$id" }
+
+                            ServiceChoice(
+                                shopServiceId = id,
+                                serviceName = name
+                            )
+                        }
+                    }
+                    .sortedBy { it.serviceName }
+
+                if (choices.isEmpty()) {
+                    selector.text = "Cửa hàng chưa có dịch vụ hoạt động"
+                    selector.isClickable = false
+                    selector.alpha = 0.6f
+                } else {
+                    selector.text = "Chọn dịch vụ (${choices.size})  ▾"
+                    selector.isClickable = true
+                    selector.alpha = 1f
+                }
+
+            } catch (e: Exception) {
+                if (dialog.isShowing) {
+                    selector.text = "Lỗi tải danh sách dịch vụ"
+                }
+
+                toast("Lỗi kết nối: ${e.localizedMessage}")
+            }
+        }
     }
+
 
     // =====================================================
     // POST THÊM DỊCH VỤ
@@ -1146,6 +1705,175 @@ class ShopServicesActivity : AppCompatActivity() {
         }
 
         return true
+    }
+
+
+    private fun showEditPriceDialog(item: JsonObject) {
+        val servicePriceId = getInt(item, "servicePriceId")
+
+        if (servicePriceId <= 0) {
+            toast("Không tìm thấy mã bảng giá.")
+            return
+        }
+
+        val serviceName = getString(item, "serviceName")
+            .ifBlank { "Dịch vụ" }
+
+        val dialog = Dialog(this)
+        val container = createDialogContent()
+
+        addTitle(
+            container,
+            "Sửa giá dịch vụ",
+            serviceName
+        )
+
+        val price = addInput(
+            container,
+            "Giá dịch vụ",
+            "VNĐ",
+            decimal = true
+        )
+
+        val minPrice = addInput(
+            container,
+            "Giá tối thiểu",
+            "Không bắt buộc",
+            decimal = true
+        )
+
+        val maxPrice = addInput(
+            container,
+            "Giá tối đa",
+            "Không bắt buộc",
+            decimal = true
+        )
+
+        val priceUnit = addInput(
+            container,
+            "Đơn vị tính",
+            "Ví dụ: lần, thiết bị"
+        )
+
+        price.setText(getString(item, "price"))
+        minPrice.setText(getString(item, "minPrice"))
+        maxPrice.setText(getString(item, "maxPrice"))
+        priceUnit.setText(getString(item, "priceUnit"))
+
+        addButtons(
+            container,
+            dialog,
+            "Lưu thay đổi"
+        ) {
+            val amount = price.text.toString()
+                .trim()
+                .toDoubleOrNull()
+
+            val minText = minPrice.text.toString().trim()
+            val maxText = maxPrice.text.toString().trim()
+
+            val min = minText.toDoubleOrNull()
+            val max = maxText.toDoubleOrNull()
+
+            if (amount == null || !amount.isFinite() || amount <= 0) {
+                price.error = "Giá phải lớn hơn 0"
+                return@addButtons
+            }
+
+            if (minText.isNotEmpty() &&
+                (min == null || !min.isFinite() || min < 0)
+            ) {
+                minPrice.error = "Giá tối thiểu không hợp lệ"
+                return@addButtons
+            }
+
+            if (maxText.isNotEmpty() &&
+                (max == null || !max.isFinite() || max < 0)
+            ) {
+                maxPrice.error = "Giá tối đa không hợp lệ"
+                return@addButtons
+            }
+
+            if (min != null && max != null && min > max) {
+                maxPrice.error = "Giá tối đa nhỏ hơn giá tối thiểu"
+                return@addButtons
+            }
+
+            if (min != null && amount < min) {
+                price.error = "Giá nhỏ hơn giá tối thiểu"
+                return@addButtons
+            }
+
+            if (max != null && amount > max) {
+                price.error = "Giá lớn hơn giá tối đa"
+                return@addButtons
+            }
+
+            updateServicePrice(
+                servicePriceId = servicePriceId,
+                price = amount,
+                minPrice = min,
+                maxPrice = max,
+                priceUnit = priceUnit.text.toString()
+                    .trim()
+                    .ifBlank { null },
+                dialog = dialog
+            )
+        }
+
+        showDialog(container, dialog, tall = true)
+    }
+
+    private fun updateServicePrice(
+        servicePriceId: Int,
+        price: Double,
+        minPrice: Double?,
+        maxPrice: Double?,
+        priceUnit: String?,
+        dialog: Dialog
+    ) {
+        if (!canSave() || loading) return
+
+        loading = true
+
+        lifecycleScope.launch {
+            try {
+                val response =
+                    RetrofitClient.managerServiceApi.updateServicePrice(
+                        token = bearerToken(),
+                        servicePriceId = servicePriceId,
+                        shopId = shopId,
+                        request = UpdateServicePriceRequest(
+                            price = price,
+                            minPrice = minPrice,
+                            maxPrice = maxPrice,
+                            priceUnit = priceUnit
+                        )
+                    )
+
+                if (response.isSuccessful) {
+                    dialog.dismiss()
+                    toast("Cập nhật giá thành công")
+                    loadServicePrices()
+                } else {
+                    val error = response.errorBody()
+                        ?.string()
+                        .orEmpty()
+
+                    android.util.Log.e(
+                        "SERVICE_PRICE",
+                        "HTTP ${response.code()}: $error"
+                    )
+
+                    toast("Lỗi sửa giá: HTTP ${response.code()}")
+                }
+
+            } catch (e: Exception) {
+                toast("Lỗi kết nối: ${e.localizedMessage}")
+            } finally {
+                loading = false
+            }
+        }
     }
 
     private fun toast(message: String) {

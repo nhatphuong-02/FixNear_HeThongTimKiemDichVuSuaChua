@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#151210"
+    android:orientation="vertical"
+    android:paddingStart="18dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="18dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:gravity="center_vertical"
+        android:text="FixNear"
+        android:textColor="#D8975B"
+        android:textSize="29sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Tìm kiếm yêu cầu"
+        android:textColor="#FFF4EA"
+        android:textSize="25sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Tra cứu yêu cầu sửa chữa của cửa hàng"
+        android:textColor="#C7B9AF"
+        android:textSize="13sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/bg_manager_search_box"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="15dp"
+        android:paddingEnd="8dp">
+
+        <ImageView
+            android:layout_width="21dp"
+            android:layout_height="21dp"
+            android:contentDescription="Tìm kiếm"
+            android:src="@android:drawable/ic_menu_search"
+            android:tint="#D8975B" />
+
+        <EditText
+            android:id="@+id/edtManagerSearch"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="Mã yêu cầu, tên khách, mô tả..."
+            android:inputType="text"
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp"
+            android:singleLine="true"
+            android:textColor="#FFF8F1"
+            android:textColorHint="#C7B9AF"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btnClearManagerSearch"
+            android:layout_width="36dp"
+            android:layout_height="match_parent"
+            android:contentDescription="Xóa từ khóa"
+            android:gravity="center"
+            android:text="×"
+            android:textColor="#C7B9AF"
+            android:textSize="25sp"
+            android:visibility="gone"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Kết quả tìm kiếm"
+            android:textColor="#FFF4EA"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnRefreshManagerSearch"
+            android:layout_width="100dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_manager_search_box"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="↻  Làm mới"
+            android:textColor="#D8975B"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvManagerSearchState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="12dp"
+        android:paddingBottom="10dp"
+        android:text="Đang chờ dữ liệu từ cửa hàng..."
+        android:textColor="#C7B9AF"
+        android:textSize="12sp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvManagerSearchResults"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingTop="6dp"
+        android:paddingBottom="20dp" />
+
+</LinearLayout>
