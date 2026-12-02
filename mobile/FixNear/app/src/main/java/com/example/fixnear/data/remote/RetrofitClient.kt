@@ -8,7 +8,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
 
-    private const val BASE_URL = "http://192.168.1.3:5150/"
+    private const val BASE_URL = "http://192.168.1.149:5150/"
 
     private lateinit var session: SessionManager
 
@@ -150,8 +150,11 @@ object RetrofitClient {
     // ==============================
     // TECHNICIAN
     // ==============================
-
     val technicianApi: TechnicianApi by lazy {
         authed(TechnicianApi::class.java)
+    }
+
+    val accountSecurityApi: AccountSecurityApi by lazy {
+        authed(AccountSecurityApi::class.java)
     }
 }

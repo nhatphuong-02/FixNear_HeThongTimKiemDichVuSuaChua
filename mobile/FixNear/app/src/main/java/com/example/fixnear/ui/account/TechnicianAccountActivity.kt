@@ -11,8 +11,6 @@ import com.example.fixnear.databinding.ActivityTechnicianAccountBinding
 import com.example.fixnear.ui.auth.LoginActivity
 import com.example.fixnear.ui.assignment.AssignmentActivity
 import com.example.fixnear.ui.review.TechnicianReviewsActivity
-import com.example.fixnear.ui.review.TechnicianFeedbackActivity
-import com.example.fixnear.ui.notification.TechnicianNotificationActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.CancellationException
@@ -56,7 +54,6 @@ class TechnicianAccountActivity : AppCompatActivity() {
             sessionManager.getRoleType() == 3
         ) {
             loadAccountInformation()
-            loadUnreadNotificationCount()
         }
     }
 
@@ -66,20 +63,7 @@ class TechnicianAccountActivity : AppCompatActivity() {
 
     private fun setupEvents() {
 
-        // Quay ve man hinh chinh
-        binding.btnBack.setOnClickListener {
-            navigateTo(AssignmentActivity::class.java)
-        }
 
-        // Mo thong bao
-        binding.btnNotification.setOnClickListener {
-            val intent = Intent(
-                this,
-                TechnicianNotificationActivity::class.java
-            )
-
-            startActivity(intent)
-        }
 
         // Thong tin ca nhan
         binding.btnPersonalInformation.setOnClickListener {
@@ -135,19 +119,26 @@ class TechnicianAccountActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        // Lich lam viec
         binding.btnWorkSchedule.setOnClickListener {
-            showFeatureMessage("Lịch làm việc")
+            navigateTo(TechnicianScheduleActivity::class.java)
         }
 
         // Bao mat tai khoan
         binding.btnAccountSecurity.setOnClickListener {
-            showFeatureMessage("Bảo mật tài khoản")
+            startActivity(
+                Intent(
+                    this,
+                    TechnicianAccountSecurityActivity::class.java
+                )
+            )
         }
-
-        // Ho tro va tro giup
         binding.btnHelpSupport.setOnClickListener {
-            showFeatureMessage("Hỗ trợ và trợ giúp")
+            startActivity(
+                Intent(
+                    this,
+                    TechnicianHelpActivity::class.java
+                )
+            )
         }
 
         // Dang xuat
@@ -193,74 +184,6 @@ class TechnicianAccountActivity : AppCompatActivity() {
     // DEM THONG BAO CHUA DOC
     // =====================================
 
-    private fun loadUnreadNotificationCount() {
-
-        binding.tvNotificationBadge.visibility =
-            View.GONE
-
-        binding.btnNotification.contentDescription =
-            "Thông báo"
-
-        lifecycleScope.launch {
-
-            try {
-
-                val response =
-                    RetrofitClient.technicianApi
-                        .getUnreadCount()
-
-                val result = response.body()
-
-                if (response.isSuccessful &&
-                    result != null
-                ) {
-
-                    val count = result.unreadCount
-
-                    binding.tvNotificationBadge.text =
-                        if (count > 99) {
-                            "99+"
-                        } else {
-                            count.toString()
-                        }
-
-                    binding.tvNotificationBadge.visibility =
-                        if (count > 0) {
-                            View.VISIBLE
-                        } else {
-                            View.GONE
-                        }
-
-                    binding.btnNotification.contentDescription =
-                        if (count > 0) {
-                            "Thông báo, $count chưa đọc"
-                        } else {
-                            "Thông báo"
-                        }
-
-                } else {
-
-                    binding.tvNotificationBadge.visibility =
-                        View.GONE
-
-                    binding.btnNotification.contentDescription =
-                        "Thông báo"
-                }
-
-            } catch (e: CancellationException) {
-
-                throw e
-
-            } catch (e: Exception) {
-
-                binding.tvNotificationBadge.visibility =
-                    View.GONE
-
-                binding.btnNotification.contentDescription =
-                    "Thông báo"
-            }
-        }
-    }
 
     // =====================================
     // BOTTOM NAVIGATION
@@ -286,7 +209,7 @@ class TechnicianAccountActivity : AppCompatActivity() {
                         )
 
                         2 -> navigateTo(
-                            TechnicianFeedbackActivity::class.java
+                            TechnicianScheduleActivity::class.java
                         )
 
                         3 -> Unit
@@ -304,16 +227,23 @@ class TechnicianAccountActivity : AppCompatActivity() {
         )
     }
 
+    @Suppress("DEPRECATION")
     private fun navigateTo(activity: Class<*>) {
+
+        if (this::class.java == activity || isFinishing) return
 
         val intent = Intent(this, activity).apply {
 
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_NO_ANIMATION
         }
 
         startActivity(intent)
+
         finish()
+
+        overridePendingTransition(0, 0)
     }
 
     // =====================================

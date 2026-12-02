@@ -91,9 +91,6 @@
             android:name=".ui.review.TechnicianReviewsActivity"
             android:exported="false" />
 
-        <activity
-            android:name=".ui.review.TechnicianFeedbackActivity"
-            android:exported="false" />
 
         <!-- CUSTOMER REPAIR -->
         <activity
@@ -214,6 +211,19 @@
             android:name=".ui.account.TechnicianAccountActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- TECHNICIAN LICH LAM VIEC -->
+        <activity
+            android:name=".ui.account.TechnicianScheduleActivity"
+            android:exported="false" />
+        <!-- TECHNICIAN BAO MAT TAI KHOAN -->
+        <activity
+            android:name=".ui.account.TechnicianAccountSecurityActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <!-- TECHNICIAN HO TRO VA TRO GIUP -->
+        <activity
+            android:name=".ui.account.TechnicianHelpActivity"
+            android:exported="false" />
         <!-- TECHNICIAN - THONG BAO -->
         <activity
             android:name=".ui.notification.TechnicianNotificationActivity"

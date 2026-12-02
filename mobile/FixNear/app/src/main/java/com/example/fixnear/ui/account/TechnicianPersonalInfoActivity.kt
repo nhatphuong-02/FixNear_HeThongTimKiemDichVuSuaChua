@@ -257,11 +257,11 @@ class TechnicianPersonalInfoActivity : AppCompatActivity() {
             savePersonalInfo()
         }
 
-        // Tam khoa gioi tinh
-        // Chua xac nhan quy uoc true/false
-        rbMale.isEnabled = false
-        rbFemale.isEnabled = false
-        rbUnspecified.isEnabled = false
+        // Cho phep chon gioi tinh
+        rgGender.isEnabled = true
+        rbMale.isEnabled = true
+        rbFemale.isEnabled = true
+        rbUnspecified.isEnabled = true
     }
 
     // =====================================
@@ -397,11 +397,13 @@ class TechnicianPersonalInfoActivity : AppCompatActivity() {
             )
         )
 
-        // Giu nguyen gioi tinh tu Backend
+        // Hien thi gioi tinh hien tai
         rgGender.clearCheck()
 
-        if (profile.gender == null) {
-            rbUnspecified.isChecked = true
+        when (profile.gender) {
+            true -> rgGender.check(R.id.rbPersonalMale)
+            false -> rgGender.check(R.id.rbPersonalFemale)
+            null -> rgGender.check(R.id.rbPersonalUnspecified)
         }
 
         tvCreatedAt.text =
@@ -415,7 +417,6 @@ class TechnicianPersonalInfoActivity : AppCompatActivity() {
 
         sessionManager.updateFullName(fullName)
     }
-
     // =====================================
     // CHON NGAY SINH
     // =====================================
@@ -517,17 +518,20 @@ class TechnicianPersonalInfoActivity : AppCompatActivity() {
             return
         }
 
-        // Giu nguyen gioi tinh
-        val gender = profile.gender
+        // Lay gioi tinh duoc chon
+        val gender: Boolean? = when (rgGender.checkedRadioButtonId) {
+            R.id.rbPersonalMale -> true
+            R.id.rbPersonalFemale -> false
+            R.id.rbPersonalUnspecified -> null
+            else -> profile.gender
+        }
 
+// Kiem tra thay doi thong tin
         if (fullName == profile.fullName &&
-            selectedDateOfBirth == profile.dateOfBirth
+            selectedDateOfBirth == profile.dateOfBirth &&
+            gender == profile.gender
         ) {
-
-            showMessage(
-                "Bạn chưa thay đổi thông tin nào."
-            )
-
+            showMessage("Bạn chưa thay đổi thông tin nào.")
             return
         }
 
@@ -690,6 +694,10 @@ class TechnicianPersonalInfoActivity : AppCompatActivity() {
             }
 
         edtFullName.isEnabled = !saving
+        rgGender.isEnabled = !saving
+        rbMale.isEnabled = !saving
+        rbFemale.isEnabled = !saving
+        rbUnspecified.isEnabled = !saving
 
         edtDateOfBirth.isEnabled = !saving
 

@@ -18,58 +18,13 @@
         android:background="@color/background_dark">
 
         <TextView
-            android:id="@+id/btnBackReviews"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:gravity="center"
-            android:text="&#x2039;"
-            android:textSize="34sp"
-            android:textColor="@color/accent_gold"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Quay về màn hình chính"
-            android:clickable="true"
-            android:focusable="true" />
-
-        <TextView
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:text="Đánh giá của tôi"
-            android:textSize="20sp"
+            android:text="FixNear"
+            android:textSize="28sp"
             android:textStyle="bold"
-            android:textColor="@color/text_primary_dark" />
-        <FrameLayout
-            android:layout_width="48dp"
-            android:layout_height="48dp">
-
-            <ImageButton
-                android:id="@+id/btnNotification"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:padding="12dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_tech_notification"
-                android:scaleType="fitCenter"
-                android:contentDescription="Thông báo" />
-
-            <TextView
-                android:id="@+id/tvNotificationBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="18dp"
-                android:minHeight="18dp"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="2dp"
-                android:gravity="center"
-                android:paddingHorizontal="4dp"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:background="@drawable/bg_notification_badge"
-                android:visibility="gone" />
-
-        </FrameLayout>
+            android:fontFamily="sans-serif-black"
+            android:textColor="@color/accent_gold" />
 
     </LinearLayout>
     <!-- NOI DUNG CHINH -->
@@ -85,7 +40,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Tổng quan đánh giá"
+            android:text="Đánh giá &amp; phản hồi"
             android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary_dark" />
@@ -94,7 +49,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Theo dõi mức độ hài lòng của khách hàng."
+            android:text="Theo dõi điểm đánh giá và phản hồi từ khách hàng."
             android:textSize="13sp"
             android:textColor="@color/text_secondary_dark" />
 
@@ -192,13 +147,14 @@
 
             <!-- EMPTY / ERROR STATE -->
             <ScrollView
+                android:id="@+id/layoutReviewsState"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:fillViewport="true"
                 android:scrollbars="none">
 
                 <LinearLayout
-                    android:id="@+id/layoutReviewsState"
+
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -304,6 +260,7 @@
         app:tabIndicatorFullWidth="true"
         app:tabIndicatorGravity="top"
         app:tabIndicatorHeight="3dp"
+        app:tabIndicatorAnimationDuration="0"
         app:tabPaddingStart="0dp"
         app:tabPaddingEnd="0dp"
         app:tabInlineLabel="false"
@@ -326,14 +283,14 @@
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:icon="@drawable/ic_tech_feedback"
-            android:text="Phản hồi" />
+            android:icon="@drawable/ic_profile_calendar"
+            android:text="Lịch làm việc" />
 
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:icon="@drawable/ic_tech_account"
-            android:text="Tài khoản" />
+            android:text="Hồ sơ" />
 
     </com.google.android.material.tabs.TabLayout>
 

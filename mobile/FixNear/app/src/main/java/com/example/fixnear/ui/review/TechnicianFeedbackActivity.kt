@@ -17,7 +17,6 @@ import kotlinx.coroutines.launch
 import android.content.Intent
 import com.example.fixnear.ui.assignment.AssignmentActivity
 import com.example.fixnear.ui.account.TechnicianAccountActivity
-import com.example.fixnear.ui.notification.TechnicianNotificationActivity
 import com.google.android.material.tabs.TabLayout
 
 class TechnicianFeedbackActivity : AppCompatActivity() {
@@ -66,7 +65,6 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
-        loadUnreadNotificationCount()
     }
 
     // =====================================
@@ -114,16 +112,23 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
         )
     }
 
+    @Suppress("DEPRECATION")
     private fun navigateTo(activity: Class<*>) {
+
+        if (this::class.java == activity || isFinishing) return
 
         val intent = Intent(this, activity).apply {
 
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_NO_ANIMATION
         }
 
         startActivity(intent)
+
         finish()
+
+        overridePendingTransition(0, 0)
     }
 
     // =====================================
@@ -189,28 +194,8 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
 
     private fun setupEvents() {
 
-        // Quay ve man hinh chinh
-        findViewById<TextView>(
-            R.id.btnBackFeedback
-        ).setOnClickListener {
 
-            navigateTo(
-                AssignmentActivity::class.java
-            )
-        }
 
-        // Mo man hinh thong bao
-        findViewById<View>(
-            R.id.btnNotification
-        ).setOnClickListener {
-
-            val intent = Intent(
-                this,
-                TechnicianNotificationActivity::class.java
-            )
-
-            startActivity(intent)
-        }
 
         // Thu lai khi tai du lieu that bai
         btnRetry.setOnClickListener {
@@ -227,79 +212,7 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
     // DEM THONG BAO CHUA DOC
     // =====================================
 
-    private fun loadUnreadNotificationCount() {
 
-        val badge = findViewById<TextView>(
-            R.id.tvNotificationBadge
-        )
-
-        val notificationButton = findViewById<View>(
-            R.id.btnNotification
-        )
-
-        badge.visibility = View.GONE
-
-        notificationButton.contentDescription =
-            "Thông báo"
-
-        lifecycleScope.launch {
-
-            try {
-
-                val response =
-                    RetrofitClient.technicianApi
-                        .getUnreadCount()
-
-                val result = response.body()
-
-                if (response.isSuccessful &&
-                    result != null
-                ) {
-
-                    val count = result.unreadCount
-
-                    badge.text =
-                        if (count > 99) {
-                            "99+"
-                        } else {
-                            count.toString()
-                        }
-
-                    badge.visibility =
-                        if (count > 0) {
-                            View.VISIBLE
-                        } else {
-                            View.GONE
-                        }
-
-                    notificationButton.contentDescription =
-                        if (count > 0) {
-                            "Thông báo, $count chưa đọc"
-                        } else {
-                            "Thông báo"
-                        }
-
-                } else {
-
-                    badge.visibility = View.GONE
-
-                    notificationButton.contentDescription =
-                        "Thông báo"
-                }
-
-            } catch (e: CancellationException) {
-
-                throw e
-
-            } catch (e: Exception) {
-
-                badge.visibility = View.GONE
-
-                notificationButton.contentDescription =
-                    "Thông báo"
-            }
-        }
-    }
 
     // =====================================
     // TAI DANH SACH PHAN HOI

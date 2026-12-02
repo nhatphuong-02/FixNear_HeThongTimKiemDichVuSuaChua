@@ -8,7 +8,7 @@
     android:background="@color/background_dark"
     android:fitsSystemWindows="true">
 
-    <!-- HEADER CO DINH -->
+    <!-- HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="64dp"
@@ -18,59 +18,13 @@
         android:background="@color/background_dark">
 
         <TextView
-            android:id="@+id/btnBack"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:gravity="center"
-            android:text="&#x2039;"
-            android:textSize="34sp"
-            android:textColor="@color/accent_gold"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Quay về màn hình chính"
-            android:clickable="true"
-            android:focusable="true" />
-
-        <TextView
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:text="Hồ sơ"
-            android:textSize="20sp"
+            android:text="FixNear"
+            android:textSize="28sp"
             android:textStyle="bold"
-            android:textColor="@color/text_primary_dark" />
-
-        <FrameLayout
-            android:layout_width="48dp"
-            android:layout_height="48dp">
-
-            <ImageButton
-                android:id="@+id/btnNotification"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:padding="12dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_tech_notification"
-                android:scaleType="fitCenter"
-                android:contentDescription="Thông báo" />
-
-            <TextView
-                android:id="@+id/tvNotificationBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="18dp"
-                android:minHeight="18dp"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="2dp"
-                android:gravity="center"
-                android:paddingHorizontal="4dp"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:background="@drawable/bg_notification_badge"
-                android:visibility="gone" />
-
-        </FrameLayout>
+            android:fontFamily="sans-serif-black"
+            android:textColor="@color/accent_gold" />
 
     </LinearLayout>
 
@@ -437,14 +391,11 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <ImageView
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:padding="10dp"
-                    android:background="@drawable/bg_profile_menu_icon"
-                    android:src="@drawable/ic_tech_feedback"
-                    app:tint="@color/accent_gold_dark"
-                    android:importantForAccessibility="no" />
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:icon="@drawable/ic_profile_calendar"
+                    android:text="Lịch làm việc" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -704,6 +655,7 @@
         app:tabIndicatorFullWidth="true"
         app:tabIndicatorGravity="top"
         app:tabIndicatorHeight="3dp"
+        app:tabIndicatorAnimationDuration="0"
         app:tabPaddingStart="0dp"
         app:tabPaddingEnd="0dp"
         app:tabInlineLabel="false"
@@ -726,8 +678,8 @@
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:icon="@drawable/ic_tech_feedback"
-            android:text="Phản hồi" />
+            android:icon="@drawable/ic_profile_calendar"
+            android:text="Lịch làm việc" /> />
 
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
