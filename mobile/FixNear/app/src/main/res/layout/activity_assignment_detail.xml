@@ -262,6 +262,26 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- NHAN TIN NHOM -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGroupChat"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:text="Nhắn tin nhóm"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textAllCaps="false"
+                android:textColor="@color/button_primary_text"
+                android:visibility="gone"
+                app:backgroundTint="@color/accent_gold"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_tech_feedback"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconTint="@color/button_primary_text" />
+
+
             <!-- START SURVEY -->
             <Button
                 android:id="@+id/btnStartSurvey"

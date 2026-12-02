@@ -9,11 +9,16 @@ namespace FixNear.Features.Invoices.Interfaces
             CreateInvoiceDto dto,
             int userId);
 
+
         // X13 - Xem chi tiet hoa don
         Task<GetInvoiceResult> GetByIdAsync(
             int invoiceId,
             int userId,
             int roleType);
+        // Technician - Xem hoa don theo yeu cau sua chua
+        Task<GetInvoiceResult> GetByRepairRequestForTechnicianAsync(
+            int repairRequestId,
+            int userId);
     }
 
     public enum CreateInvoiceStatus

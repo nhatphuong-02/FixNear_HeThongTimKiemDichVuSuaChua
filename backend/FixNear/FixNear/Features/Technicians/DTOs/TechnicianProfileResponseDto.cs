@@ -4,6 +4,8 @@ public class TechnicianProfileResponseDto
 {
     public int TechnicianId { get; set; }
 
+    public int UserId { get; set; }
+
     public string FullName { get; set; } = string.Empty;
 
     public string? Email { get; set; }
@@ -15,6 +17,14 @@ public class TechnicianProfileResponseDto
     public DateOnly? DateOfBirth { get; set; }
 
     public bool? Gender { get; set; }
+
+    public int Status { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+
+    public DateTime? UpdatedAt { get; set; }
+
+    public DateTime? LastLoginAt { get; set; }
 
     public int? ExperienceYears { get; set; }
 

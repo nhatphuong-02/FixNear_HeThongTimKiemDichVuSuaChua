@@ -325,6 +325,72 @@ namespace FixNear.Features.Invoices.Services
                 Data = response
             };
         }
+        // ============================================
+        // TECHNICIAN - XEM HOA DON THEO CONG VIEC
+        // ============================================
+        public async Task<GetInvoiceResult>
+            GetByRepairRequestForTechnicianAsync(
+                int repairRequestId,
+                int userId)
+        {
+            if (repairRequestId <= 0 || userId <= 0)
+            {
+                return new GetInvoiceResult
+                {
+                    Status = GetInvoiceStatus.NotFound
+                };
+            }
 
+            var invoice = await _context.Invoice
+                .AsNoTracking()
+                .Include(i => i.InvoiceDetail)
+                .Where(i =>
+                    i.RepairRequestId == repairRequestId &&
+                    _context.Set<FixNear.Domain.Models.Repairs.RepairAssignment>()
+                        .Any(a =>
+                            a.RepairRequestId == i.RepairRequestId &&
+                            a.Technician.UserId == userId &&
+                            a.AssignmentStatus == 2))
+                .FirstOrDefaultAsync();
+
+            if (invoice == null)
+            {
+                return new GetInvoiceResult
+                {
+                    Status = GetInvoiceStatus.NotFound
+                };
+            }
+
+            var response = new InvoiceResponseDto
+            {
+                InvoiceId = invoice.InvoiceId,
+                RepairRequestId = invoice.RepairRequestId,
+                InvoiceNumber = invoice.InvoiceNumber,
+                CustomerId = invoice.CustomerId,
+                ShopId = invoice.ShopId,
+                TotalAmount = invoice.TotalAmount,
+                Status = invoice.Status,
+                IssuedAt = invoice.IssuedAt,
+                PaidAt = invoice.PaidAt,
+
+                Details = invoice.InvoiceDetail
+                    .OrderBy(d => d.InvoiceDetailId)
+                    .Select(d => new InvoiceDetailResponseDto
+                    {
+                        InvoiceDetailId = d.InvoiceDetailId,
+                        Description = d.Description,
+                        Quantity = d.Quantity,
+                        UnitPrice = d.UnitPrice,
+                        Amount = d.Amount
+                    })
+                    .ToList()
+            };
+
+            return new GetInvoiceResult
+            {
+                Status = GetInvoiceStatus.Success,
+                Data = response
+            };
+        }
     }
 }

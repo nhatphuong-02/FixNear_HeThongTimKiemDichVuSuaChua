@@ -13,6 +13,10 @@ namespace FixNear.Features.Payments.Interfaces
             int paymentId,
             int userId,
             int roleType);
+        // Technician - Xem thanh toan theo cong viec
+        Task<GetPaymentResult> GetByRepairRequestForTechnicianAsync(
+            int repairRequestId,
+            int userId);
     }
 
     public enum CreatePaymentStatus

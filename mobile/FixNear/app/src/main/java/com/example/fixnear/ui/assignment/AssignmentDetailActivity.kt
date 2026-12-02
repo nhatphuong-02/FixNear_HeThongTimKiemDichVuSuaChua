@@ -1,24 +1,27 @@
-
 package com.example.fixnear.ui.assignment
 
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.fixnear.R
+import com.example.fixnear.data.model.customer.ChatConversationCreate
 import com.example.fixnear.data.model.technician.AssignStatus
 import com.example.fixnear.data.model.technician.RepairStatus
 import com.example.fixnear.data.model.technician.SurveyRequest
 import com.example.fixnear.data.model.technician.TechnicianAssignment
 import com.example.fixnear.data.remote.RetrofitClient
-import com.example.fixnear.ui.repair.RepairProgressActivity
+import com.example.fixnear.databinding.ActivityAssignmentDetailBinding
+import com.example.fixnear.ui.home.ChatUi
+import com.example.fixnear.ui.home.CustomerChatActivity
 import com.example.fixnear.ui.invoice.TechnicianInvoiceActivity
 import com.example.fixnear.ui.payment.TechnicianPaymentActivity
-import com.example.fixnear.databinding.ActivityAssignmentDetailBinding
 import com.example.fixnear.ui.quote.CreateQuoteActivity
+import com.example.fixnear.ui.repair.RepairProgressActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -28,51 +31,90 @@ class AssignmentDetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityAssignmentDetailBinding
 
+    private lateinit var btnGroupChat: TextView
+
     private var assignmentId = -1
+
     private var currentAssignment: TechnicianAssignment? = null
+
     private var currentRepairStatus = -1
 
     private var isLoading = false
+
     private var isSubmitting = false
+
+    private var isOpeningChat = false
+
+    private var hasFreshAssignment = false
+
     private var surveySavedThisSession = false
 
+    // ====================================
+    // ON CREATE
+    // ====================================
+
     override fun onCreate(savedInstanceState: Bundle?) {
+
         super.onCreate(savedInstanceState)
 
         binding = ActivityAssignmentDetailBinding.inflate(
             layoutInflater
         )
+
         setContentView(binding.root)
+
+        btnGroupChat = findViewById(
+            R.id.btnGroupChat
+        )
 
         assignmentId = intent.getIntExtra(
             "assignmentId",
             -1
         )
 
+        // QUAY LAI
         binding.btnBack.setOnClickListener {
+
             finish()
         }
 
+        // BAT DAU KHAO SAT
         binding.btnStartSurvey.setOnClickListener {
+
             startSurvey()
         }
 
+        // LUU KHAO SAT
         binding.btnSaveSurvey.setOnClickListener {
+
             submitSurvey()
         }
 
+        // TAO BAO GIA
         binding.btnCreateQuote.setOnClickListener {
+
             openCreateQuote()
         }
 
+        // NHAN TIN NHOM
+        btnGroupChat.setOnClickListener {
 
+            openGroupChat()
+        }
+
+        // QUAN LY SUA CHUA
         binding.btnRepairProgress.setOnClickListener {
+
+            if (isOpeningChat) {
+                return@setOnClickListener
+            }
 
             val assignment = currentAssignment
 
             if (assignment == null ||
                 assignment.repairRequestId <= 0
             ) {
+
                 Toast.makeText(
                     this,
                     "Chưa có thông tin yêu cầu sửa chữa",
@@ -80,7 +122,8 @@ class AssignmentDetailActivity : AppCompatActivity() {
                 ).show()
 
             } else {
-                val intent = android.content.Intent(
+
+                val intent = Intent(
                     this@AssignmentDetailActivity,
                     RepairProgressActivity::class.java
                 )
@@ -94,17 +137,22 @@ class AssignmentDetailActivity : AppCompatActivity() {
             }
         }
 
-
-        // UI06 - Mo man hinh hoa don
+        // UI06 - MO MAN HINH HOA DON
         binding.btnViewInvoice.setOnClickListener {
+
+            if (isOpeningChat) {
+                return@setOnClickListener
+            }
 
             val repairRequestId =
                 currentAssignment?.repairRequestId ?: -1
 
             if (repairRequestId <= 0) {
+
                 showMessage(
                     "Chưa có thông tin yêu cầu sửa chữa"
                 )
+
                 return@setOnClickListener
             }
 
@@ -112,6 +160,7 @@ class AssignmentDetailActivity : AppCompatActivity() {
                 this@AssignmentDetailActivity,
                 TechnicianInvoiceActivity::class.java
             ).apply {
+
                 putExtra(
                     "repairRequestId",
                     repairRequestId
@@ -121,16 +170,22 @@ class AssignmentDetailActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        // UI07 - Mo man hinh thanh toan
+        // UI07 - MO MAN HINH THANH TOAN
         binding.btnViewPayment.setOnClickListener {
+
+            if (isOpeningChat) {
+                return@setOnClickListener
+            }
 
             val repairRequestId =
                 currentAssignment?.repairRequestId ?: -1
 
             if (repairRequestId <= 0) {
+
                 showMessage(
                     "Chưa có thông tin yêu cầu sửa chữa"
                 )
+
                 return@setOnClickListener
             }
 
@@ -138,6 +193,7 @@ class AssignmentDetailActivity : AppCompatActivity() {
                 this@AssignmentDetailActivity,
                 TechnicianPaymentActivity::class.java
             ).apply {
+
                 putExtra(
                     "repairRequestId",
                     repairRequestId
@@ -148,24 +204,53 @@ class AssignmentDetailActivity : AppCompatActivity() {
         }
 
         if (assignmentId <= 0) {
-            showMessage("Không tìm thấy mã công việc")
+
+            showMessage(
+                "Không tìm thấy mã công việc"
+            )
+
             finish()
+
             return
         }
 
         hideAllActions()
+
         loadAssignmentDetail()
     }
 
+    // ====================================
+    // ON RESUME
+    // ====================================
+
     override fun onResume() {
+
         super.onResume()
 
         if (
             assignmentId > 0 &&
             currentAssignment != null &&
             !isLoading &&
-            !isSubmitting
+            !isSubmitting &&
+            !isOpeningChat
         ) {
+
+            loadAssignmentDetail()
+        }
+    }
+
+    // ====================================
+    // ON RESTART
+    // ====================================
+
+    override fun onRestart() {
+
+        super.onRestart()
+
+        if (assignmentId > 0 &&
+            !isFinishing
+        ) {
+
             loadAssignmentDetail()
         }
     }
@@ -174,39 +259,48 @@ class AssignmentDetailActivity : AppCompatActivity() {
     // LOAD ASSIGNMENT DETAIL
     // ====================================
 
-    override fun onRestart() {
-        super.onRestart()
-
-        if (assignmentId > 0 && !isFinishing) {
-            loadAssignmentDetail()
-        }
-    }
-
     private fun loadAssignmentDetail() {
-        if (isLoading || isSubmitting) return
+
+        if (isLoading ||
+            isSubmitting ||
+            isOpeningChat
+        ) return
 
         isLoading = true
+
+        hasFreshAssignment = false
+
         updateActionButtons()
+
         hideAllActions()
 
         lifecycleScope.launch {
+
             try {
+
                 val response =
                     RetrofitClient.technicianApi
                         .getAssignment(assignmentId)
 
                 if (response.isSuccessful) {
-                    val assignment = response.body()?.data
+
+                    val assignment =
+                        response.body()?.data
 
                     if (assignment == null) {
+
                         currentAssignment = null
+
                         currentRepairStatus = -1
 
                         showMessage(
                             "Không tìm thấy dữ liệu công việc"
                         )
+
                     } else {
+
                         currentAssignment = assignment
+
                         currentRepairStatus =
                             assignment.repairStatus
 
@@ -215,36 +309,271 @@ class AssignmentDetailActivity : AppCompatActivity() {
                         bindRepairStatus(
                             assignment.repairStatus
                         )
+
+                        hasFreshAssignment = true
                     }
+
                 } else {
+
                     showMessage(
                         getHttpErrorMessage(
+
                             response.code(),
+
                             response.errorBody()?.string()
                         )
                     )
                 }
 
             } catch (e: CancellationException) {
+
                 throw e
 
             } catch (e: IOException) {
+
                 showMessage(
                     "Không thể kết nối Backend. " +
                             "Vui lòng kiểm tra mạng."
                 )
 
             } catch (e: Exception) {
+
                 showMessage(
                     e.message
                         ?: "Không thể tải chi tiết công việc"
                 )
 
             } finally {
+
                 isLoading = false
 
                 bindActionByStatus()
+
                 updateActionButtons()
+            }
+        }
+    }
+
+    // ====================================
+    // MO NHOM TRO CHUYEN
+    // ====================================
+
+    private fun openGroupChat() {
+
+        if (isLoading ||
+            isSubmitting ||
+            isOpeningChat
+        ) return
+
+        val assignment = currentAssignment
+
+        if (assignment == null ||
+            !hasFreshAssignment
+        ) {
+
+            showMessage(
+                "Chưa tải được thông tin công việc mới nhất."
+            )
+
+            return
+        }
+
+        // CHI TECHNICIAN DA NHAN VIEC MOI DUOC CHAT
+
+        if (assignment.assignmentStatus !=
+            AssignStatus.ACCEPTED
+        ) {
+
+            showMessage(
+                "Bạn cần chấp nhận công việc trước khi nhắn tin."
+            )
+
+            return
+        }
+
+        val repairRequestId =
+            assignment.repairRequestId
+
+        if (repairRequestId <= 0) {
+
+            showMessage(
+                "Yêu cầu sửa chữa không hợp lệ."
+            )
+
+            return
+        }
+
+        // LAY JWT TU SESSION MANAGER
+
+        val token = ChatUi.token(this)
+
+        if (token.isNullOrBlank()) {
+
+            showMessage(
+                "Vui lòng đăng nhập lại."
+            )
+
+            return
+        }
+
+        // KHOA CAC THAO TAC KHI DANG MO CHAT
+
+        isOpeningChat = true
+
+        updateActionButtons()
+
+        btnGroupChat.text =
+            "Đang mở hội thoại..."
+
+        lifecycleScope.launch {
+
+            var shouldReload = false
+
+            try {
+
+                // TAO HOAC LAY HOI THOAI HIEN CO
+
+                val response =
+                    RetrofitClient.customerChatApi.create(
+
+                        token,
+
+                        ChatConversationCreate(
+                            repairRequestId = repairRequestId
+                        )
+                    )
+
+                if (response.isSuccessful) {
+
+                    val result = response.body()
+
+                    val conversationId =
+                        result?.conversationId ?: 0
+
+                    if (conversationId <= 0) {
+
+                        showMessage(
+                            "Không tìm thấy hội thoại hợp lệ."
+                        )
+
+                        return@launch
+                    }
+
+                    // KIEM TRA ACTIVITY CON HOAT DONG
+
+                    if (isFinishing || isDestroyed) {
+
+                        return@launch
+                    }
+
+                    // MO GIAO DIEN CHAT DUNG CHUNG
+
+                    val intent = Intent(
+                        this@AssignmentDetailActivity,
+                        CustomerChatActivity::class.java
+                    ).apply {
+
+                        putExtra(
+                            "CONVERSATION_ID",
+                            conversationId
+                        )
+                    }
+
+                    startActivity(intent)
+
+                } else {
+
+                    val defaultMessage =
+                        when (response.code()) {
+
+                            401 ->
+                                "Phiên đăng nhập đã hết hạn."
+
+                            403 ->
+                                "Bạn không có quyền tham gia hội thoại."
+
+                            404 ->
+                                "Không tìm thấy yêu cầu sửa chữa."
+
+                            409 ->
+                                "Hội thoại đang có xung đột dữ liệu."
+
+                            else ->
+                                "Không thể mở nhóm trò chuyện."
+                        }
+
+                    val errorBody =
+                        response.errorBody()?.string()
+
+                    val message = try {
+
+                        if (errorBody.isNullOrBlank()) {
+
+                            defaultMessage
+
+                        } else {
+
+                            JSONObject(errorBody)
+                                .optString(
+                                    "message",
+                                    defaultMessage
+                                )
+                                .ifBlank {
+
+                                    defaultMessage
+                                }
+                        }
+
+                    } catch (_: Exception) {
+
+                        defaultMessage
+                    }
+
+                    showMessage(message)
+
+                    if (response.code() == 403 ||
+                        response.code() == 404 ||
+                        response.code() == 409
+                    ) {
+
+                        shouldReload = true
+                    }
+                }
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: IOException) {
+
+                showMessage(
+                    "Không thể kết nối Backend. " +
+                            "Vui lòng thử lại."
+                )
+
+            } catch (e: Exception) {
+
+                showMessage(
+                    e.message
+                        ?: "Không thể mở nhóm trò chuyện."
+                )
+
+            } finally {
+
+                isOpeningChat = false
+
+                btnGroupChat.text =
+                    "Nhắn tin nhóm"
+
+                updateActionButtons()
+            }
+
+            if (shouldReload &&
+                !isFinishing &&
+                !isDestroyed
+            ) {
+
+                loadAssignmentDetail()
             }
         }
     }
@@ -254,79 +583,110 @@ class AssignmentDetailActivity : AppCompatActivity() {
     // ====================================
 
     private fun startSurvey() {
+
         val assignment = currentAssignment
 
         if (assignment == null) {
+
             showMessage(
                 "Chưa tải thông tin công việc"
             )
+
             return
         }
 
-        if (isLoading || isSubmitting) return
+        if (isLoading ||
+            isSubmitting ||
+            isOpeningChat
+        ) return
 
         if (
             assignment.assignmentStatus !=
             AssignStatus.ACCEPTED ||
-            currentRepairStatus != RepairStatus.ASSIGNED
+            currentRepairStatus !=
+            RepairStatus.ASSIGNED
         ) {
+
             showMessage(
                 "Công việc chưa đủ điều kiện khảo sát"
             )
+
             return
         }
 
         isSubmitting = true
+
         updateActionButtons()
 
         lifecycleScope.launch {
+
             try {
+
                 val response =
                     RetrofitClient.technicianApi.startSurvey(
+
                         assignment.repairRequestId
                     )
 
                 if (response.isSuccessful) {
+
                     showMessage(
                         response.body()?.message
                             ?: "Bắt đầu khảo sát thành công"
                     )
 
-                    // Cap nhat trang thai tam thoi
+                    // CAP NHAT TRANG THAI TAM THOI
+
                     currentRepairStatus =
                         RepairStatus.INSPECTING
 
-                    bindRepairStatus(currentRepairStatus)
+                    bindRepairStatus(
+                        currentRepairStatus
+                    )
+
                 } else {
+
                     showMessage(
                         getHttpErrorMessage(
+
                             response.code(),
+
                             response.errorBody()?.string()
                         )
                     )
                 }
 
             } catch (e: CancellationException) {
+
                 throw e
 
             } catch (e: IOException) {
+
                 showMessage(
                     "Không thể kết nối Backend"
                 )
 
             } catch (e: Exception) {
+
                 showMessage(
                     e.message
                         ?: "Không thể bắt đầu khảo sát"
                 )
 
             } finally {
+
                 isSubmitting = false
+
                 bindActionByStatus()
+
                 updateActionButtons()
 
-                // Lay lai trang thai thuc te
-                loadAssignmentDetail()
+                // LAY LAI TRANG THAI THUC TE
+
+                if (!isFinishing && !isDestroyed) {
+
+                    loadAssignmentDetail()
+                }
             }
         }
     }
@@ -336,25 +696,34 @@ class AssignmentDetailActivity : AppCompatActivity() {
     // ====================================
 
     private fun submitSurvey() {
+
         val assignment = currentAssignment
 
         if (assignment == null) {
+
             showMessage(
                 "Chưa tải thông tin công việc"
             )
+
             return
         }
 
-        if (isLoading || isSubmitting) return
+        if (isLoading ||
+            isSubmitting ||
+            isOpeningChat
+        ) return
 
         if (
             assignment.assignmentStatus !=
             AssignStatus.ACCEPTED ||
-            currentRepairStatus != RepairStatus.INSPECTING
+            currentRepairStatus !=
+            RepairStatus.INSPECTING
         ) {
+
             showMessage(
                 "Công việc không ở trạng thái khảo sát"
             )
+
             return
         }
 
@@ -364,42 +733,56 @@ class AssignmentDetailActivity : AppCompatActivity() {
         val recommendation =
             binding.edtRecommendation.text.toString().trim()
 
-        // Validate diagnosis
+        // VALIDATE DIAGNOSIS
+
         if (diagnosis.length !in 5..2000) {
+
             binding.edtDiagnosis.error =
                 "Chẩn đoán phải từ 5 đến 2000 ký tự"
 
             binding.edtDiagnosis.requestFocus()
+
             return
         }
 
-        // Validate recommendation
+        // VALIDATE RECOMMENDATION
+
         if (recommendation.length > 1000) {
+
             binding.edtRecommendation.error =
                 "Đề xuất tối đa 1000 ký tự"
 
             binding.edtRecommendation.requestFocus()
+
             return
         }
 
         val request = SurveyRequest(
+
             diagnosis = diagnosis,
+
             recommendation =
                 recommendation.ifBlank { null }
         )
 
         isSubmitting = true
+
         updateActionButtons()
 
         lifecycleScope.launch {
+
             try {
+
                 val response =
                     RetrofitClient.technicianApi.submitSurvey(
+
                         assignment.repairRequestId,
+
                         request
                     )
 
                 if (response.isSuccessful) {
+
                     surveySavedThisSession = true
 
                     showMessage(
@@ -407,37 +790,50 @@ class AssignmentDetailActivity : AppCompatActivity() {
                             ?: "Lưu khảo sát thành công"
                     )
 
-                    // Backend van giu RepairStatus = 5
-                    // sau khi luu bao cao khao sat.
+                    // BACKEND VAN GIU REPAIR STATUS = 5
+                    // SAU KHI LUU BAO CAO KHAO SAT
+
                 } else {
+
                     showMessage(
                         getHttpErrorMessage(
+
                             response.code(),
+
                             response.errorBody()?.string()
                         )
                     )
                 }
 
             } catch (e: CancellationException) {
+
                 throw e
 
             } catch (e: IOException) {
+
                 showMessage(
                     "Không thể kết nối Backend"
                 )
 
             } catch (e: Exception) {
+
                 showMessage(
-                    e.message ?: "Không thể lưu khảo sát"
+                    e.message
+                        ?: "Không thể lưu khảo sát"
                 )
 
             } finally {
+
                 isSubmitting = false
 
                 bindActionByStatus()
+
                 updateActionButtons()
 
-                loadAssignmentDetail()
+                if (!isFinishing && !isDestroyed) {
+
+                    loadAssignmentDetail()
+                }
             }
         }
     }
@@ -447,34 +843,45 @@ class AssignmentDetailActivity : AppCompatActivity() {
     // ====================================
 
     private fun openCreateQuote() {
+
         val assignment = currentAssignment
 
         if (assignment == null) {
+
             showMessage(
                 "Chưa tải thông tin công việc"
             )
+
             return
         }
 
-        if (isLoading || isSubmitting) return
+        if (isLoading ||
+            isSubmitting ||
+            isOpeningChat
+        ) return
 
         if (
             assignment.assignmentStatus !=
             AssignStatus.ACCEPTED
         ) {
+
             showMessage(
                 "Bạn chưa được phép tạo báo giá"
             )
+
             return
         }
 
         if (
-            currentRepairStatus != RepairStatus.INSPECTING
+            currentRepairStatus !=
+            RepairStatus.INSPECTING
         ) {
+
             showMessage(
                 "Trạng thái hiện tại không cho phép " +
                         "tạo báo giá ban đầu"
             )
+
             return
         }
 
@@ -482,38 +889,41 @@ class AssignmentDetailActivity : AppCompatActivity() {
             assignment.repairRequestId <= 0 ||
             assignment.shopId <= 0
         ) {
+
             showMessage(
                 "Thiếu thông tin yêu cầu sửa chữa hoặc cửa hàng"
             )
+
             return
         }
 
-        // Bao cao khao sat phai ton tai tren Backend.
-        // UI02 chua co API kiem tra bao cao rieng.
-        // Backend POST /api/quotes se xac minh dieu kien nay.
+        // BACKEND SE KIEM TRA BAO CAO KHAO SAT
+        // TRUOC KHI CHO PHEP TAO BAO GIA
 
         val intent = Intent(
             this,
             CreateQuoteActivity::class.java
         ).apply {
+
             putExtra(
                 "repairRequestId",
                 assignment.repairRequestId
             )
+
             putExtra(
                 "shopId",
                 assignment.shopId
             )
         }
 
-        // Tranh crash neu UI03 chua duoc khai bao
-        // trong AndroidManifest.
         if (
             intent.resolveActivity(packageManager) == null
         ) {
+
             showMessage(
                 "UI03 chưa được đăng ký trong AndroidManifest"
             )
+
             return
         }
 
@@ -527,30 +937,39 @@ class AssignmentDetailActivity : AppCompatActivity() {
     private fun bindAssignmentData(
         assignment: TechnicianAssignment
     ) {
+
         binding.tvRepairRequestId.text =
             "#${assignment.repairRequestId}"
 
         binding.tvDetailCustomerName.text =
             assignment.customerName.ifBlank {
+
                 "Khách hàng"
             }
 
         binding.tvDetailShopName.text =
             assignment.shopName.ifBlank {
+
                 "Chưa có thông tin cửa hàng"
             }
 
         binding.tvDetailServices.text =
             assignment.services.joinToString(", ") {
+
                 it.serviceName
+
             }.ifBlank {
+
                 "Chưa có thông tin dịch vụ"
             }
 
         binding.tvDetailRepairType.text =
             when (assignment.repairMethod) {
+
                 1 -> "Sửa chữa tại nhà"
+
                 2 -> "Sửa chữa tại cửa hàng"
+
                 else -> "Chưa xác định"
             }
 
@@ -569,11 +988,16 @@ class AssignmentDetailActivity : AppCompatActivity() {
             ?.substringBefore("T")
             ?.split("-")
             ?.let { parts ->
+
                 if (parts.size == 3) {
+
                     "${parts[2]}/${parts[1]}/${parts[0]}"
+
                 } else {
+
                     assignment.preferredDate
                 }
+
             } ?: "Chưa xác định ngày"
 
         val from = assignment.preferredTimeFrom
@@ -586,14 +1010,19 @@ class AssignmentDetailActivity : AppCompatActivity() {
 
         binding.tvDetailAppointment.text =
             buildString {
+
                 append(date)
 
                 if (from != null) {
+
                     append(" • ")
+
                     append(from)
 
                     if (to != null) {
+
                         append(" - ")
+
                         append(to)
                     }
                 }
@@ -607,30 +1036,53 @@ class AssignmentDetailActivity : AppCompatActivity() {
     private fun getRepairStatusText(
         status: Int
     ): String {
+
         return when (status) {
+
             1 -> "Chờ cửa hàng tiếp nhận"
+
             2 -> "Đã tiếp nhận"
+
             3 -> "Yêu cầu bị từ chối"
-            RepairStatus.ASSIGNED -> "Đã phân công"
-            RepairStatus.INSPECTING -> "Đang khảo sát"
-            RepairStatus.QUOTED -> "Đã gửi báo giá"
-            RepairStatus.QUOTE_APPROVED -> "Đã duyệt báo giá"
-            RepairStatus.REPAIRING -> "Đang sửa chữa"
-            RepairStatus.COMPLETED -> "Hoàn thành"
+
+            RepairStatus.ASSIGNED ->
+                "Đã phân công"
+
+            RepairStatus.INSPECTING ->
+                "Đang khảo sát"
+
+            RepairStatus.QUOTED ->
+                "Đã gửi báo giá"
+
+            RepairStatus.QUOTE_APPROVED ->
+                "Đã duyệt báo giá"
+
+            RepairStatus.REPAIRING ->
+                "Đang sửa chữa"
+
+            RepairStatus.COMPLETED ->
+                "Hoàn thành"
+
             10 -> "Đã thanh toán"
+
             11 -> "Đã hủy"
+
             else -> "Trạng thái $status"
         }
     }
 
     private fun bindRepairStatus(status: Int) {
+
         binding.tvAssignmentDetailStatus.text =
             getRepairStatusText(status)
 
         val colorRes = when (status) {
-            1, 2 -> R.color.status_pending
 
-            3, 11 -> R.color.status_cancelled
+            1, 2 ->
+                R.color.status_pending
+
+            3, 11 ->
+                R.color.status_cancelled
 
             RepairStatus.ASSIGNED,
             RepairStatus.INSPECTING,
@@ -640,13 +1092,19 @@ class AssignmentDetailActivity : AppCompatActivity() {
 
             RepairStatus.QUOTE_APPROVED,
             RepairStatus.COMPLETED,
-            10 -> R.color.status_completed
+            10 ->
+                R.color.status_completed
 
-            else -> R.color.accent_brown
+            else ->
+                R.color.accent_brown
         }
 
         binding.tvAssignmentDetailStatus.setTextColor(
-            ContextCompat.getColor(this, colorRes)
+
+            ContextCompat.getColor(
+                this,
+                colorRes
+            )
         )
     }
 
@@ -655,53 +1113,97 @@ class AssignmentDetailActivity : AppCompatActivity() {
     // ====================================
 
     private fun hideAllActions() {
-        binding.btnStartSurvey.visibility = View.GONE
-        binding.layoutSurveyForm.visibility = View.GONE
-        binding.tvSurveyDone.visibility = View.GONE
-        binding.btnCreateQuote.visibility = View.GONE
-        binding.btnRepairProgress.visibility = View.GONE
+
+        binding.btnStartSurvey.visibility =
+            View.GONE
+
+        binding.layoutSurveyForm.visibility =
+            View.GONE
+
+        binding.tvSurveyDone.visibility =
+            View.GONE
+
+        binding.btnCreateQuote.visibility =
+            View.GONE
+
+        binding.btnRepairProgress.visibility =
+            View.GONE
+
+        // AN NUT NHAN TIN NHOM
+
+        btnGroupChat.visibility =
+            View.GONE
     }
 
+    // ====================================
+    // HIEN THI CHUC NANG THEO TRANG THAI
+    // ====================================
+
     private fun bindActionByStatus() {
+
         hideAllActions()
 
-        val assignment = currentAssignment ?: return
+        val assignment =
+            currentAssignment ?: return
 
         if (
             assignment.assignmentStatus !=
             AssignStatus.ACCEPTED
         ) {
+
             return
         }
 
+        // HIEN THI NHAN TIN NHOM KHI DA NHAN VIEC
+        // VA DA TAI DUOC DU LIEU MOI NHAT
+
+        btnGroupChat.visibility =
+            if (hasFreshAssignment) {
+
+                View.VISIBLE
+
+            } else {
+
+                View.GONE
+            }
+
         when (currentRepairStatus) {
+
             RepairStatus.ASSIGNED -> {
+
                 binding.btnStartSurvey.visibility =
                     View.VISIBLE
             }
 
             RepairStatus.INSPECTING -> {
+
                 if (surveySavedThisSession) {
+
                     binding.tvSurveyDone.visibility =
                         View.VISIBLE
+
                 } else {
+
                     binding.layoutSurveyForm.visibility =
                         View.VISIBLE
                 }
 
-                // Backend yeu cau bao cao khao sat ton tai
-                // truoc khi chap nhan tao bao gia.
+                // BACKEND YEU CAU BAO CAO KHAO SAT
+                // TRUOC KHI CHAP NHAN TAO BAO GIA
+
                 binding.btnCreateQuote.visibility =
                     View.VISIBLE
             }
 
             RepairStatus.QUOTED -> {
+
                 binding.tvSurveyDone.visibility =
                     View.VISIBLE
             }
 
             RepairStatus.QUOTE_APPROVED,
             RepairStatus.REPAIRING -> {
+
                 binding.tvSurveyDone.visibility =
                     View.VISIBLE
 
@@ -710,19 +1212,44 @@ class AssignmentDetailActivity : AppCompatActivity() {
             }
 
             RepairStatus.COMPLETED, 10 -> {
+
                 binding.tvSurveyDone.visibility =
                     View.VISIBLE
             }
         }
     }
 
-    private fun updateActionButtons() {
-        val enabled = !isLoading && !isSubmitting
+    // ====================================
+    // UPDATE ACTION BUTTONS
+    // ====================================
 
-        binding.btnStartSurvey.isEnabled = enabled
-        binding.btnSaveSurvey.isEnabled = enabled
-        binding.btnCreateQuote.isEnabled = enabled
-        binding.btnRepairProgress.isEnabled = enabled
+    private fun updateActionButtons() {
+
+        val enabled =
+            !isLoading &&
+                    !isSubmitting &&
+                    !isOpeningChat
+
+        binding.btnStartSurvey.isEnabled =
+            enabled
+
+        binding.btnSaveSurvey.isEnabled =
+            enabled
+
+        binding.btnCreateQuote.isEnabled =
+            enabled
+
+        binding.btnRepairProgress.isEnabled =
+            enabled
+
+        btnGroupChat.isEnabled =
+            enabled && hasFreshAssignment
+
+        binding.btnViewInvoice.isEnabled =
+            !isOpeningChat
+
+        binding.btnViewPayment.isEnabled =
+            !isOpeningChat
     }
 
     // ====================================
@@ -730,44 +1257,67 @@ class AssignmentDetailActivity : AppCompatActivity() {
     // ====================================
 
     private fun getHttpErrorMessage(
+
         statusCode: Int,
+
         errorBody: String?
+
     ): String {
+
         val backendMessage = try {
+
             JSONObject(errorBody ?: "{}")
                 .optString("message")
+
         } catch (_: Exception) {
+
             ""
         }
 
         return when (statusCode) {
+
             400 -> backendMessage.ifBlank {
+
                 "Dữ liệu không hợp lệ."
             }
 
-            401 -> "Phiên đăng nhập đã hết hạn. " +
-                    "Vui lòng đăng nhập lại."
+            401 ->
+                "Phiên đăng nhập đã hết hạn. " +
+                        "Vui lòng đăng nhập lại."
 
-            403 -> "Bạn không có quyền thực hiện thao tác này."
+            403 ->
+                "Bạn không có quyền thực hiện thao tác này."
 
-            404 -> "Không tìm thấy công việc hoặc yêu cầu sửa chữa."
+            404 ->
+                "Không tìm thấy công việc hoặc yêu cầu sửa chữa."
 
             409 -> backendMessage.ifBlank {
+
                 "Trạng thái công việc đã thay đổi. " +
                         "Vui lòng kiểm tra lại."
             }
 
             else -> backendMessage.ifBlank {
+
                 "Lỗi Backend (HTTP $statusCode)"
             }
         }
     }
 
+    // ====================================
+    // SHOW MESSAGE
+    // ====================================
+
     private fun showMessage(message: String) {
+
         Toast.makeText(
+
             this,
+
             message,
+
             Toast.LENGTH_LONG
+
         ).show()
     }
 }

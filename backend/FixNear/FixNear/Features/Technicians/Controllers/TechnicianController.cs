@@ -89,7 +89,43 @@ public sealed class TechnicianController : ControllerBase
             });
         }
     }
+    // Cap nhat thong tin ca nhan cua KTV
+    [HttpPut("me/personal-info")]
+    public async Task<IActionResult> UpdatePersonalInfo(
+        [FromBody] UpdateTechnicianPersonalInfoRequestDto request)
+    {
+        var userId = GetCurrentUserId();
 
+        if (userId == null)
+            return Unauthorized();
+
+        try
+        {
+            var updated = await _service.UpdatePersonalInfoAsync(
+                userId.Value,
+                request);
+
+            if (!updated)
+            {
+                return NotFound(new
+                {
+                    message = "Không tìm thấy hồ sơ kỹ thuật viên."
+                });
+            }
+
+            return Ok(new
+            {
+                message = "Cập nhật thông tin cá nhân thành công."
+            });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
+    }
     // Các cửa hàng mà KTV đang hợp tác
     [HttpGet("me/shops")]
     public async Task<IActionResult> GetMyShops()

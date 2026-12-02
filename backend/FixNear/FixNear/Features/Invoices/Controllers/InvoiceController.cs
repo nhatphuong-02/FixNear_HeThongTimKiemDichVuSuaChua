@@ -170,6 +170,51 @@ namespace FixNear.Features.Invoices.Controllers
                 })
             };
         }
+        // ============================================
+        // TECHNICIAN - XEM HOA DON THEO CONG VIEC
+        // ============================================
 
+        [HttpGet("~/api/technician/repairs/{repairRequestId:int}/invoice")]
+        [Authorize(Roles = "3")]
+        public async Task<IActionResult> GetTechnicianInvoice(
+            int repairRequestId)
+        {
+            var userIdText = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdText, out int userId))
+            {
+                return Unauthorized(new
+                {
+                    message = "Tài khoản không hợp lệ"
+                });
+            }
+
+            var result = await _invoiceService
+                .GetByRepairRequestForTechnicianAsync(
+                    repairRequestId,
+                    userId);
+
+            return result.Status switch
+            {
+                GetInvoiceStatus.Success =>
+                    Ok(new
+                    {
+                        message = "Lấy thông tin hóa đơn thành công",
+                        data = result.Data
+                    }),
+
+                GetInvoiceStatus.NotFound =>
+                    NotFound(new
+                    {
+                        message = "Chưa có hóa đơn hoặc không có quyền xem"
+                    }),
+
+                _ => StatusCode(500, new
+                {
+                    message = "Lỗi xử lý xem hóa đơn"
+                })
+            };
+        }
     }
 }
