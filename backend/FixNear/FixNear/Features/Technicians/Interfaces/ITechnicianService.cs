@@ -1,5 +1,4 @@
-﻿
-using FixNear.Features.Technicians.DTOs;
+﻿using FixNear.Features.Technicians.DTOs;
 
 namespace FixNear.Features.Technicians.Interfaces;
 
@@ -11,6 +10,11 @@ public interface ITechnicianService
     Task<bool> UpdateProfileAsync(
         int userId,
         UpdateTechnicianProfileRequestDto request);
+
+    // Cap nhat thong tin ca nhan
+    Task<bool> UpdatePersonalInfoAsync(
+        int userId,
+        UpdateTechnicianPersonalInfoRequestDto request);
 
     Task<List<TechnicianShopSummaryDto>>
         GetMyShopsAsync(int userId);

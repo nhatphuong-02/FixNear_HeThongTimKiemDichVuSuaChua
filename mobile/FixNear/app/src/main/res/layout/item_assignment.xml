@@ -108,13 +108,14 @@
             android:id="@+id/layoutAssignmentActions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:orientation="horizontal"
             android:layout_marginTop="18dp">
 
             <!-- ACCEPT -->
             <Button
                 android:id="@+id/btnAcceptAssignment"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="50dp"
                 android:text="Nhận công việc"
                 android:textSize="14sp"
@@ -126,14 +127,15 @@
             <!-- REJECT -->
             <Button
                 android:id="@+id/btnRejectAssignment"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="48dp"
                 android:text="Từ chối công việc"
-                android:textSize="14sp"
+                android:textSize="12sp"
                 android:textColor="@color/status_cancelled"
                 android:textStyle="bold"
                 android:backgroundTint="@color/card_cream_variant"
-                android:layout_marginTop="8dp"
+                android:layout_marginStart="8dp"
                 android:stateListAnimator="@null" />
 
         </LinearLayout>

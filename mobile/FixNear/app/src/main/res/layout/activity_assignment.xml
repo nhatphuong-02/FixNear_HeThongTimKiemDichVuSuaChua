@@ -9,45 +9,56 @@
     android:fitsSystemWindows="true">
 
     <!-- HEADER -->
+    <!-- HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="20dp">
-
-        <TextView
-            android:id="@+id/btnBack"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:gravity="center"
-            android:text="‹"
-            android:textSize="34sp"
-            android:textColor="@color/accent_gold"
-            android:background="@drawable/bg_register_input"
-            android:backgroundTint="@color/input_background"
-            android:contentDescription="Quay lại" />
+        android:paddingHorizontal="20dp"
+        android:background="@color/background_dark">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="12dp"
             android:text="Công việc được giao"
-            android:textSize="18sp"
+            android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary_dark" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="TECHNICIAN"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:textColor="@color/accent_gold"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="7dp"
-            android:background="@drawable/bg_header_role" />
+        <FrameLayout
+            android:layout_width="48dp"
+            android:layout_height="48dp">
+
+            <ImageButton
+                android:id="@+id/btnNotification"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="12dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_tech_notification"
+                android:scaleType="fitCenter"
+                android:contentDescription="Thông báo" />
+
+            <TextView
+                android:id="@+id/tvNotificationBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="18dp"
+                android:minHeight="18dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:paddingHorizontal="4dp"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/bg_notification_badge"
+                android:visibility="gone" />
+
+        </FrameLayout>
+
     </LinearLayout>
 
     <!-- MAIN CONTENT -->
@@ -84,53 +95,6 @@
                 android:textColor="@color/text_secondary_dark"
                 android:lineSpacingExtra="3dp" />
 
-            <!-- TECHNICIAN UI08 - UI09 -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="Đánh giá và phản hồi"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary_dark" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
-                <!-- UI08 - DANH GIA -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnOpenTechnicianReviews"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    android:text="Đánh giá"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false"
-                    android:textColor="@color/text_primary_card"
-                    app:backgroundTint="@color/accent_gold"
-                    app:cornerRadius="14dp" />
-
-                <!-- UI09 - PHAN HOI -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnOpenTechnicianFeedback"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:text="Phản hồi"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false"
-                    android:textColor="@color/text_primary_card"
-                    app:backgroundTint="@color/card_cream"
-                    app:cornerRadius="14dp" />
-
-            </LinearLayout>
 
             <!-- STATISTICS TITLE -->
             <TextView
@@ -271,73 +235,79 @@
                 android:text="Danh sách công việc" />
 
             <!-- FILTERS -->
-            <HorizontalScrollView
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:scrollbars="none"
-                android:clipToPadding="false">
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:chipSpacingHorizontal="4dp">
 
-                <LinearLayout
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipAll"
+                    style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:checked="true"
+                    android:text="Tất cả"
+                    android:textSize="11sp"
+                    android:textColor="@color/assignment_chip_text"
+                    app:chipBackgroundColor="@color/assignment_chip_background"
+                    app:chipStartPadding="4dp"
+                    app:chipEndPadding="4dp"
+                    app:textStartPadding="4dp"
+                    app:textEndPadding="4dp"
+                    app:checkedIconVisible="false" />
 
-                    <TextView
-                        android:id="@+id/tvFilterAll"
-                        android:layout_width="wrap_content"
-                        android:layout_height="42dp"
-                        android:gravity="center"
-                        android:paddingHorizontal="18dp"
-                        android:text="Tất cả"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/button_primary_text"
-                        android:background="@drawable/bg_register_input"
-                        android:backgroundTint="@color/accent_gold" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipPending"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Chờ nhận"
+                    android:textSize="11sp"
+                    android:textColor="@color/assignment_chip_text"
+                    app:chipBackgroundColor="@color/assignment_chip_background"
+                    app:chipStartPadding="4dp"
+                    app:chipEndPadding="4dp"
+                    app:textStartPadding="4dp"
+                    app:textEndPadding="4dp"
+                    app:checkedIconVisible="false" />
 
-                    <TextView
-                        android:id="@+id/tvFilterPending"
-                        android:layout_width="wrap_content"
-                        android:layout_height="42dp"
-                        android:layout_marginStart="8dp"
-                        android:gravity="center"
-                        android:paddingHorizontal="18dp"
-                        android:text="Chờ nhận"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/tab_unselected"
-                        android:background="@drawable/bg_register_input"
-                        android:backgroundTint="@color/input_background" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipInProgress"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Đang làm"
+                    android:textSize="11sp"
+                    android:textColor="@color/assignment_chip_text"
+                    app:chipBackgroundColor="@color/assignment_chip_background"
+                    app:chipStartPadding="4dp"
+                    app:chipEndPadding="4dp"
+                    app:textStartPadding="4dp"
+                    app:textEndPadding="4dp"
+                    app:checkedIconVisible="false" />
 
-                    <TextView
-                        android:id="@+id/tvFilterActive"
-                        android:layout_width="wrap_content"
-                        android:layout_height="42dp"
-                        android:layout_marginStart="8dp"
-                        android:gravity="center"
-                        android:paddingHorizontal="18dp"
-                        android:text="Đang làm"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/tab_unselected"
-                        android:background="@drawable/bg_register_input"
-                        android:backgroundTint="@color/input_background" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipDone"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hoàn thành"
+                    android:textSize="11sp"
+                    android:textColor="@color/assignment_chip_text"
+                    app:chipBackgroundColor="@color/assignment_chip_background"
+                    app:chipStartPadding="4dp"
+                    app:chipEndPadding="4dp"
+                    app:textStartPadding="4dp"
+                    app:textEndPadding="4dp"
+                    app:checkedIconVisible="false" />
 
-                    <TextView
-                        android:id="@+id/tvFilterDone"
-                        android:layout_width="wrap_content"
-                        android:layout_height="42dp"
-                        android:layout_marginStart="8dp"
-                        android:gravity="center"
-                        android:paddingHorizontal="18dp"
-                        android:text="Hoàn thành"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/tab_unselected"
-                        android:background="@drawable/bg_register_input"
-                        android:backgroundTint="@color/input_background" />
-                </LinearLayout>
-            </HorizontalScrollView>
+            </com.google.android.material.chip.ChipGroup>
+
+
 
             <!-- LOADING STATE -->
             <LinearLayout
@@ -438,4 +408,56 @@
 
         </LinearLayout>
     </ScrollView>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/accent_gold"
+        android:alpha="0.25" />
+
+    <!-- THANH DIEU HUONG CO DINH -->
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabAssignmentSection"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:background="@color/input_background"
+        app:tabMode="fixed"
+        app:tabGravity="fill"
+        app:tabIndicatorColor="@color/accent_gold"
+        app:tabIndicatorFullWidth="true"
+        app:tabIndicatorGravity="top"
+        app:tabIndicatorHeight="3dp"
+        app:tabPaddingStart="0dp"
+        app:tabPaddingEnd="0dp"
+        app:tabInlineLabel="false"
+        app:tabIconTint="@color/technician_nav_icon"
+        app:tabSelectedTextColor="@color/accent_gold"
+        app:tabTextColor="@color/text_secondary_dark">
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:icon="@drawable/ic_tech_work"
+            android:text="Công việc" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:icon="@drawable/ic_tech_review"
+            android:text="Đánh giá" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:icon="@drawable/ic_tech_feedback"
+            android:text="Phản hồi" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:icon="@drawable/ic_tech_account"
+            android:text="Tài khoản" />
+
+    </com.google.android.material.tabs.TabLayout>
+
 </LinearLayout>

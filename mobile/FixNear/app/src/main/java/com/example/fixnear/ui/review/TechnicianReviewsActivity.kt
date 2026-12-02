@@ -3,6 +3,7 @@ package com.example.fixnear.ui.review
 
 import android.os.Bundle
 import android.view.View
+import com.example.fixnear.ui.notification.TechnicianNotificationActivity
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -13,6 +14,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.roundToInt
+import android.content.Intent
+import com.example.fixnear.ui.assignment.AssignmentActivity
+import com.example.fixnear.ui.account.TechnicianAccountActivity
+import com.google.android.material.tabs.TabLayout
 
 class TechnicianReviewsActivity : AppCompatActivity() {
 
@@ -30,6 +35,7 @@ class TechnicianReviewsActivity : AppCompatActivity() {
         private const val PAGE_SIZE = 10
     }
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -40,8 +46,60 @@ class TechnicianReviewsActivity : AppCompatActivity() {
 
         setupRecyclerView()
         setupEvents()
+        setupNavigation()
 
         loadReviews(1)
+    }
+    override fun onResume() {
+        super.onResume()
+        loadUnreadNotificationCount()
+    }
+
+    private fun setupNavigation() {
+
+        binding.tabReviewsSection.getTabAt(1)?.select()
+
+        binding.tabReviewsSection.addOnTabSelectedListener(
+            object : TabLayout.OnTabSelectedListener {
+
+                override fun onTabSelected(tab: TabLayout.Tab) {
+                    when (tab.position) {
+
+                        0 -> navigateTo(
+                            AssignmentActivity::class.java
+                        )
+
+                        1 -> Unit
+
+                        2 -> navigateTo(
+                            TechnicianFeedbackActivity::class.java
+                        )
+
+                        3 -> navigateTo(
+                            TechnicianAccountActivity::class.java
+                        )
+                    }
+                }
+
+                override fun onTabUnselected(
+                    tab: TabLayout.Tab
+                ) = Unit
+
+                override fun onTabReselected(
+                    tab: TabLayout.Tab
+                ) = Unit
+            }
+        )
+    }
+
+    private fun navigateTo(activity: Class<*>) {
+        val intent = Intent(this, activity).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+
+        startActivity(intent)
+        finish()
     }
 
     private fun setupRecyclerView() {
@@ -52,10 +110,79 @@ class TechnicianReviewsActivity : AppCompatActivity() {
 
         binding.rvTechnicianReviews.adapter = reviewAdapter
     }
+    private fun loadUnreadNotificationCount() {
 
+        binding.tvNotificationBadge.visibility = View.GONE
+
+        lifecycleScope.launch {
+
+            try {
+
+                val response =
+                    RetrofitClient.technicianApi.getUnreadCount()
+
+                val result = response.body()
+
+                if (response.isSuccessful && result != null) {
+
+                    val count = result.unreadCount
+
+                    binding.tvNotificationBadge.text =
+                        if (count > 99) "99+" else count.toString()
+
+                    binding.tvNotificationBadge.visibility =
+                        if (count > 0) View.VISIBLE else View.GONE
+
+                    binding.btnNotification.contentDescription =
+                        if (count > 0) {
+                            "Thông báo, $count chưa đọc"
+                        } else {
+                            "Thông báo"
+                        }
+
+                } else {
+
+                    binding.tvNotificationBadge.visibility =
+                        View.GONE
+
+                    binding.btnNotification.contentDescription =
+                        "Thông báo"
+                }
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
+
+                binding.tvNotificationBadge.visibility =
+                    View.GONE
+
+                binding.btnNotification.contentDescription =
+                    "Thông báo"
+            }
+        }
+    }
     private fun setupEvents() {
 
+        binding.btnNotification.setOnClickListener {
+            val intent = Intent(
+                this,
+                TechnicianNotificationActivity::class.java
+            )
+
+            startActivity(intent)
+        }
         binding.btnBackReviews.setOnClickListener {
+
+            val intent = Intent(
+                this,
+                AssignmentActivity::class.java
+            ).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+
+            startActivity(intent)
             finish()
         }
 

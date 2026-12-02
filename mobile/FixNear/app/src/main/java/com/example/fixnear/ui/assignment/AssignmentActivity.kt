@@ -3,6 +3,8 @@ package com.example.fixnear.ui.assignment
 
 import android.app.AlertDialog
 import android.content.Intent
+import com.example.fixnear.ui.notification.TechnicianNotificationActivity
+import com.example.fixnear.ui.account.TechnicianAccountActivity
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -28,6 +30,7 @@ import com.example.fixnear.data.remote.RetrofitClient
 import com.example.fixnear.databinding.ActivityAssignmentBinding
 import com.example.fixnear.ui.review.TechnicianReviewsActivity
 import com.example.fixnear.ui.review.TechnicianFeedbackActivity
+import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -45,6 +48,7 @@ class AssignmentActivity : AppCompatActivity() {
     private var isLoading = false
     private var isError = false
     private var loadRequestId = 0
+    private var isSubmittingAssignment = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,35 +56,22 @@ class AssignmentActivity : AppCompatActivity() {
         binding = ActivityAssignmentBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.btnBack.setOnClickListener {
-            finish()
+        binding.btnNotification.setOnClickListener {
+            val intent = Intent(
+                this,
+                TechnicianNotificationActivity::class.java
+            )
+
+            startActivity(intent)
         }
 
         binding.btnRetryAssignments.setOnClickListener {
             loadAssignments()
         }
 
-// UI08 - Mo man hinh danh gia Technician
-        binding.btnOpenTechnicianReviews.setOnClickListener {
 
-            val intent = Intent(
-                this@AssignmentActivity,
-                TechnicianReviewsActivity::class.java
-            )
+        setupNavigation()
 
-            startActivity(intent)
-        }
-
-// UI09 - Mo man hinh phan hoi khach hang
-        binding.btnOpenTechnicianFeedback.setOnClickListener {
-
-            val intent = Intent(
-                this@AssignmentActivity,
-                TechnicianFeedbackActivity::class.java
-            )
-
-            startActivity(intent)
-        }
 
 
         setupRecyclerView()
@@ -90,12 +81,121 @@ class AssignmentActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        binding.tabAssignmentSection.getTabAt(0)?.select()
         loadAssignments()
+        loadUnreadNotificationCount()
     }
 
     // =====================================
     // RECYCLERVIEW
     // =====================================
+    private fun loadUnreadNotificationCount() {
+
+        binding.tvNotificationBadge.visibility = View.GONE
+
+        lifecycleScope.launch {
+
+            try {
+
+                val response =
+                    RetrofitClient.technicianApi.getUnreadCount()
+
+                val result = response.body()
+
+                if (response.isSuccessful && result != null) {
+
+                    val count = result.unreadCount
+
+                    if (count > 0) {
+
+                        binding.tvNotificationBadge.text =
+                            if (count > 99) "99+" else count.toString()
+
+                        binding.tvNotificationBadge.visibility =
+                            View.VISIBLE
+
+                        binding.btnNotification.contentDescription =
+                            "Thông báo, $count chưa đọc"
+
+                    } else {
+
+                        binding.tvNotificationBadge.visibility =
+                            View.GONE
+
+                        binding.btnNotification.contentDescription =
+                            "Thông báo"
+                    }
+
+                } else {
+
+                    binding.tvNotificationBadge.visibility =
+                        View.GONE
+
+                    binding.btnNotification.contentDescription =
+                        "Thông báo"
+                }
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
+
+                binding.tvNotificationBadge.visibility =
+                    View.GONE
+
+                binding.btnNotification.contentDescription =
+                    "Thông báo"
+            }
+        }
+    }
+
+    private fun setupNavigation() {
+
+        binding.tabAssignmentSection.getTabAt(0)?.select()
+
+        binding.tabAssignmentSection.addOnTabSelectedListener(
+            object : TabLayout.OnTabSelectedListener {
+
+                override fun onTabSelected(tab: TabLayout.Tab) {
+                    when (tab.position) {
+
+                        0 -> Unit
+
+                        1 -> navigateTo(
+                            TechnicianReviewsActivity::class.java
+                        )
+
+                        2 -> navigateTo(
+                            TechnicianFeedbackActivity::class.java
+                        )
+
+                        3 -> navigateTo(
+                            TechnicianAccountActivity::class.java
+                        )
+                    }
+                }
+
+                override fun onTabUnselected(
+                    tab: TabLayout.Tab
+                ) = Unit
+
+                override fun onTabReselected(
+                    tab: TabLayout.Tab
+                ) = Unit
+            }
+        )
+    }
+    private fun navigateTo(activity: Class<*>) {
+
+        val intent = Intent(this, activity).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+
+        startActivity(intent)
+        finish()
+    }
+
 
     private fun setupRecyclerView() {
         adapter = AssignmentAdapter(
@@ -130,23 +230,27 @@ class AssignmentActivity : AppCompatActivity() {
     // FILTER EVENTS
     // =====================================
 
+
     private fun setupFilters() {
-        binding.tvFilterAll.setOnClickListener {
-            applyFilter("all")
-        }
+        binding.chipGroupStatus.setOnCheckedStateChangeListener {
+                _, checkedIds ->
 
-        binding.tvFilterPending.setOnClickListener {
-            applyFilter("pending")
-        }
+            when (checkedIds.firstOrNull()) {
+                binding.chipAll.id ->
+                    applyFilter("all")
 
-        binding.tvFilterActive.setOnClickListener {
-            applyFilter("active")
-        }
+                binding.chipPending.id ->
+                    applyFilter("pending")
 
-        binding.tvFilterDone.setOnClickListener {
-            applyFilter("done")
+                binding.chipInProgress.id ->
+                    applyFilter("active")
+
+                binding.chipDone.id ->
+                    applyFilter("done")
+            }
         }
     }
+
 
     // =====================================
     // BACKEND STATUS CLASSIFICATION
@@ -349,25 +453,6 @@ class AssignmentActivity : AppCompatActivity() {
 
         adapter.submitList(filtered)
 
-        styleFilter(
-            binding.tvFilterAll,
-            filter == "all"
-        )
-
-        styleFilter(
-            binding.tvFilterPending,
-            filter == "pending"
-        )
-
-        styleFilter(
-            binding.tvFilterActive,
-            filter == "active"
-        )
-
-        styleFilter(
-            binding.tvFilterDone,
-            filter == "done"
-        )
 
         // Khong hien Empty trong khi dang tai
         // hoac khi API dang bi loi.
@@ -381,34 +466,7 @@ class AssignmentActivity : AppCompatActivity() {
     // =====================================
     // FIXNEAR FILTER DESIGN
     // =====================================
-
-    private fun styleFilter(
-        view: TextView,
-        selected: Boolean
-    ) {
-        val backgroundColor = ContextCompat.getColor(
-            this,
-            if (selected) {
-                R.color.accent_gold
-            } else {
-                R.color.input_background
-            }
-        )
-
-        val textColor = ContextCompat.getColor(
-            this,
-            if (selected) {
-                R.color.button_primary_text
-            } else {
-                R.color.tab_unselected
-            }
-        )
-
-        view.backgroundTintList =
-            ColorStateList.valueOf(backgroundColor)
-
-        view.setTextColor(textColor)
-    }
+    
 
     // =====================================
     // ACCEPT ASSIGNMENT
@@ -417,6 +475,10 @@ class AssignmentActivity : AppCompatActivity() {
     private fun acceptAssignment(
         assignment: TechnicianAssignment
     ) {
+        if (isSubmittingAssignment || isLoading || isError) return
+
+        isSubmittingAssignment = true
+
         lifecycleScope.launch {
             try {
                 val response =
@@ -438,6 +500,8 @@ class AssignmentActivity : AppCompatActivity() {
                             response.errorBody()?.string()
                         )
                     )
+
+                    loadAssignments()
                 }
 
             } catch (e: CancellationException) {
@@ -445,13 +509,20 @@ class AssignmentActivity : AppCompatActivity() {
 
             } catch (e: IOException) {
                 showMessage(
-                    "Không thể kết nối Backend."
+                    "Không thể xác nhận kết quả. Đang tải lại công việc."
                 )
+
+                loadAssignments()
 
             } catch (e: Exception) {
                 showMessage(
                     e.message ?: "Không thể nhận công việc"
                 )
+
+                loadAssignments()
+
+            } finally {
+                isSubmittingAssignment = false
             }
         }
     }
@@ -463,6 +534,7 @@ class AssignmentActivity : AppCompatActivity() {
     private fun showRejectDialog(
         assignment: TechnicianAssignment
     ) {
+        if (isSubmittingAssignment || isLoading || isError) return
         val creamColor = ContextCompat.getColor(
             this,
             R.color.card_cream
@@ -690,6 +762,10 @@ class AssignmentActivity : AppCompatActivity() {
         assignment: TechnicianAssignment,
         reason: String
     ) {
+        if (isSubmittingAssignment || isLoading || isError) return
+
+        isSubmittingAssignment = true
+
         lifecycleScope.launch {
             try {
                 val response =
@@ -712,6 +788,8 @@ class AssignmentActivity : AppCompatActivity() {
                             response.errorBody()?.string()
                         )
                     )
+
+                    loadAssignments()
                 }
 
             } catch (e: CancellationException) {
@@ -719,13 +797,20 @@ class AssignmentActivity : AppCompatActivity() {
 
             } catch (e: IOException) {
                 showMessage(
-                    "Không thể kết nối Backend."
+                    "Không thể xác nhận kết quả. Đang tải lại công việc."
                 )
+
+                loadAssignments()
 
             } catch (e: Exception) {
                 showMessage(
                     e.message ?: "Không thể từ chối công việc"
                 )
+
+                loadAssignments()
+
+            } finally {
+                isSubmittingAssignment = false
             }
         }
     }

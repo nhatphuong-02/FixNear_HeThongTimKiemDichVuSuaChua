@@ -27,31 +27,39 @@ public sealed class TechnicianService : ITechnicianService
             .Select(t => new TechnicianProfileResponseDto
             {
                 TechnicianId = t.TechnicianId,
+
+                // Thong tin tai khoan
+                UserId = t.UserId,
                 FullName = t.User.FullName,
                 Email = t.User.Email,
                 Phone = t.User.Phone,
                 AvatarUrl = t.User.AvatarUrl,
                 DateOfBirth = t.User.DateOfBirth,
                 Gender = t.User.Gender,
+                Status = t.User.Status,
+                CreatedAt = t.User.CreatedAt,
+                UpdatedAt = t.User.UpdatedAt,
+                LastLoginAt = t.User.LastLoginAt,
+
+                // Ho so chuyen mon
                 ExperienceYears = t.ExperienceYears,
                 Introduction = t.Introduction,
                 RatingAverage = t.RatingAverage,
 
+                // Danh sach chuyen mon
                 Specializations = t.TechnicianSpecialization
                     .OrderBy(s => s.Service.ServiceName)
                     .Select(s =>
                         new TechnicianSpecializationResponseDto
                         {
                             ServiceId = s.ServiceId,
-                            ServiceName =
-                                s.Service.ServiceName,
+                            ServiceName = s.Service.ServiceName,
                             Note = s.Note
                         })
                     .ToList()
             })
             .FirstOrDefaultAsync();
     }
-
     // Cập nhật thông tin chuyên môn của KTV
     public async Task<bool> UpdateProfileAsync(
         int userId,
@@ -124,7 +132,54 @@ public sealed class TechnicianService : ITechnicianService
 
         return true;
     }
+    // Cap nhat thong tin ca nhan cua KTV
+    public async Task<bool> UpdatePersonalInfoAsync(
+        int userId,
+        UpdateTechnicianPersonalInfoRequestDto request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
 
+        // Kiem tra ho ten
+        var fullName = request.FullName?.Trim();
+
+        if (string.IsNullOrWhiteSpace(fullName) ||
+            fullName.Length < 2 ||
+            fullName.Length > 200)
+        {
+            throw new ArgumentException(
+                "Họ và tên phải từ 2 đến 200 ký tự.");
+        }
+
+        // Kiem tra ngay sinh
+        var today = DateOnly.FromDateTime(
+            DateTime.UtcNow.AddHours(7));
+
+        if (request.DateOfBirth.HasValue &&
+            request.DateOfBirth.Value > today)
+        {
+            throw new ArgumentException(
+                "Ngày sinh không được lớn hơn ngày hiện tại.");
+        }
+
+        // Tim ho so KTV va tai khoan tu JWT
+        var technician = await _db.TechnicianProfile
+            .Include(t => t.User)
+            .FirstOrDefaultAsync(t =>
+                t.UserId == userId &&
+                t.User.RoleType == 3);
+
+        if (technician == null)
+            return false;
+
+        // Cap nhat bang User
+        technician.User.FullName = fullName;
+        technician.User.DateOfBirth = request.DateOfBirth;
+        technician.User.Gender = request.Gender;
+
+        await _db.SaveChangesAsync();
+
+        return true;
+    }
     // Danh sách cửa hàng mà KTV đang hợp tác
     public async Task<List<TechnicianShopSummaryDto>>
         GetMyShopsAsync(int userId)

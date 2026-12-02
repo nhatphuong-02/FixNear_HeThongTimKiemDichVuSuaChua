@@ -6,24 +6,27 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/background_dark"
-    android:padding="20dp">
-
-    <!-- HEADER -->
+    android:fitsSystemWindows="true">
+\
+    <!-- HEADER CO DINH -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="64dp"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp"
+        android:background="@color/background_dark">
 
         <TextView
             android:id="@+id/btnBackReviews"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:gravity="center"
-            android:text="‹"
-            android:textSize="32sp"
-            android:textColor="@color/text_primary_dark"
-            android:contentDescription="Quay lại"
+            android:text="&#x2039;"
+            android:textSize="34sp"
+            android:textColor="@color/accent_gold"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Quay về màn hình chính"
             android:clickable="true"
             android:focusable="true" />
 
@@ -33,170 +36,305 @@
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:text="Đánh giá của tôi"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary_dark" />
+        <FrameLayout
+            android:layout_width="48dp"
+            android:layout_height="48dp">
+
+            <ImageButton
+                android:id="@+id/btnNotification"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="12dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_tech_notification"
+                android:scaleType="fitCenter"
+                android:contentDescription="Thông báo" />
+
+            <TextView
+                android:id="@+id/tvNotificationBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="18dp"
+                android:minHeight="18dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:paddingHorizontal="4dp"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/bg_notification_badge"
+                android:visibility="gone" />
+
+        </FrameLayout>
+
+    </LinearLayout>
+    <!-- NOI DUNG CHINH -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tổng quan đánh giá"
             android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary_dark" />
 
-    </LinearLayout>
-
-    <!-- TONG QUAN DANH GIA -->
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
-        app:cardBackgroundColor="@color/card_cream"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="2dp">
-
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:padding="20dp">
+            android:layout_marginTop="6dp"
+            android:text="Theo dõi mức độ hài lòng của khách hàng."
+            android:textSize="13sp"
+            android:textColor="@color/text_secondary_dark" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="Tổng quan đánh giá"
-                android:textColor="@color/text_primary_card"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvReviewAverage"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:gravity="center"
-                android:text="--/5"
-                android:textColor="@color/accent_gold_dark"
-                android:textSize="36sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvReviewStars"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center"
-                android:text="Chưa có điểm đánh giá"
-                android:textColor="@color/accent_gold_dark"
-                android:textSize="16sp" />
-
-            <TextView
-                android:id="@+id/tvReviewTotalCount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:text="-- đánh giá"
-                android:textColor="@color/text_secondary_card"
-                android:textSize="14sp" />
-
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <!-- DANH SACH -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="22dp"
-        android:layout_marginBottom="12dp"
-        android:text="Nhận xét từ khách hàng"
-        android:textColor="@color/text_primary_dark"
-        android:textSize="18sp"
-        android:textStyle="bold" />
-
-    <!-- VUNG NOI DUNG VA TRANG THAI -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvTechnicianReviews"
+        <!-- THE TONG QUAN DANH GIA -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingBottom="12dp"
-            android:visibility="gone" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            app:cardBackgroundColor="@color/card_cream"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border_card"
+            app:strokeWidth="1dp">
 
-        <!-- EMPTY / ERROR -->
-        <LinearLayout
-            android:id="@+id/layoutReviewsState"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="22dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Điểm đánh giá trung bình"
+                    android:textColor="@color/text_secondary_card"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvReviewAverage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="--/5"
+                    android:textColor="@color/accent_gold_dark"
+                    android:textSize="42sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvReviewStars"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:text="Chưa có điểm đánh giá"
+                    android:textColor="@color/accent_gold_dark"
+                    android:textSize="18sp" />
+
+                <View
+                    android:layout_width="80dp"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@color/border_card" />
+
+                <TextView
+                    android:id="@+id/tvReviewTotalCount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:text="-- đánh giá"
+                    android:textColor="@color/text_secondary_card"
+                    android:textSize="14sp" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- TIEU DE DANH SACH -->
+        <TextView
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:padding="20dp">
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="12dp"
+            android:text="Nhận xét từ khách hàng"
+            android:textColor="@color/text_primary_dark"
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvReviewsStateTitle"
+        <!-- VUNG DANH SACH VA TRANG THAI -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvTechnicianReviews"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="Đánh giá khách hàng"
-                android:textColor="@color/text_primary_dark"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="12dp"
+                android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/tvReviewsStateMessage"
+            <!-- EMPTY / ERROR STATE -->
+            <ScrollView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center"
-                android:text="Thông tin đánh giá sẽ hiển thị tại đây."
-                android:textColor="@color/text_secondary_dark"
-                android:textSize="14sp" />
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:scrollbars="none">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRetryReviews"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Thử lại"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary_card"
-                android:visibility="gone"
-                app:backgroundTint="@color/accent_gold"
-                app:cornerRadius="12dp" />
+                <LinearLayout
+                    android:id="@+id/layoutReviewsState"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="20dp">
 
-        </LinearLayout>
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginBottom="16dp"
+                        android:src="@drawable/ic_tech_review"
+                        android:contentDescription="Đánh giá"
+                        app:tint="@color/accent_gold" />
 
-        <!-- LOADING -->
+                    <TextView
+                        android:id="@+id/tvReviewsStateTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="Đánh giá khách hàng"
+                        android:textColor="@color/text_primary_dark"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvReviewsStateMessage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:lineSpacingExtra="4dp"
+                        android:text="Thông tin đánh giá sẽ hiển thị tại đây."
+                        android:textColor="@color/text_secondary_dark"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRetryReviews"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="Thử lại"
+                        android:textAllCaps="false"
+                        android:textColor="@color/text_primary_card"
+                        android:visibility="gone"
+                        app:backgroundTint="@color/accent_gold"
+                        app:cornerRadius="12dp" />
+
+                </LinearLayout>
+
+            </ScrollView>
+
+            <!-- LOADING -->
+            <ProgressBar
+                android:id="@+id/progressReviews"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:indeterminateTint="@color/accent_gold"
+                android:visibility="gone" />
+
+        </FrameLayout>
+
+        <!-- PHAN TRANG -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLoadMoreReviews"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Xem thêm đánh giá"
+            android:textAllCaps="false"
+            android:textColor="@color/text_primary_card"
+            android:visibility="gone"
+            app:backgroundTint="@color/card_cream"
+            app:cornerRadius="14dp" />
+
         <ProgressBar
-            android:id="@+id/progressReviews"
+            android:id="@+id/progressMoreReviews"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:layout_marginTop="10dp"
             android:indeterminateTint="@color/accent_gold"
             android:visibility="gone" />
 
-    </FrameLayout>
+    </LinearLayout>
 
-    <!-- PHAN TRANG -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnLoadMoreReviews"
+    <!-- DUONG PHAN CACH -->
+    <View
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:text="Xem thêm đánh giá"
-        android:textAllCaps="false"
-        android:textColor="@color/text_primary_card"
-        android:visibility="gone"
-        app:backgroundTint="@color/card_cream"
-        app:cornerRadius="14dp" />
+        android:layout_height="1dp"
+        android:background="@color/accent_gold"
+        android:alpha="0.25" />
 
-    <ProgressBar
-        android:id="@+id/progressMoreReviews"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="10dp"
-        android:indeterminateTint="@color/accent_gold"
-        android:visibility="gone" />
+    <!-- THANH DIEU HUONG CO DINH -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabReviewsSection"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:background="@color/input_background"
+        app:tabMode="fixed"
+        app:tabGravity="fill"
+        app:tabIndicatorColor="@color/accent_gold"
+        app:tabIndicatorFullWidth="true"
+        app:tabIndicatorGravity="top"
+        app:tabIndicatorHeight="3dp"
+        app:tabPaddingStart="0dp"
+        app:tabPaddingEnd="0dp"
+        app:tabInlineLabel="false"
+        app:tabIconTint="@color/technician_nav_icon"
+        app:tabSelectedTextColor="@color/accent_gold"
+        app:tabTextColor="@color/text_secondary_dark">
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:icon="@drawable/ic_tech_work"
+            android:text="Công việc" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:icon="@drawable/ic_tech_review"
+            android:text="Đánh giá" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:icon="@drawable/ic_tech_feedback"
+            android:text="Phản hồi" />
+
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:icon="@drawable/ic_tech_account"
+            android:text="Tài khoản" />
+
+    </com.google.android.material.tabs.TabLayout>
 
 </LinearLayout>
