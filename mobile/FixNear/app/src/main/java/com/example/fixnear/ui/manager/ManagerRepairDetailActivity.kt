@@ -2,7 +2,6 @@
 package com.example.fixnear.ui.manager
 
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputFilter
@@ -16,11 +15,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.AppCompatButton
 import androidx.lifecycle.lifecycleScope
 import com.example.fixnear.data.local.SessionManager
-import com.example.fixnear.data.model.AcceptRepairRequest
-import com.example.fixnear.data.model.RejectRepairRequest
+import com.example.fixnear.data.model.manager.AcceptRepairRequest
+import com.example.fixnear.data.model.manager.RejectRepairRequest
 import com.example.fixnear.data.remote.RetrofitClient
 import com.example.fixnear.databinding.ActivityManagerRepairDetailBinding
 import com.google.gson.JsonObject

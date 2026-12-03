@@ -5,7 +5,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.fixnear.data.model.ManagerTechnicianItem
+import com.example.fixnear.data.model.manager.ManagerTechnicianItem
 import com.example.fixnear.databinding.ItemManagerTechnicianBinding
 
 class ManagerTechnicianAdapter(

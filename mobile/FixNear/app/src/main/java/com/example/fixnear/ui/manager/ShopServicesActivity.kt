@@ -20,8 +20,8 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.lifecycle.lifecycleScope
 import com.example.fixnear.R
 import com.example.fixnear.data.local.SessionManager
-import com.example.fixnear.data.model.AddServicePriceRequest
-import com.example.fixnear.data.model.AddShopServiceRequest
+import com.example.fixnear.data.model.manager.AddServicePriceRequest
+import com.example.fixnear.data.model.manager.AddShopServiceRequest
 import com.example.fixnear.data.remote.RetrofitClient
 import com.example.fixnear.databinding.ActivityShopServicesBinding
 import com.google.gson.JsonElement
@@ -29,8 +29,8 @@ import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
-import com.example.fixnear.data.model.UpdateServicePriceRequest
-import com.example.fixnear.data.model.UpdateShopServiceRequest
+import com.example.fixnear.data.model.manager.UpdateServicePriceRequest
+import com.example.fixnear.data.model.manager.UpdateShopServiceRequest
 
 class ShopServicesActivity : AppCompatActivity() {
 

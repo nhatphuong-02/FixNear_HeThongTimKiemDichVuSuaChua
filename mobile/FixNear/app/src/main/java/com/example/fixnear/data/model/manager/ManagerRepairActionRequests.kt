@@ -1,4 +1,4 @@
-package com.example.fixnear.data.model
+package com.example.fixnear.data.model.manager
 
 data class AcceptRepairRequest(
     val note: String? = null

@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fixnear.data.local.SessionManager
-import com.example.fixnear.data.model.ManagerScheduleItem
+import com.example.fixnear.data.model.manager.ManagerScheduleItem
 import com.example.fixnear.data.remote.RetrofitClient
 import com.example.fixnear.databinding.ActivityManagerSchedulesBinding
 import com.google.gson.JsonElement

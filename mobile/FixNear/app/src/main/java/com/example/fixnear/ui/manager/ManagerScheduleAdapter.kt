@@ -3,7 +3,7 @@ package com.example.fixnear.ui.manager
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.fixnear.data.model.ManagerScheduleItem
+import com.example.fixnear.data.model.manager.ManagerScheduleItem
 import com.example.fixnear.databinding.ItemManagerScheduleBinding
 
 class ManagerScheduleAdapter(

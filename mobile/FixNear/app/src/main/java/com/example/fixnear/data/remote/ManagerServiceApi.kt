@@ -1,9 +1,9 @@
 package com.example.fixnear.data.remote
 
-import com.example.fixnear.data.model.AddShopServiceRequest
-import com.example.fixnear.data.model.AddServicePriceRequest
-import com.example.fixnear.data.model.UpdateShopServiceRequest
-import com.example.fixnear.data.model.UpdateServicePriceRequest
+import com.example.fixnear.data.model.manager.AddShopServiceRequest
+import com.example.fixnear.data.model.manager.AddServicePriceRequest
+import com.example.fixnear.data.model.manager.UpdateShopServiceRequest
+import com.example.fixnear.data.model.manager.UpdateServicePriceRequest
 import com.google.gson.JsonElement
 import retrofit2.Response
 import retrofit2.http.Body

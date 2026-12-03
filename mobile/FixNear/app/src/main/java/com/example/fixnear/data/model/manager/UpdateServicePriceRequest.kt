@@ -1,5 +1,4 @@
-
-package com.example.fixnear.data.model
+package com.example.fixnear.data.model.manager
 
 data class UpdateServicePriceRequest(
     val price: Double,

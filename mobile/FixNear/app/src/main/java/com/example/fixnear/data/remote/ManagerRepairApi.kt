@@ -1,8 +1,8 @@
 
 package com.example.fixnear.data.remote
 
-import com.example.fixnear.data.model.AcceptRepairRequest
-import com.example.fixnear.data.model.RejectRepairRequest
+import com.example.fixnear.data.model.manager.AcceptRepairRequest
+import com.example.fixnear.data.model.manager.RejectRepairRequest
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import retrofit2.Response

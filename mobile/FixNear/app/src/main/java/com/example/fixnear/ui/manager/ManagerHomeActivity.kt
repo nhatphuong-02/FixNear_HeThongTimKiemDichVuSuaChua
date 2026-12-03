@@ -29,7 +29,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.widget.EditText
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.fixnear.data.model.ManagerRepairItem
+import com.example.fixnear.data.model.manager.ManagerRepairItem
 import android.content.res.ColorStateList
 
 class ManagerHomeActivity : AppCompatActivity() {

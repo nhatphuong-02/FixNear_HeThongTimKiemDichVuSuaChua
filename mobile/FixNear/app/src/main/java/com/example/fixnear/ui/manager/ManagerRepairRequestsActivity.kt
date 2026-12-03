@@ -15,7 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fixnear.R
 import com.example.fixnear.data.local.SessionManager
-import com.example.fixnear.data.model.ManagerRepairItem
+import com.example.fixnear.data.model.manager.ManagerRepairItem
 import com.example.fixnear.data.remote.RetrofitClient
 import com.example.fixnear.databinding.ActivityManagerRepairRequestsBinding
 import com.google.gson.JsonElement
