@@ -1,26 +1,20 @@
 
 package com.example.fixnear.ui.manager
 
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.os.Bundle
-import android.text.InputType
-import android.util.Patterns
 import android.view.View
-import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fixnear.data.local.SessionManager
-import com.example.fixnear.data.remote.InviteTechnicianRequest
-import com.example.fixnear.data.remote.ShopTechnicianNetwork
+import com.example.fixnear.data.remote.shop.InviteTechnicianRequest
+import com.example.fixnear.data.remote.shop.ShopTechnicianNetwork
 import com.example.fixnear.databinding.ActivityShopMembersBinding
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
-import retrofit2.Response
 
 class ShopMembersActivity : AppCompatActivity() {
 

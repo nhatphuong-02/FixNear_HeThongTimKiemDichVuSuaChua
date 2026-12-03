@@ -7,7 +7,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.fixnear.data.local.SessionManager
-import com.example.fixnear.data.model.LoginRequest
+import com.example.fixnear.data.model.auth.LoginRequest
 import com.example.fixnear.data.remote.RetrofitClient
 import com.example.fixnear.databinding.ActivityLoginBinding
 import com.example.fixnear.helper.setupPasswordToggle

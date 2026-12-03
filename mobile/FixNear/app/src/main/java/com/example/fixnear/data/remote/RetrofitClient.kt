@@ -2,6 +2,22 @@ package com.example.fixnear.data.remote
 
 import android.content.Context
 import com.example.fixnear.data.local.SessionManager
+import com.example.fixnear.data.remote.auth.AuthApi
+import com.example.fixnear.data.remote.customer.CustomerAddressApi
+import com.example.fixnear.data.remote.customer.CustomerApi
+import com.example.fixnear.data.remote.customer.CustomerBillingReviewApi
+import com.example.fixnear.data.remote.customer.CustomerCatalogApi
+import com.example.fixnear.data.remote.customer.CustomerChatApi
+import com.example.fixnear.data.remote.customer.CustomerDiscoveryApi
+import com.example.fixnear.data.remote.customer.CustomerNotificationsApi
+import com.example.fixnear.data.remote.customer.CustomerQuotesApi
+import com.example.fixnear.data.remote.customer.CustomerRepairApi
+import com.example.fixnear.data.remote.customer.CustomerRepairQueryApi
+import com.example.fixnear.data.remote.manager.ManagerRepairApi
+import com.example.fixnear.data.remote.manager.ManagerServiceApi
+import com.example.fixnear.data.remote.shop.ShopApi
+import com.example.fixnear.data.remote.shop.ShopPublicApi
+import com.example.fixnear.data.remote.technican.TechnicianApi
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory

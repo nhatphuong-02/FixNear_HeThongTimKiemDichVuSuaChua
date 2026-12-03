@@ -1,5 +1,4 @@
-
-package com.example.fixnear.data.remote
+package com.example.fixnear.data.remote.shop
 
 import com.google.gson.JsonElement
 import retrofit2.Response

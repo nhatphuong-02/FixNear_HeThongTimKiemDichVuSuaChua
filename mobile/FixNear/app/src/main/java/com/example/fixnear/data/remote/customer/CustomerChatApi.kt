@@ -1,6 +1,7 @@
-package com.example.fixnear.data.remote
+package com.example.fixnear.data.remote.customer
 
 import com.example.fixnear.data.model.customer.*
+import com.google.gson.JsonObject
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -18,10 +19,10 @@ interface CustomerChatApi {
     suspend fun messages(@Header("Authorization") token:String, @Path("id") id:Int, @Query("page") page:Int, @Query("pageSize") pageSize:Int=20):Response<ChatPage<ChatMessage>>
 
     @POST("api/conversations/{id}/messages")
-    suspend fun send(@Header("Authorization") token:String, @Path("id") id:Int, @Body body:ChatSendMessage):Response<com.google.gson.JsonObject>
+    suspend fun send(@Header("Authorization") token:String, @Path("id") id:Int, @Body body:ChatSendMessage):Response<JsonObject>
 
     @PATCH("api/conversations/{id}/read")
-    suspend fun markRead(@Header("Authorization") token:String, @Path("id") id:Int):Response<com.google.gson.JsonObject>
+    suspend fun markRead(@Header("Authorization") token:String, @Path("id") id:Int):Response<JsonObject>
 
     @GET("api/conversations/unread-count")
     suspend fun unreadCount(@Header("Authorization") token:String):Response<ChatUnreadCount>

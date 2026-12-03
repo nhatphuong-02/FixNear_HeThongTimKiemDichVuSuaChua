@@ -1,4 +1,4 @@
-package com.example.fixnear.data.model
+package com.example.fixnear.data.model.auth
 
 class LoginRequest (
     val phone : String? = null,

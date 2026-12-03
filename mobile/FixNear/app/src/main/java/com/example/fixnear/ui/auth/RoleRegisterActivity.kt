@@ -19,8 +19,8 @@ import androidx.lifecycle.lifecycleScope
 import com.example.fixnear.R
 import com.example.fixnear.data.model.ProvinceOption
 import com.example.fixnear.data.model.WardOption
-import com.example.fixnear.data.model.RegisterShopRequest
-import com.example.fixnear.data.model.RegisterTechnicianRequest
+import com.example.fixnear.data.model.auth.RegisterShopRequest
+import com.example.fixnear.data.model.auth.RegisterTechnicianRequest
 import com.example.fixnear.data.remote.RetrofitClient
 import com.example.fixnear.databinding.ActivityRoleRegisterBinding
 import kotlinx.coroutines.Job

@@ -1,28 +1,42 @@
-package com.example.fixnear.data.remote
+package com.example.fixnear.data.remote.technican
 
 import com.example.fixnear.data.model.ApiResponse
-import com.example.fixnear.data.model.technician.*
+import com.example.fixnear.data.model.technician.ActionResponse
+import com.example.fixnear.data.model.technician.CompleteRequest
+import com.example.fixnear.data.model.technician.CreateQuoteRequest
+import com.example.fixnear.data.model.technician.PagedResponse
+import com.example.fixnear.data.model.technician.PartUsageRequest
+import com.example.fixnear.data.model.technician.QuoteResponse
+import com.example.fixnear.data.model.technician.RejectRequest
+import com.example.fixnear.data.model.technician.ShopRepairItem
+import com.example.fixnear.data.model.technician.ShopRepairPart
+import com.example.fixnear.data.model.technician.ShopServiceItem
+import com.example.fixnear.data.model.technician.SurveyRequest
+import com.example.fixnear.data.model.technician.TechnicianAssignment
+import com.example.fixnear.data.model.technician.TechnicianReviewPage
+import com.example.fixnear.data.model.technician.TechnicianReviewProfile
+import com.example.fixnear.data.model.technician.TechnicianSchedule
+import com.example.fixnear.ui.assignment.TechnicianInvitationActionResponse
+import com.example.fixnear.ui.assignment.TechnicianInvitationResponse
 import com.example.fixnear.ui.assignment.TechnicianInvoiceResponse
+import com.example.fixnear.ui.assignment.TechnicianMarkAllReadResponse
+import com.example.fixnear.ui.assignment.TechnicianMarkReadResponse
+import com.example.fixnear.ui.assignment.TechnicianNotificationResponse
 import com.example.fixnear.ui.assignment.TechnicianPaymentResponse
+import com.example.fixnear.ui.assignment.TechnicianServiceCatalogResponse
+import com.example.fixnear.ui.assignment.TechnicianShopSummary
+import com.example.fixnear.ui.assignment.TechnicianUnreadCountResponse
+import com.example.fixnear.ui.assignment.UpdateTechnicianPersonalInfoRequest
+import com.example.fixnear.ui.assignment.UpdateTechnicianPersonalInfoResponse
+import com.example.fixnear.ui.assignment.UpdateTechnicianProfileRequest
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
-import retrofit2.http.PUT
-import com.example.fixnear.ui.assignment.TechnicianInvitationResponse
-import com.example.fixnear.ui.assignment.TechnicianInvitationActionResponse
-import com.example.fixnear.ui.assignment.TechnicianShopSummary
-import com.example.fixnear.ui.assignment.TechnicianServiceCatalogResponse
-import com.example.fixnear.ui.assignment.UpdateTechnicianProfileRequest
-import com.example.fixnear.ui.assignment.UpdateTechnicianPersonalInfoRequest
-import com.example.fixnear.ui.assignment.UpdateTechnicianPersonalInfoResponse
-import com.example.fixnear.ui.assignment.TechnicianNotificationResponse
-import com.example.fixnear.ui.assignment.TechnicianUnreadCountResponse
-import com.example.fixnear.ui.assignment.TechnicianMarkReadResponse
-import com.example.fixnear.ui.assignment.TechnicianMarkAllReadResponse
 
 interface TechnicianApi {
     // Cap nhat thong tin ca nhan

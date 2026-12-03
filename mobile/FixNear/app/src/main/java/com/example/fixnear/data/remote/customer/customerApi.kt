@@ -1,7 +1,8 @@
-package com.example.fixnear.data.remote
+package com.example.fixnear.data.remote.customer
 
 import com.example.fixnear.data.model.customer.CustomerProfileResponse
 import com.example.fixnear.data.model.customer.UpdateCustomerProfileRequest
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -19,5 +20,5 @@ interface CustomerApi {
     suspend fun updateProfile(
         @Header("Authorization") token: String,
         @Body request: UpdateCustomerProfileRequest
-    ): Response<okhttp3.ResponseBody>
+    ): Response<ResponseBody>
 }

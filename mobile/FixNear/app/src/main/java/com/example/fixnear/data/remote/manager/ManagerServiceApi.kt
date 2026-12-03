@@ -1,4 +1,4 @@
-package com.example.fixnear.data.remote
+package com.example.fixnear.data.remote.manager
 
 import com.example.fixnear.data.model.manager.AddShopServiceRequest
 import com.example.fixnear.data.model.manager.AddServicePriceRequest

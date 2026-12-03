@@ -1,4 +1,4 @@
-package com.example.fixnear.data.remote
+package com.example.fixnear.data.remote.customer
 
 import com.example.fixnear.data.model.customer.CustomerAddress
 import com.example.fixnear.data.model.customer.CustomerAddressRequest

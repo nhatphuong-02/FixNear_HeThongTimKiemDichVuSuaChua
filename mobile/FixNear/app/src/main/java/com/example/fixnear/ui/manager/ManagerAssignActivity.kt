@@ -10,8 +10,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fixnear.data.local.SessionManager
 import com.example.fixnear.data.model.manager.ManagerTechnicianItem
-import com.example.fixnear.data.remote.ManagerAssignTechnicianRequest
-import com.example.fixnear.data.remote.ShopTechnicianNetwork
+import com.example.fixnear.data.remote.shop.ManagerAssignTechnicianRequest
+import com.example.fixnear.data.remote.shop.ShopTechnicianNetwork
 import com.example.fixnear.databinding.ActivityManagerAssignBinding
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject

@@ -14,8 +14,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.fixnear.R
-import com.example.fixnear.data.model.ResendOtpRequest
-import com.example.fixnear.data.model.VerifyEmailRequest
+import com.example.fixnear.data.model.auth.ResendOtpRequest
+import com.example.fixnear.data.model.auth.VerifyEmailRequest
 import com.example.fixnear.data.remote.RetrofitClient
 import kotlinx.coroutines.launch
 import org.json.JSONObject

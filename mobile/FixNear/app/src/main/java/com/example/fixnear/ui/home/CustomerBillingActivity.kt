@@ -7,7 +7,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.fixnear.data.local.SessionManager
-import com.example.fixnear.data.remote.PaymentCreateBody
+import com.example.fixnear.data.remote.customer.PaymentCreateBody
 import com.example.fixnear.data.remote.RetrofitClient
 import com.example.fixnear.databinding.ActivityCustomerBillingBinding
 import com.google.gson.JsonObject

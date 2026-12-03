@@ -1,13 +1,13 @@
-package com.example.fixnear.data.remote
+package com.example.fixnear.data.remote.auth
 
 import com.example.fixnear.data.model.ApiResponse
-import com.example.fixnear.data.model.LoginRequest
-import com.example.fixnear.data.model.LoginResponse
-import com.example.fixnear.data.model.RegisterRequest
-import com.example.fixnear.data.model.RegisterShopRequest
-import com.example.fixnear.data.model.RegisterTechnicianRequest
-import com.example.fixnear.data.model.VerifyEmailRequest
-import com.example.fixnear.data.model.ResendOtpRequest
+import com.example.fixnear.data.model.auth.LoginRequest
+import com.example.fixnear.data.model.auth.LoginResponse
+import com.example.fixnear.data.model.auth.RegisterRequest
+import com.example.fixnear.data.model.auth.RegisterShopRequest
+import com.example.fixnear.data.model.auth.RegisterTechnicianRequest
+import com.example.fixnear.data.model.auth.ResendOtpRequest
+import com.example.fixnear.data.model.auth.VerifyEmailRequest
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST

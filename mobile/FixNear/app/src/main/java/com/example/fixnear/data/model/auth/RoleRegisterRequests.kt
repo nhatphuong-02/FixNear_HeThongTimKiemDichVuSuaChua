@@ -1,4 +1,4 @@
-package com.example.fixnear.data.model
+package com.example.fixnear.data.model.auth
 
 data class RegisterShopRequest(
     val fullName: String,

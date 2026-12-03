@@ -14,7 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.fixnear.R
 import com.example.fixnear.data.model.ProvinceOption
-import com.example.fixnear.data.model.RegisterRequest
+import com.example.fixnear.data.model.auth.RegisterRequest
 import com.example.fixnear.data.model.WardOption
 import com.example.fixnear.data.remote.RetrofitClient
 import com.example.fixnear.databinding.ActivityRegisterBinding

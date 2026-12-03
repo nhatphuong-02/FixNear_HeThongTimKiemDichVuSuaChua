@@ -1,4 +1,4 @@
-package com.example.fixnear.data.remote
+package com.example.fixnear.data.remote.shop
 
 import com.example.fixnear.data.model.customer.ShopReviewsEnvelope
 import com.example.fixnear.data.model.customer.ShopPublicProfileResponse
