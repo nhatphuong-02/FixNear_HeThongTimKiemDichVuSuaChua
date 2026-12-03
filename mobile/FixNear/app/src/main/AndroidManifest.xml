@@ -228,6 +228,9 @@
         <activity
             android:name=".ui.notification.TechnicianNotificationActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.review.TechnicianReviewImagesActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

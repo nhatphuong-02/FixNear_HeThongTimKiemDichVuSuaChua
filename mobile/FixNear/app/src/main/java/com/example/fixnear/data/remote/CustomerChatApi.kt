@@ -3,6 +3,8 @@ package com.example.fixnear.data.remote
 import com.example.fixnear.data.model.customer.*
 import retrofit2.Response
 import retrofit2.http.*
+import okhttp3.MultipartBody
+import okhttp3.ResponseBody
 
 interface CustomerChatApi {
     @GET("api/conversations")
@@ -25,4 +27,19 @@ interface CustomerChatApi {
 
     @GET("api/conversations/unread-count")
     suspend fun unreadCount(@Header("Authorization") token:String):Response<ChatUnreadCount>
+    @Multipart
+    @POST("api/conversations/{id}/attachments")
+    suspend fun uploadImage(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Part file: MultipartBody.Part
+    ): Response<com.google.gson.JsonObject>
+
+    @Streaming
+    @GET("api/conversations/{id}/attachments/{attachmentId}")
+    suspend fun downloadImage(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        @Path("attachmentId") attachmentId: Int
+    ): Response<ResponseBody>
 }

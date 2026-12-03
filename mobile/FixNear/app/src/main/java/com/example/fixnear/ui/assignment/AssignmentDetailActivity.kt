@@ -26,6 +26,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.IOException
+import androidx.appcompat.app.AlertDialog
+import com.example.fixnear.ui.quote.QuoteDetailActivity
 
 class AssignmentDetailActivity : AppCompatActivity() {
 
@@ -47,7 +49,10 @@ class AssignmentDetailActivity : AppCompatActivity() {
 
     private var hasFreshAssignment = false
 
-    private var surveySavedThisSession = false
+    // Trang thai bao cao lay tu Backend
+    private var surveyExists = false
+    private var surveyStateLoaded = false
+    private var isLoadingQuotes = false
 
     // ====================================
     // ON CREATE
@@ -94,6 +99,9 @@ class AssignmentDetailActivity : AppCompatActivity() {
         binding.btnCreateQuote.setOnClickListener {
 
             openCreateQuote()
+        }
+        binding.btnViewRepairQuotes.setOnClickListener {
+            openSavedQuotes()
         }
 
         // NHAN TIN NHOM
@@ -269,6 +277,8 @@ class AssignmentDetailActivity : AppCompatActivity() {
         isLoading = true
 
         hasFreshAssignment = false
+        surveyExists = false
+        surveyStateLoaded = false
 
         updateActionButtons()
 
@@ -311,6 +321,12 @@ class AssignmentDetailActivity : AppCompatActivity() {
                         )
 
                         hasFreshAssignment = true
+                        if (
+                            assignment.assignmentStatus == AssignStatus.ACCEPTED &&
+                            assignment.repairStatus in 5..10
+                        ) {
+                            loadSavedSurvey(assignment.repairRequestId)
+                        }
                     }
 
                 } else {
@@ -353,7 +369,93 @@ class AssignmentDetailActivity : AppCompatActivity() {
             }
         }
     }
+// ====================================
+// DOC BAO CAO KHAO SAT TU BACKEND
+// ====================================
 
+    private suspend fun loadSavedSurvey(
+        repairRequestId: Int
+    ) {
+
+        surveyExists = false
+        surveyStateLoaded = false
+
+        try {
+
+            val response =
+                RetrofitClient.technicianApi
+                    .getSurveyReport(repairRequestId)
+
+            if (response.isSuccessful) {
+
+                val report = response.body()?.data
+
+                if (report == null ||
+                    report.repairReportId <= 0 ||
+                    report.repairRequestId != repairRequestId
+                ) {
+                    showMessage(
+                        "Dữ liệu báo cáo khảo sát không hợp lệ."
+                    )
+                    return
+                }
+
+                surveyExists = true
+                surveyStateLoaded = true
+
+                binding.edtDiagnosis.setText(
+                    report.diagnosis
+                )
+
+                binding.edtRecommendation.setText(
+                    report.recommendation.orEmpty()
+                )
+
+            } else if (response.code() == 404) {
+
+                val message = try {
+
+                    JSONObject(
+                        response.errorBody()?.string()
+                            ?: "{}"
+                    ).optString("message")
+
+                } catch (_: Exception) {
+                    ""
+                }
+
+                if (message == "Chưa có báo cáo khảo sát") {
+
+                    surveyExists = false
+                    surveyStateLoaded = true
+
+                } else {
+
+                    showMessage(
+                        "Không thể xác minh báo cáo khảo sát."
+                    )
+                }
+
+            } else {
+
+                showMessage(
+                    "Không tải được báo cáo khảo sát " +
+                            "(HTTP ${response.code()})."
+                )
+            }
+
+        } catch (e: CancellationException) {
+
+            throw e
+
+        } catch (_: Exception) {
+
+            showMessage(
+                "Không thể tải báo cáo khảo sát. " +
+                        "Vui lòng mở lại công việc để thử lại."
+            )
+        }
+    }
     // ====================================
     // MO NHOM TRO CHUYEN
     // ====================================
@@ -585,7 +687,14 @@ class AssignmentDetailActivity : AppCompatActivity() {
     private fun startSurvey() {
 
         val assignment = currentAssignment
+        if (!hasFreshAssignment) {
 
+            showMessage(
+                "Chưa tải được trạng thái công việc mới nhất."
+            )
+
+            return
+        }
         if (assignment == null) {
 
             showMessage(
@@ -698,6 +807,23 @@ class AssignmentDetailActivity : AppCompatActivity() {
     private fun submitSurvey() {
 
         val assignment = currentAssignment
+        if (!hasFreshAssignment || !surveyStateLoaded) {
+
+            showMessage(
+                "Chưa xác minh được trạng thái khảo sát."
+            )
+
+            return
+        }
+
+        if (surveyExists) {
+
+            showMessage(
+                "Công việc đã có báo cáo khảo sát."
+            )
+
+            return
+        }
 
         if (assignment == null) {
 
@@ -783,7 +909,6 @@ class AssignmentDetailActivity : AppCompatActivity() {
 
                 if (response.isSuccessful) {
 
-                    surveySavedThisSession = true
 
                     showMessage(
                         response.body()?.message
@@ -837,7 +962,142 @@ class AssignmentDetailActivity : AppCompatActivity() {
             }
         }
     }
+    private fun openSavedQuotes() {
 
+        if (isLoading ||
+            isSubmitting ||
+            isOpeningChat ||
+            isLoadingQuotes ||
+            !hasFreshAssignment
+        ) return
+
+        val assignment = currentAssignment ?: return
+
+        if (assignment.assignmentStatus !=
+            AssignStatus.ACCEPTED
+        ) return
+
+        val repairRequestId =
+            assignment.repairRequestId
+
+        if (repairRequestId <= 0) return
+
+        isLoadingQuotes = true
+
+        updateActionButtons()
+
+        binding.btnViewRepairQuotes.text =
+            "Đang tải báo giá..."
+
+        lifecycleScope.launch {
+
+            try {
+
+                val response =
+                    RetrofitClient.technicianApi
+                        .getRepairQuotes(repairRequestId)
+
+                if (!response.isSuccessful) {
+
+                    showMessage(
+                        getHttpErrorMessage(
+                            response.code(),
+                            response.errorBody()?.string()
+                        )
+                    )
+
+                    return@launch
+                }
+
+                val result = response.body()
+
+                if (result == null) {
+
+                    showMessage(
+                        "Dữ liệu báo giá không hợp lệ."
+                    )
+
+                    return@launch
+                }
+
+                val quotes = result.data.filter {
+
+                    it.quoteId > 0 &&
+                            it.repairRequestId == repairRequestId
+                }.distinctBy {
+                    it.quoteId
+                }
+
+                if (quotes.isEmpty()) {
+
+                    showMessage(
+                        "Công việc chưa có báo giá."
+                    )
+
+                    return@launch
+                }
+
+                if (isFinishing || isDestroyed) {
+                    return@launch
+                }
+
+                val labels = quotes.map { quote ->
+
+                    val type = if (quote.isSupplemental) {
+                        "Báo giá bổ sung"
+                    } else {
+                        "Báo giá ban đầu"
+                    }
+
+                    "$type #${quote.quoteId}"
+
+                }.toTypedArray()
+
+                AlertDialog.Builder(
+                    this@AssignmentDetailActivity
+                )
+                    .setTitle("Báo giá của công việc")
+                    .setItems(labels) { _, position ->
+
+                        val quote = quotes[position]
+
+                        val intent = Intent(
+                            this@AssignmentDetailActivity,
+                            QuoteDetailActivity::class.java
+                        ).apply {
+
+                            putExtra(
+                                "quoteId",
+                                quote.quoteId
+                            )
+                        }
+
+                        startActivity(intent)
+                    }
+                    .setNegativeButton("Đóng", null)
+                    .show()
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (_: Exception) {
+
+                showMessage(
+                    "Không thể tải danh sách báo giá."
+                )
+
+            } finally {
+
+                isLoadingQuotes = false
+
+                binding.btnViewRepairQuotes.text =
+                    "Xem báo giá đã lập"
+
+                updateActionButtons()
+            }
+        }
+    }
     // ====================================
     // OPEN UI03 - CREATE QUOTE
     // ====================================
@@ -845,7 +1105,17 @@ class AssignmentDetailActivity : AppCompatActivity() {
     private fun openCreateQuote() {
 
         val assignment = currentAssignment
+        if (!hasFreshAssignment ||
+            !surveyStateLoaded ||
+            !surveyExists
+        ) {
 
+            showMessage(
+                "Cần hoàn thành khảo sát trước khi lập báo giá."
+            )
+
+            return
+        }
         if (assignment == null) {
 
             showMessage(
@@ -1113,7 +1383,7 @@ class AssignmentDetailActivity : AppCompatActivity() {
     // ====================================
 
     private fun hideAllActions() {
-
+        binding.btnViewRepairQuotes.visibility = View.GONE
         binding.btnStartSurvey.visibility =
             View.GONE
 
@@ -1143,30 +1413,23 @@ class AssignmentDetailActivity : AppCompatActivity() {
 
         hideAllActions()
 
+        if (!hasFreshAssignment) return
+
         val assignment =
             currentAssignment ?: return
 
         if (
             assignment.assignmentStatus !=
             AssignStatus.ACCEPTED
-        ) {
+        ) return
 
-            return
-        }
-
-        // HIEN THI NHAN TIN NHOM KHI DA NHAN VIEC
-        // VA DA TAI DUOC DU LIEU MOI NHAT
-
-        btnGroupChat.visibility =
-            if (hasFreshAssignment) {
-
+        btnGroupChat.visibility = View.VISIBLE
+        binding.btnViewRepairQuotes.visibility =
+            if (currentRepairStatus in 5..10) {
                 View.VISIBLE
-
             } else {
-
                 View.GONE
             }
-
         when (currentRepairStatus) {
 
             RepairStatus.ASSIGNED -> {
@@ -1177,43 +1440,65 @@ class AssignmentDetailActivity : AppCompatActivity() {
 
             RepairStatus.INSPECTING -> {
 
-                if (surveySavedThisSession) {
+                if (surveyStateLoaded) {
+
+                    binding.layoutSurveyForm.visibility =
+                        View.VISIBLE
+
+                    binding.tvSurveyDone.visibility =
+                        if (surveyExists) {
+                            View.VISIBLE
+                        } else {
+                            View.GONE
+                        }
+
+                    binding.btnSaveSurvey.visibility =
+                        if (surveyExists) {
+                            View.GONE
+                        } else {
+                            View.VISIBLE
+                        }
+
+                    binding.btnCreateQuote.visibility =
+                        if (surveyExists) {
+                            View.VISIBLE
+                        } else {
+                            View.GONE
+                        }
+
+                    binding.edtDiagnosis.isEnabled =
+                        !surveyExists
+
+                    binding.edtRecommendation.isEnabled =
+                        !surveyExists
+                }
+            }
+
+            RepairStatus.QUOTED,
+            RepairStatus.QUOTE_APPROVED,
+            RepairStatus.REPAIRING,
+            RepairStatus.COMPLETED,
+            10 -> {
+
+                if (surveyStateLoaded && surveyExists) {
+
+                    binding.layoutSurveyForm.visibility =
+                        View.VISIBLE
 
                     binding.tvSurveyDone.visibility =
                         View.VISIBLE
 
-                } else {
+                    binding.btnSaveSurvey.visibility =
+                        View.GONE
 
-                    binding.layoutSurveyForm.visibility =
-                        View.VISIBLE
+                    binding.edtDiagnosis.isEnabled =
+                        false
+
+                    binding.edtRecommendation.isEnabled =
+                        false
                 }
 
-                // BACKEND YEU CAU BAO CAO KHAO SAT
-                // TRUOC KHI CHAP NHAN TAO BAO GIA
-
-                binding.btnCreateQuote.visibility =
-                    View.VISIBLE
-            }
-
-            RepairStatus.QUOTED -> {
-
-                binding.tvSurveyDone.visibility =
-                    View.VISIBLE
-            }
-
-            RepairStatus.QUOTE_APPROVED,
-            RepairStatus.REPAIRING -> {
-
-                binding.tvSurveyDone.visibility =
-                    View.VISIBLE
-
                 binding.btnRepairProgress.visibility =
-                    View.VISIBLE
-            }
-
-            RepairStatus.COMPLETED, 10 -> {
-
-                binding.tvSurveyDone.visibility =
                     View.VISIBLE
             }
         }
@@ -1228,28 +1513,54 @@ class AssignmentDetailActivity : AppCompatActivity() {
         val enabled =
             !isLoading &&
                     !isSubmitting &&
-                    !isOpeningChat
+                    !isOpeningChat &&
+                    !isLoadingQuotes &&
+                    hasFreshAssignment
+
+        val accepted =
+            currentAssignment?.assignmentStatus ==
+                    AssignStatus.ACCEPTED
 
         binding.btnStartSurvey.isEnabled =
-            enabled
+            enabled && accepted
 
         binding.btnSaveSurvey.isEnabled =
-            enabled
+            enabled &&
+                    accepted &&
+                    surveyStateLoaded &&
+                    !surveyExists
 
         binding.btnCreateQuote.isEnabled =
-            enabled
+            enabled &&
+                    accepted &&
+                    surveyStateLoaded &&
+                    surveyExists
+
+        binding.edtDiagnosis.isEnabled =
+            enabled &&
+                    accepted &&
+                    surveyStateLoaded &&
+                    !surveyExists
+
+        binding.edtRecommendation.isEnabled =
+            enabled &&
+                    accepted &&
+                    surveyStateLoaded &&
+                    !surveyExists
 
         binding.btnRepairProgress.isEnabled =
-            enabled
+            enabled && accepted
 
         btnGroupChat.isEnabled =
-            enabled && hasFreshAssignment
+            enabled && accepted
 
         binding.btnViewInvoice.isEnabled =
-            !isOpeningChat
+            enabled && accepted
 
         binding.btnViewPayment.isEnabled =
-            !isOpeningChat
+            enabled && accepted
+        binding.btnViewRepairQuotes.isEnabled =
+            enabled && accepted
     }
 
     // ====================================

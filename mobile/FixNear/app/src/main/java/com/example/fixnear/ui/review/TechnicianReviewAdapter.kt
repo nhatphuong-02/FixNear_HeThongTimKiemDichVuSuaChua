@@ -1,4 +1,3 @@
-
 package com.example.fixnear.ui.review
 
 import android.view.LayoutInflater
@@ -10,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.fixnear.R
 import com.example.fixnear.data.model.customer.ShopReview
+import android.content.Intent
 
 class TechnicianReviewAdapter :
     RecyclerView.Adapter<TechnicianReviewAdapter.ReviewViewHolder>() {
@@ -70,48 +70,113 @@ class TechnicianReviewAdapter :
                 it.isNotBlank()
             } ?: "Khách hàng không để lại nhận xét."
 
-        // ANH DANH GIA
-        val images = item.images.sortedBy {
-            it.displayOrder
-        }
+        // =====================================
+// ANH DANH GIA
+// =====================================
+
+        val images = item.images
+            .sortedBy {
+                it.displayOrder
+            }
+            .mapNotNull {
+                it.imageUrl
+                    ?.takeIf { url ->
+                        url.isNotBlank()
+                    }
+            }
+            .distinct()
 
         val firstImage = images.firstOrNull()
-            ?.imageUrl
-            ?.takeIf { it.isNotBlank() }
 
         if (firstImage != null) {
 
-            holder.imgReview.visibility = View.VISIBLE
+            holder.imgReview.visibility =
+                View.VISIBLE
 
             Glide.with(holder.itemView)
                 .load(firstImage)
                 .centerCrop()
                 .into(holder.imgReview)
 
+            val openImages = View.OnClickListener {
+
+                val context =
+                    holder.itemView.context
+
+                val intent = Intent(
+                    context,
+                    TechnicianReviewImagesActivity::class.java
+                ).apply {
+
+                    putStringArrayListExtra(
+                        "imageUrls",
+                        ArrayList(images)
+                    )
+
+                    putExtra(
+                        "startPosition",
+                        0
+                    )
+                }
+
+                context.startActivity(intent)
+            }
+
+            holder.imgReview.setOnClickListener(
+                openImages
+            )
+
+            holder.tvImagesCount.setOnClickListener(
+                openImages
+            )
+
+            holder.imgReview.contentDescription =
+                "Xem ${images.size} ảnh đánh giá"
+
         } else {
 
             Glide.with(holder.itemView)
                 .clear(holder.imgReview)
 
-            holder.imgReview.visibility = View.GONE
+            holder.imgReview.visibility =
+                View.GONE
+
+            holder.imgReview.setOnClickListener(null)
+
+            holder.tvImagesCount.setOnClickListener(null)
         }
 
-        // SO ANH CON LAI
+// HIEN THI SO ANH
+
         val remainingImages = images.size - 1
 
-        if (remainingImages > 0) {
-
-            holder.tvImagesCount.visibility =
+        holder.tvImagesCount.visibility =
+            if (remainingImages > 0) {
                 View.VISIBLE
-
-            holder.tvImagesCount.text =
-                "+$remainingImages ảnh khác"
-
-        } else {
-
-            holder.tvImagesCount.visibility =
+            } else {
                 View.GONE
-        }
+            }
+
+        holder.tvImagesCount.text =
+            if (remainingImages > 0) {
+                "+$remainingImages ảnh khác"
+            } else {
+                ""
+            }
+    } // Ket thuc onBindViewHolder
+
+    override fun onViewRecycled(
+        holder: ReviewViewHolder
+    ) {
+
+        Glide.with(holder.itemView)
+            .clear(holder.imgReview)
+
+        holder.imgReview.setOnClickListener(null)
+
+        holder.tvImagesCount.setOnClickListener(null)
+
+        super.onViewRecycled(holder)
     }
 
     override fun getItemCount(): Int = items.size

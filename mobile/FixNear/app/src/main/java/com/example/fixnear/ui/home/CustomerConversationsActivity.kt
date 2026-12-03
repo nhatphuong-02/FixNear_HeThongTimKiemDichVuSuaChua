@@ -170,6 +170,24 @@ class CustomerConversationsActivity : AppCompatActivity() {
                 }
 
                 if (!response.isSuccessful) {
+                    if (response.code() == 401 ||
+                        response.code() == 403
+                    ) {
+
+                        items.clear()
+
+                        render()
+
+                        page = 0
+                        pages = 1
+
+                        pollingJob?.cancel()
+
+                        b.tvState.text =
+                            "Phiên đăng nhập không hợp lệ."
+
+                        return@launch
+                    }
 
                     if (!silent) {
 
@@ -182,7 +200,17 @@ class CustomerConversationsActivity : AppCompatActivity() {
                 }
 
                 val data = response.body()
-                    ?: return@launch
+
+                if (data == null) {
+
+                    if (!silent) {
+
+                        b.tvState.text =
+                            "Backend không trả dữ liệu hội thoại."
+                    }
+
+                    return@launch
+                }
 
                 val oldItems = items.toList()
 
@@ -192,9 +220,12 @@ class CustomerConversationsActivity : AppCompatActivity() {
 
                 items.addAll(data.data)
 
-                val uniqueItems = items.distinctBy {
-                    it.conversationId
-                }
+                val uniqueItems = items
+                    .associateBy {
+                        it.conversationId
+                    }
+                    .values
+                    .toList()
 
                 items.clear()
 
@@ -281,9 +312,19 @@ class CustomerConversationsActivity : AppCompatActivity() {
                 ChatUi.text(
                     this,
 
-                    item.lastMessage?.content
-                        ?.take(140)
-                        ?: "Chưa có tin nhắn",
+                    when {
+
+                        item.lastMessage == null ->
+                            "Chưa có tin nhắn"
+
+                        item.lastMessage?.content.isNullOrBlank() ->
+                            "Tin nhắn đính kèm"
+
+                        else ->
+                            item.lastMessage?.content
+                                ?.take(140)
+                                .orEmpty()
+                    },
 
                     14f
                 )
