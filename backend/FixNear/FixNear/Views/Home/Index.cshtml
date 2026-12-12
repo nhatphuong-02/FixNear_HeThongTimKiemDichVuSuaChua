@@ -1,8 +1,260 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model FixNear.Web.ViewModels.RoleHomePage
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Trang chủ";
+    var role = User.FindFirstValue(ClaimTypes.Role);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/home.css"
+          asp-append-version="true" />
+}
+
+@if (role == "3" && Model is not null)
+{
+    @await Html.PartialAsync("~/Views/Home/_TechnicianHome.cshtml", Model)
+}
+else if (role == "2" && Model is not null)
+{
+    @await Html.PartialAsync("~/Views/Home/_RoleHome.cshtml", Model)
+}
+else
+{
+<div class="container home-page">
+
+    <!-- ================= BANNER ================= -->
+
+    <section class="home-hero">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-7">
+
+                <span class="hero-label">
+                    DỊCH VỤ SỬA CHỮA GẦN BẠN
+                </span>
+
+                <h1 class="hero-title">
+
+                    Sửa chữa dễ dàng,
+
+                    <span>
+                        an tâm mỗi ngày.
+                    </span>
+
+                </h1>
+
+                <p class="hero-description">
+                    FixNear kết nối bạn với các cửa hàng
+                    và kỹ thuật viên sửa chữa gần khu vực
+                    của bạn.
+                </p>
+
+                <p class="hero-description">
+                    Tìm cửa hàng gần bạn phù hợp và theo dõi
+                    quá trình sửa chữa một cách thuận tiện.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a asp-area="" asp-controller="ShopWeb" asp-action="Index"
+                       class="btn btn-fixnear">
+                        Tìm cửa hàng gần bạn
+                    </a>
+
+                    <a asp-area="" asp-controller="ServiceWeb" asp-action="Diagnosis" class="btn btn-outline-fixnear">
+                        <i class="bi bi-stars me-1"></i> Chẩn đoán thiết bị
+                    </a>
+
+                    <a href="#quy-trinh"
+                       class="btn btn-outline-fixnear">
+                        Tìm hiểu thêm
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <div class="hero-visual">
+
+                    <div class="hero-logo-wrapper">
+
+                        <img src="~/images/logo.png"
+                             asp-append-version="true"
+                             alt="FixNear"
+                             class="hero-logo" />
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    @if (role == "1" && Model is not null && Model.Jobs.Any(j => j.Status is not (3 or 10 or 11)))
+    {
+        <section class="fixnear-card mt-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div><h2 class="h5 mb-1">Bạn có yêu cầu sửa chữa đang xử lý</h2><p class="mb-0">Mở yêu cầu để xem tiến độ và việc cần làm.</p></div>
+            <a asp-controller="Records" asp-action="Index" class="btn btn-fixnear">Theo dõi yêu cầu</a>
+        </section>
+    }
+    <section class="home-section" id="dich-vu">
+        <div class="section-heading">
+            <span class="section-label">KHÁM PHÁ FIXNEAR</span>
+            <h2 class="section-title">Chức năng chính</h2>
+            <p class="section-description">Tìm kiếm, kết nối và theo dõi dịch vụ sửa chữa tại một nơi.</p>
+        </div>
+        <div class="row g-4">
+            @* Các thẻ công khai không chứa dữ liệu cá nhân; các trang nghiệp vụ tự yêu cầu đăng nhập và kiểm tra quyền. *@
+            <div class="col-md-6 col-lg-4">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon"><i class="bi bi-geo-alt"></i></div>
+                    <h3 class="category-name">Cửa hàng gần bạn</h3>
+                    <p class="category-description">Tìm cửa hàng theo vị trí và dịch vụ cần sửa chữa.</p>
+                    <div class="mt-auto pt-4">
+                        <a asp-controller="ShopWeb" asp-action="Index" class="btn btn-fixnear w-100">Tìm cửa hàng</a>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon"><i class="bi bi-clipboard-check"></i></div>
+                    <h3 class="category-name">Theo dõi yêu cầu</h3>
+                    <p class="category-description">Theo dõi yêu cầu và tiến độ sửa chữa của bạn.</p>
+                    <div class="mt-auto pt-4">
+                        <a asp-controller="Records" asp-action="Index" class="btn btn-fixnear w-100">Tất cả yêu cầu</a>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon"><i class="bi bi-calendar-check"></i></div>
+                    <h3 class="category-name">Theo dõi lịch sửa chữa</h3>
+                    <p class="category-description">Theo dõi lịch hẹn và tiến trình công việc.</p>
+                    <div class="mt-auto pt-4">
+                        <a asp-controller="ScheduleWeb" asp-action="Index" class="btn btn-fixnear w-100">Xem lịch sửa chữa</a>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon"><i class="bi bi-tools"></i></div>
+                    <h3 class="category-name">Khám phá dịch vụ</h3>
+                    <p class="category-description">Tìm hiểu các dịch vụ và lựa chọn cửa hàng phù hợp.</p>
+                    <div class="mt-auto pt-4">
+                        <a asp-controller="ServiceWeb" asp-action="Index" class="btn btn-fixnear w-100">Xem dịch vụ</a>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon"><i class="bi bi-receipt"></i></div>
+                    <h3 class="category-name">Báo giá và lịch sử</h3>
+                    <p class="category-description">Xem nội dung, trạng thái và lịch sử báo giá.</p>
+                    <div class="mt-auto pt-4">
+                        <a asp-controller="Records" asp-action="Quotes" class="btn btn-fixnear w-100">Tất cả báo giá</a>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon"><i class="bi bi-shield-check"></i></div>
+                    <h3 class="category-name">Yêu cầu bảo hành</h3>
+                    <p class="category-description">Gửi và theo dõi yêu cầu bảo hành thiết bị.</p>
+                    <div class="mt-auto pt-4">
+                        <a asp-controller="WarrantyWeb" asp-action="Requests" class="btn btn-fixnear w-100">Xem yêu cầu bảo hành</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= QUY TRÌNH ================= -->
+
+    <section class="home-section" id="quy-trinh">
+
+        <div class="section-heading text-center">
+
+            <span class="section-label">
+                ĐƠN GIẢN VÀ THUẬN TIỆN
+            </span>
+
+            <h2 class="section-title">
+                FixNear hoạt động như thế nào?
+            </h2>
+
+            <p class="section-description">
+                Kết nối dịch vụ sửa chữa chỉ với
+                vài bước đơn giản.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+
+                <div class="process-card">
+
+                    <div class="process-number">01</div>
+
+                    <h4>Tìm cửa hàng</h4>
+
+                    <p>
+                        Lựa chọn dịch vụ và cửa hàng
+                        sửa chữa phù hợp.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="process-card">
+
+                    <div class="process-number">02</div>
+
+                    <h4>Đặt lịch tại cửa hàng</h4>
+
+                    <p>
+                        Cung cấp thông tin về vấn đề
+                        bạn đang cần sửa chữa.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="process-card">
+
+                    <div class="process-number">03</div>
+
+                    <h4>Theo dõi sửa chữa</h4>
+
+                    <p>
+                        Theo dõi tiến độ, báo giá
+                        và thông tin thanh toán.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
 </div>
+
+}

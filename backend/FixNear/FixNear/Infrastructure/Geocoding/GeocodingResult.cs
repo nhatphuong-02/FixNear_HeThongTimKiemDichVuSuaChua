@@ -1,4 +1,4 @@
-﻿namespace FixNear.Infrastructure.Geocoding;
+namespace FixNear.Infrastructure.Geocoding;
 
 public class GeocodingResult
 {

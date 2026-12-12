@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Customers;
+using FixNear.Domain.Models.Customers;
 using System;
 using System.Collections.Generic;
 
@@ -12,7 +12,26 @@ public partial class WarrantyRequest
 
     public int CustomerId { get; set; }
 
+    public int? TechnicianId { get; set; }
+
     public string IssueDescription { get; set; } = null!;
+
+    // Null chỉ dành cho hồ sơ cũ trước V13; 1 tại nhà, 2 tại cửa hàng.
+    public int? RepairMethod { get; set; }
+
+    public int? AddressId { get; set; }
+
+    public bool? InspectionCovered { get; set; }
+
+    public string? InspectionNote { get; set; }
+
+    public DateTime? InspectedAt { get; set; }
+
+    public bool? CustomerAccepted { get; set; }
+
+    public string? CustomerFeedback { get; set; }
+
+    public DateTime? CustomerRespondedAt { get; set; }
 
     public int Status { get; set; }
 

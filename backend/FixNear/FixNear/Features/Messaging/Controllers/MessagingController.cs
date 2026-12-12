@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Messaging;
+using FixNear.Domain.Models.Messaging;
 using FixNear.Features.Messaging.DTOs;
 using FixNear.Features.Messaging.Hubs;
 using FixNear.Infrastructure.Persistence;
@@ -47,10 +47,10 @@ public sealed class MessagingController : ControllerBase
 
                     r.Shop.ShopMembers.Any(sm =>
                         sm.Manager.UserId == userId &&
-                        sm.Status == FixNear.Enums.ShopMemberStatus.Active &&
+                        sm.Status == FixNear.Domain.Enums.ShopMemberStatus.Active &&
                         sm.LeftAt == null &&
-                        (sm.ShopRole == FixNear.Enums.ShopRole.Owner ||
-                         sm.ShopRole == FixNear.Enums.ShopRole.Manager)) ||
+                        (sm.ShopRole == FixNear.Domain.Enums.ShopRole.Owner ||
+                         sm.ShopRole == FixNear.Domain.Enums.ShopRole.Manager)) ||
 
                     r.RepairAssignment.Any(a =>
                         a.Technician.UserId == userId &&
@@ -92,10 +92,10 @@ public sealed class MessagingController : ControllerBase
 
         var managerIds = await _db.ShopMember.AsNoTracking()
             .Where(sm => sm.ShopId == repair.ShopId &&
-                sm.Status == FixNear.Enums.ShopMemberStatus.Active &&
+                sm.Status == FixNear.Domain.Enums.ShopMemberStatus.Active &&
                 sm.LeftAt == null &&
-                (sm.ShopRole == FixNear.Enums.ShopRole.Owner ||
-                 sm.ShopRole == FixNear.Enums.ShopRole.Manager))
+                (sm.ShopRole == FixNear.Domain.Enums.ShopRole.Owner ||
+                 sm.ShopRole == FixNear.Domain.Enums.ShopRole.Manager))
             .Select(sm => sm.Manager.UserId).ToListAsync();
 
         var technicianIds = await _db.RepairAssignment.AsNoTracking()
@@ -202,10 +202,10 @@ public sealed class MessagingController : ControllerBase
             .AsNoTracking()
             .Where(sm =>
                 sm.ShopId == repair.ShopId &&
-                sm.Status == FixNear.Enums.ShopMemberStatus.Active &&
+                sm.Status == FixNear.Domain.Enums.ShopMemberStatus.Active &&
                 sm.LeftAt == null &&
-                (sm.ShopRole == FixNear.Enums.ShopRole.Owner ||
-                 sm.ShopRole == FixNear.Enums.ShopRole.Manager))
+                (sm.ShopRole == FixNear.Domain.Enums.ShopRole.Owner ||
+                 sm.ShopRole == FixNear.Domain.Enums.ShopRole.Manager))
             .Select(sm => sm.Manager.UserId)
             .ToListAsync();
 
@@ -280,10 +280,10 @@ public sealed class MessagingController : ControllerBase
                     c.RepairRequest!.Customer.UserId == userId.Value ||
                     c.RepairRequest.Shop.ShopMembers.Any(sm =>
                         sm.Manager.UserId == userId.Value &&
-                        sm.Status == FixNear.Enums.ShopMemberStatus.Active &&
+                        sm.Status == FixNear.Domain.Enums.ShopMemberStatus.Active &&
                         sm.LeftAt == null &&
-                        (sm.ShopRole == FixNear.Enums.ShopRole.Owner ||
-                         sm.ShopRole == FixNear.Enums.ShopRole.Manager)) ||
+                        (sm.ShopRole == FixNear.Domain.Enums.ShopRole.Owner ||
+                         sm.ShopRole == FixNear.Domain.Enums.ShopRole.Manager)) ||
                     c.RepairRequest.RepairAssignment.Any(a =>
                         a.Technician.UserId == userId.Value &&
                         a.AssignmentStatus == 2)
@@ -432,10 +432,10 @@ public sealed class MessagingController : ControllerBase
                 (m.Conversation.RepairRequest!.Customer.UserId == userId.Value ||
                  m.Conversation.RepairRequest.Shop.ShopMembers.Any(sm =>
                     sm.Manager.UserId == userId.Value &&
-                    sm.Status == FixNear.Enums.ShopMemberStatus.Active &&
+                    sm.Status == FixNear.Domain.Enums.ShopMemberStatus.Active &&
                     sm.LeftAt == null &&
-                    (sm.ShopRole == FixNear.Enums.ShopRole.Owner ||
-                     sm.ShopRole == FixNear.Enums.ShopRole.Manager)) ||
+                    (sm.ShopRole == FixNear.Domain.Enums.ShopRole.Owner ||
+                     sm.ShopRole == FixNear.Domain.Enums.ShopRole.Manager)) ||
                  m.Conversation.RepairRequest.RepairAssignment.Any(a =>
                     a.Technician.UserId == userId.Value && a.AssignmentStatus == 2)))
             .SumAsync(m => m.Conversation.Message.Count(x =>
@@ -508,10 +508,10 @@ public sealed class MessagingController : ControllerBase
                 (m.Conversation.RepairRequest!.Customer.UserId == m.UserId ||
                  m.Conversation.RepairRequest.Shop.ShopMembers.Any(sm =>
                     sm.Manager.UserId == m.UserId &&
-                    sm.Status == FixNear.Enums.ShopMemberStatus.Active &&
+                    sm.Status == FixNear.Domain.Enums.ShopMemberStatus.Active &&
                     sm.LeftAt == null &&
-                    (sm.ShopRole == FixNear.Enums.ShopRole.Owner ||
-                     sm.ShopRole == FixNear.Enums.ShopRole.Manager)) ||
+                    (sm.ShopRole == FixNear.Domain.Enums.ShopRole.Owner ||
+                     sm.ShopRole == FixNear.Domain.Enums.ShopRole.Manager)) ||
                  m.Conversation.RepairRequest.RepairAssignment.Any(a =>
                     a.Technician.UserId == m.UserId && a.AssignmentStatus == 2)))
             .Select(m => m.UserId.ToString()).ToListAsync();

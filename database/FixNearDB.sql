@@ -1,15 +1,22 @@
 ﻿/*
- FixNearDB - Schema FULL (tạo MỚI) đối chiếu FixNear(5).zip
- NGUYÊN TẮC:
-   - Chỉ chạy trên SQL Server khi muốn tạo DB MỚI CHƯA TỒN TẠI.
-   - Database đã tồn tại: KHÔNG chạy file này. Chỉ chạy Review_Migrate_Existing.sql nếu cần cập nhật Review.
-   - Bổ sung ShopRepairItem, ShopRepairPart, Unit, IsSupplemental,
-     ManagerAcceptedAt/ByUserId, BankBin/Account..., PaymentReference,
-     ConversationMember.LastReadAt.
-   - RepairPartUsage chưa có QuoteDetailId trong model FixNear(5),
-     do đó không tự thêm cột gây lệch model.
-   - Đừng seed tài khoản Shop, payment, ngân hàng giả làm dữ liệu thật.
+ FixNear V19 - 01: KHỞI TẠO CẤU TRÚC DATABASE (FRESH)
+ SQL Server / SSMS | Database: FixNearDB
+ Chỉ chạy khi FixNearDB chưa tồn tại. Không xóa hay ghi đè database cũ.
+ Tạo bảng, khóa, ràng buộc, index, trigger, type và stored procedure.
+ 74 bảng, gồm bảo hành V13, ảnh đánh giá V16 và chatbot V18.
+ Không chèn dữ liệu tĩnh hoặc dữ liệu mẫu. Chạy toàn bộ file trong SSMS.
+ Sau khi thành công, mở cửa sổ SSMS mới và chạy DataFixNear_V19.sql.
 */
+USE master;
+GO
+SET NOEXEC OFF;
+GO
+IF DB_ID(N'FixNearDB') IS NOT NULL
+BEGIN
+    PRINT N'DỪNG: FixNearDB đã tồn tại. Không thay đổi database hiện có.';
+    SET NOEXEC ON;
+END;
+GO
 
 CREATE DATABASE FixNearDB COLLATE Vietnamese_CI_AS;
 GO
@@ -117,6 +124,7 @@ CREATE TABLE dbo.ManagerProfile (
     UserId          INT             NOT NULL,
     CreatedAt       DATETIME2       NOT NULL CONSTRAINT DF_ManagerProfile_CreatedAt DEFAULT SYSUTCDATETIME(),
     UpdatedAt       DATETIME2       NULL,
+    IsPartner       BIT             NOT NULL CONSTRAINT DF_ManagerProfile_IsPartner DEFAULT (0),
     CONSTRAINT PK_ManagerProfile PRIMARY KEY (ManagerId),
     CONSTRAINT FK_ManagerProfile_User FOREIGN KEY (UserId) REFERENCES dbo.[User](UserId)
 );
@@ -132,6 +140,7 @@ CREATE TABLE dbo.TechnicianProfile (
     RatingAverage   DECIMAL(3,2)    NOT NULL CONSTRAINT DF_TechnicianProfile_Rating DEFAULT (0),
     CreatedAt       DATETIME2       NOT NULL CONSTRAINT DF_TechnicianProfile_CreatedAt DEFAULT SYSUTCDATETIME(),
     UpdatedAt       DATETIME2       NULL,
+    IsVerified      BIT             NOT NULL CONSTRAINT DF_TechnicianProfile_IsVerified DEFAULT (0),
     CONSTRAINT PK_TechnicianProfile PRIMARY KEY (TechnicianId),
     CONSTRAINT FK_TechnicianProfile_User FOREIGN KEY (UserId) REFERENCES dbo.[User](UserId)
 );
@@ -186,7 +195,7 @@ CREATE TABLE dbo.Shop (
     BankAccountNo   NVARCHAR(50)    NULL,
     BankAccountName NVARCHAR(200)   NULL,
     RatingAverage   DECIMAL(3,2)    NOT NULL CONSTRAINT DF_Shop_Rating DEFAULT (0),
-    Status          INT             NOT NULL CONSTRAINT DF_Shop_Status DEFAULT (1), -- 4: PENDING
+    Status          INT             NOT NULL CONSTRAINT DF_Shop_Status DEFAULT (4), -- 1: Active, 2: Inactive, 3: Suspended, 4: Pending, 5: Closing, 6: Closed
     IsVerified      BIT             NOT NULL CONSTRAINT DF_Shop_IsVerified DEFAULT (0),
     CreatedAt       DATETIME2       NOT NULL CONSTRAINT DF_Shop_CreatedAt DEFAULT SYSUTCDATETIME(),
     UpdatedAt       DATETIME2       NULL,
@@ -508,6 +517,7 @@ CREATE TABLE dbo.RepairSchedule (
     StartTime       DATETIME2       NOT NULL,
     EndTime         DATETIME2       NOT NULL,
     Status          INT             NOT NULL CONSTRAINT DF_RepairSchedule_Status DEFAULT (1), -- 1: CONFIRMED
+    CustomerConfirmedAt DATETIME2 NULL, -- NULL: đề xuất chờ Customer; khác NULL: đã chốt
     IsCurrent       BIT             NOT NULL CONSTRAINT DF_RepairSchedule_IsCurrent DEFAULT (1),
     CreatedByUserId INT             NULL,
     CancelledAt     DATETIME2       NULL,
@@ -700,8 +710,16 @@ CREATE TABLE dbo.ReviewImage (
     ReviewImageId   INT IDENTITY(1,1) NOT NULL,
     ReviewId        INT             NOT NULL,
     ImageUrl        NVARCHAR(500)   NOT NULL,
+    Content         VARBINARY(MAX)  NULL,
+    ContentType     NVARCHAR(50)    NULL,
     DisplayOrder    INT             NOT NULL CONSTRAINT DF_ReviewImage_DisplayOrder DEFAULT (0),
     CreatedAt       DATETIME2       NOT NULL CONSTRAINT DF_ReviewImage_CreatedAt DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT CK_ReviewImage_UploadContent CHECK (
+        (Content IS NULL AND ContentType IS NULL) OR
+        (Content IS NOT NULL AND ContentType IS NOT NULL
+         AND DATALENGTH(Content) BETWEEN 1 AND 3145728
+         AND ContentType IN (N'image/jpeg', N'image/png', N'image/webp'))
+    ),
     CONSTRAINT PK_ReviewImage PRIMARY KEY (ReviewImageId),
     CONSTRAINT FK_ReviewImage_Review FOREIGN KEY (ReviewId) REFERENCES dbo.Review(ReviewId) ON DELETE CASCADE
 );
@@ -1225,7 +1243,7 @@ BEGIN
         ELSE
             SET @AddressId = NULL;           -- sửa tại shop: không lưu địa chỉ khách
 
-        IF NOT EXISTS (SELECT 1 FROM dbo.Shop WHERE ShopId = @ShopId AND Status = 1)
+        IF NOT EXISTS (SELECT 1 FROM dbo.Shop WHERE ShopId = @ShopId AND Status = 1 AND IsVerified = 1)
             THROW 50006, N'Cửa hàng không tồn tại hoặc không hoạt động.', 1;
 
         IF EXISTS (SELECT 1 FROM (SELECT DISTINCT Id FROM @ServiceIds) x
@@ -1254,4 +1272,468 @@ BEGIN
         THROW;
     END CATCH
 END
+GO
+
+/* PHASE 5 - V5 PARTNER WORKFLOW: hồ sơ, chứng từ, lịch sử và kích hoạt Manager */
+CREATE TABLE dbo.PartnerRequest(
+    PartnerRequestId INT IDENTITY PRIMARY KEY,
+    Kind INT NOT NULL CHECK(Kind BETWEEN 1 AND 4),
+    State INT NOT NULL CHECK(State BETWEEN 1 AND 7),
+    IsOpen BIT NOT NULL,
+    ShopId INT NULL REFERENCES dbo.Shop(ShopId),
+    TechnicianId INT NULL REFERENCES dbo.TechnicianProfile(TechnicianId),
+    SubmittedByUserId INT NOT NULL REFERENCES dbo.[User](UserId),
+    RecipientUserId INT NULL REFERENCES dbo.[User](UserId),
+    RecipientEmail NVARCHAR(255) NULL,
+    Reason NVARCHAR(2000) NULL,
+    ReviewNote NVARCHAR(2000) NULL,
+    ReviewedByUserId INT NULL REFERENCES dbo.[User](UserId),
+    PreviousShopStatus INT NULL,
+    CreatedAt DATETIME2 NOT NULL,
+    AcceptedAt DATETIME2 NULL,
+    SubmittedAt DATETIME2 NULL,
+    ReviewedAt DATETIME2 NULL,
+    CompletedAt DATETIME2 NULL,
+    CONSTRAINT CK_PartnerRequest_Target CHECK((Kind=2 AND TechnicianId IS NOT NULL AND ShopId IS NULL) OR (Kind IN (1,3,4) AND ShopId IS NOT NULL AND TechnicianId IS NULL)),
+    CONSTRAINT CK_PartnerRequest_Open CHECK((IsOpen=1 AND State IN(1,2,3,4)) OR (IsOpen=0 AND State IN(5,6,7))),
+    CONSTRAINT CK_PartnerRequest_Recipient CHECK((Kind=3 AND RecipientEmail IS NOT NULL) OR (Kind<>3 AND RecipientEmail IS NULL AND RecipientUserId IS NULL))
+);
+CREATE UNIQUE INDEX UX_PartnerRequest_OpenShop ON dbo.PartnerRequest(ShopId) WHERE IsOpen=1 AND ShopId IS NOT NULL;
+CREATE UNIQUE INDEX UX_PartnerRequest_OpenTech ON dbo.PartnerRequest(TechnicianId) WHERE IsOpen=1 AND TechnicianId IS NOT NULL;
+CREATE INDEX IX_PartnerRequest_Recipient ON dbo.PartnerRequest(RecipientEmail,State);
+CREATE INDEX IX_PartnerRequest_Submitter ON dbo.PartnerRequest(SubmittedByUserId,State);
+CREATE TABLE dbo.PartnerDocument(
+    PartnerDocumentId INT IDENTITY PRIMARY KEY,
+    PartnerRequestId INT NOT NULL REFERENCES dbo.PartnerRequest(PartnerRequestId),
+    UploadedByUserId INT NOT NULL REFERENCES dbo.[User](UserId),
+    DocumentType NVARCHAR(40) NOT NULL,
+    FileName NVARCHAR(255) NOT NULL,
+    ContentType NVARCHAR(100) NOT NULL,
+    Content VARBINARY(MAX) NOT NULL CHECK(DATALENGTH(Content) BETWEEN 1 AND 5242880),
+    CreatedAt DATETIME2 NOT NULL
+);
+CREATE INDEX IX_PartnerDocument_Request ON dbo.PartnerDocument(PartnerRequestId);
+CREATE TABLE dbo.PartnerRequestEvent(
+    PartnerRequestEventId INT IDENTITY PRIMARY KEY,
+    PartnerRequestId INT NOT NULL REFERENCES dbo.PartnerRequest(PartnerRequestId),
+    ActorUserId INT NOT NULL REFERENCES dbo.[User](UserId),
+    State INT NOT NULL CHECK(State BETWEEN 1 AND 7),
+    Note NVARCHAR(2000) NULL,
+    CreatedAt DATETIME2 NOT NULL
+);
+CREATE INDEX IX_PartnerRequestEvent_Request ON dbo.PartnerRequestEvent(PartnerRequestId);
+CREATE TABLE dbo.ManagerActivation(
+    UserId INT PRIMARY KEY REFERENCES dbo.[User](UserId),
+    ShopId INT NOT NULL REFERENCES dbo.Shop(ShopId),
+    CodeHash NVARCHAR(512) NOT NULL,
+    FailedAttempts INT NOT NULL CHECK(FailedAttempts BETWEEN 0 AND 5),
+    ExpiresAt DATETIME2 NOT NULL,
+    SentAt DATETIME2 NOT NULL,
+    UsedAt DATETIME2 NULL
+);
+CREATE TABLE dbo.AdminActionLog(
+    AdminActionLogId INT IDENTITY PRIMARY KEY,
+    ActorUserId INT NOT NULL REFERENCES dbo.[User](UserId),
+    Action NVARCHAR(50) NOT NULL,
+    EntityId INT NOT NULL,
+    Note NVARCHAR(2000) NULL,
+    CreatedAt DATETIME2 NOT NULL
+);
+GO
+
+-- Defense in depth: covers old stored procedures and new/old web/API booking paths.
+CREATE OR ALTER TRIGGER dbo.trg_RepairRequest_VerifiedShop ON dbo.RepairRequest AFTER INSERT AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.Shop s WITH (UPDLOCK,HOLDLOCK) ON s.ShopId=i.ShopId WHERE s.IsVerified=0 OR s.Status<>1)
+        THROW 51001,N'Shop must be verified and active to receive new requests.',1;
+END;
+GO
+-- New assignment only. Existing work may be completed by legacy technicians.
+CREATE OR ALTER TRIGGER dbo.trg_RepairAssignment_VerifiedTechnician ON dbo.RepairAssignment AFTER INSERT AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.TechnicianProfile t ON t.TechnicianId=i.TechnicianId JOIN dbo.[User] u ON u.UserId=t.UserId WHERE t.IsVerified=0 OR u.Status<>1)
+        THROW 51002,N'Technician must be verified and active for new assignments.',1;
+END;
+GO
+-- Prevent adding or reactivating a relationship without verification. Ending existing links is allowed.
+CREATE OR ALTER TRIGGER dbo.trg_TechnicianShop_VerifiedMembership ON dbo.TechnicianShop AFTER INSERT,UPDATE AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS(SELECT 1 FROM inserted i LEFT JOIN deleted d ON i.TechnicianShopId=d.TechnicianShopId
+        JOIN dbo.TechnicianProfile t ON t.TechnicianId=i.TechnicianId JOIN dbo.[User] u ON u.UserId=t.UserId JOIN dbo.Shop s ON s.ShopId=i.ShopId
+        WHERE i.Status=1 AND i.LeftAt IS NULL AND (d.TechnicianShopId IS NULL OR d.Status<>1 OR d.LeftAt IS NOT NULL OR d.TechnicianId<>i.TechnicianId OR d.ShopId<>i.ShopId)
+        AND (t.IsVerified=0 OR u.Status<>1 OR s.IsVerified=0 OR s.Status<>1))
+        THROW 51003,N'Shop and technician must be verified and active.',1;
+END;
+GO
+
+-- V6: Avatar upload
+IF OBJECT_ID(N'dbo.UserAvatar', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.UserAvatar (
+        UserId INT NOT NULL CONSTRAINT PK_UserAvatar PRIMARY KEY,
+        Token UNIQUEIDENTIFIER NOT NULL CONSTRAINT UQ_UserAvatar_Token UNIQUE,
+        ContentType NVARCHAR(20) NOT NULL,
+        Content VARBINARY(MAX) NOT NULL,
+        UpdatedAt DATETIME2 NOT NULL,
+        CONSTRAINT FK_UserAvatar_User FOREIGN KEY (UserId) REFERENCES dbo.[User](UserId) ON DELETE CASCADE,
+        CONSTRAINT CK_UserAvatar_ContentType CHECK (ContentType IN (N'image/png', N'image/jpeg')),
+        CONSTRAINT CK_UserAvatar_Length CHECK (DATALENGTH(Content) BETWEEN 1 AND 2097152)
+    );
+END;
+GO
+
+SET XACT_ABORT ON;
+BEGIN TRY
+ BEGIN TRANSACTION;
+ IF OBJECT_ID(N'dbo.UserAvatar',N'U') IS NULL THROW 51110,N'Install V6 first.',1;
+ IF OBJECT_ID(N'dbo.QuoteVersion',N'U') IS NOT NULL THROW 51111,N'V7 already installed; no changes.',1;
+-- V7 tables and constraints; run in FixNearDB, in a transaction.
+CREATE TABLE dbo.QuoteVersion (
+ Id INT IDENTITY PRIMARY KEY, QuoteId INT NOT NULL REFERENCES dbo.Quote(QuoteId), VersionNo INT NOT NULL CHECK(VersionNo>0),
+ ActorUserId INT NULL REFERENCES dbo.[User](UserId), CustomerVisible BIT NOT NULL, Reason NVARCHAR(500) NOT NULL,
+ SnapshotJson NVARCHAR(MAX) NOT NULL CHECK(ISJSON(SnapshotJson)=1), CreatedAt DATETIME2 NOT NULL,
+ CONSTRAINT UQ_QuoteVersion UNIQUE(QuoteId,VersionNo)
+);
+CREATE TABLE dbo.Complaint (
+ Id INT IDENTITY PRIMARY KEY, RepairRequestId INT NOT NULL REFERENCES dbo.RepairRequest(RepairRequestId), ShopId INT NOT NULL REFERENCES dbo.Shop(ShopId), CustomerUserId INT NOT NULL REFERENCES dbo.[User](UserId),
+ Subject NVARCHAR(200) NOT NULL, Description NVARCHAR(2000) NOT NULL, State INT NOT NULL CHECK(State IN(1,2,3,4)), IsOpen BIT NOT NULL, CreatedAt DATETIME2 NOT NULL, ClosedAt DATETIME2 NULL,
+ CONSTRAINT CK_Complaint_State CHECK((State IN(1,2) AND IsOpen=1 AND ClosedAt IS NULL) OR (State IN(3,4) AND IsOpen=0 AND ClosedAt IS NOT NULL))
+);
+CREATE UNIQUE INDEX UX_Complaint_Open ON dbo.Complaint(RepairRequestId) WHERE IsOpen=1;
+CREATE INDEX IX_Complaint_Shop ON dbo.Complaint(ShopId,IsOpen,CreatedAt);
+CREATE TABLE dbo.ComplaintEvent (
+ Id INT IDENTITY PRIMARY KEY, ComplaintId INT NOT NULL REFERENCES dbo.Complaint(Id), ActorUserId INT NOT NULL REFERENCES dbo.[User](UserId), State INT NOT NULL CHECK(State IN(1,2,3,4)), Note NVARCHAR(2000) NOT NULL, CreatedAt DATETIME2 NOT NULL
+);
+CREATE INDEX IX_ComplaintEvent_Complaint ON dbo.ComplaintEvent(ComplaintId,Id);
+CREATE TABLE dbo.WorkShift (
+ Id INT IDENTITY PRIMARY KEY, ShopId INT NOT NULL REFERENCES dbo.Shop(ShopId), TechnicianId INT NOT NULL REFERENCES dbo.TechnicianProfile(TechnicianId), CreatedByUserId INT NOT NULL REFERENCES dbo.[User](UserId),
+ StartUtc DATETIME2 NOT NULL, EndUtc DATETIME2 NOT NULL, IsCancelled BIT NOT NULL, CreatedAt DATETIME2 NOT NULL,
+ CONSTRAINT CK_WorkShift_Range CHECK(EndUtc>StartUtc AND DATEDIFF_BIG(SECOND,StartUtc,EndUtc)<=86400)
+);
+CREATE INDEX IX_WorkShift_Tech ON dbo.WorkShift(TechnicianId,IsCancelled,StartUtc,EndUtc);
+CREATE INDEX IX_WorkShift_Shop ON dbo.WorkShift(ShopId,StartUtc);
+CREATE TABLE dbo.ShopMedia (
+ Id INT IDENTITY PRIMARY KEY, ShopId INT NOT NULL REFERENCES dbo.Shop(ShopId), ShopImageId INT NULL REFERENCES dbo.ShopImage(ShopImageId), Token UNIQUEIDENTIFIER NOT NULL UNIQUE,
+ IsLogo BIT NOT NULL, ContentType NVARCHAR(20) NOT NULL CHECK(ContentType IN(N'image/jpeg',N'image/png')), Content VARBINARY(MAX) NOT NULL CHECK(DATALENGTH(Content) BETWEEN 1 AND 2097152), CreatedAt DATETIME2 NOT NULL,
+ CONSTRAINT CK_ShopMedia_Kind CHECK((IsLogo=1 AND ShopImageId IS NULL) OR (IsLogo=0 AND ShopImageId IS NOT NULL))
+);
+CREATE UNIQUE INDEX UX_ShopMedia_Logo ON dbo.ShopMedia(ShopId) WHERE IsLogo=1;
+CREATE UNIQUE INDEX UX_ShopMedia_Image ON dbo.ShopMedia(ShopImageId) WHERE ShopImageId IS NOT NULL;
+CREATE TABLE dbo.RefreshSession (
+ Id INT IDENTITY PRIMARY KEY, UserId INT NOT NULL REFERENCES dbo.[User](UserId), FamilyId UNIQUEIDENTIFIER NOT NULL, TokenHash VARCHAR(64) NOT NULL UNIQUE, PasswordFingerprint VARCHAR(64) NOT NULL, RoleType INT NOT NULL CHECK(RoleType BETWEEN 1 AND 4), CreatedAt DATETIME2 NOT NULL, ExpiresAt DATETIME2 NOT NULL, RevokedAt DATETIME2 NULL,
+ CONSTRAINT CK_RefreshSession_Expiry CHECK(ExpiresAt>CreatedAt)
+);
+CREATE INDEX IX_RefreshSession_Family ON dbo.RefreshSession(FamilyId,RevokedAt);
+CREATE INDEX IX_RefreshSession_User ON dbo.RefreshSession(UserId,ExpiresAt);
+CREATE TABLE dbo.PushDevice (
+ Id INT IDENTITY PRIMARY KEY, UserId INT NOT NULL REFERENCES dbo.[User](UserId), Token NVARCHAR(MAX) NOT NULL CHECK(DATALENGTH(Token) BETWEEN 2 AND 8192), TokenHash VARCHAR(64) NOT NULL UNIQUE, Platform NVARCHAR(20) NOT NULL CHECK(Platform IN(N'android',N'ios',N'web')), IsActive BIT NOT NULL, LastSeenAt DATETIME2 NOT NULL
+);
+CREATE INDEX IX_PushDevice_User ON dbo.PushDevice(UserId,IsActive);
+CREATE TABLE dbo.PushDelivery (
+ Id BIGINT IDENTITY PRIMARY KEY, UserNotificationId INT NOT NULL REFERENCES dbo.UserNotification(UserNotificationId) ON DELETE CASCADE, DeviceId INT NOT NULL REFERENCES dbo.PushDevice(Id), UserId INT NOT NULL REFERENCES dbo.[User](UserId), Attempts INT NOT NULL CHECK(Attempts>=0), State INT NOT NULL CHECK(State BETWEEN 0 AND 3), NextAttemptAt DATETIME2 NOT NULL, LeaseId UNIQUEIDENTIFIER NULL,
+ CONSTRAINT UQ_PushDelivery UNIQUE(UserNotificationId,DeviceId)
+);
+CREATE INDEX IX_PushDelivery_Queue ON dbo.PushDelivery(State,NextAttemptAt,Id);
+CREATE TABLE dbo.ActivityLog (
+ Id BIGINT IDENTITY PRIMARY KEY, ActorUserId INT NULL, Method NVARCHAR(10) NOT NULL, Operation NVARCHAR(300) NOT NULL, StatusCode INT NOT NULL CHECK(StatusCode BETWEEN 100 AND 599), TraceId NVARCHAR(128) NOT NULL, CreatedAt DATETIME2 NOT NULL
+);
+CREATE INDEX IX_ActivityLog_Actor ON dbo.ActivityLog(ActorUserId,CreatedAt DESC);
+CREATE TABLE dbo.CatalogProposal (
+ Id INT IDENTITY PRIMARY KEY, ShopId INT NOT NULL REFERENCES dbo.Shop(ShopId), SubmittedByUserId INT NOT NULL REFERENCES dbo.[User](UserId), Kind INT NOT NULL CHECK(Kind BETWEEN 1 AND 3), CategoryId INT NULL REFERENCES dbo.ServiceCategory(ServiceCategoryId), Name NVARCHAR(200) NOT NULL, Code NVARCHAR(50) NULL, Unit NVARCHAR(50) NULL, Description NVARCHAR(1000) NOT NULL, SuggestedPrice DECIMAL(18,2) NOT NULL CHECK(SuggestedPrice>=0), State INT NOT NULL CHECK(State BETWEEN 1 AND 5), CatalogId INT NULL, ReviewedByUserId INT NULL REFERENCES dbo.[User](UserId), ReviewNote NVARCHAR(1000) NULL, CreatedAt DATETIME2 NOT NULL, ReviewedAt DATETIME2 NULL,
+ CONSTRAINT CK_CatalogProposal_Kind CHECK((Kind=1 AND CategoryId IS NOT NULL AND Code IS NULL) OR (Kind IN(2,3) AND CategoryId IS NULL AND Code IS NOT NULL)),
+ CONSTRAINT CK_CatalogProposal_Approved CHECK((State=3 AND CatalogId IS NOT NULL) OR (State<>3 AND CatalogId IS NULL))
+);
+CREATE INDEX IX_CatalogProposal_Shop ON dbo.CatalogProposal(ShopId,State,CreatedAt);
+CREATE INDEX IX_CatalogProposal_State ON dbo.CatalogProposal(State,Kind,CreatedAt);
+CREATE TABLE dbo.CatalogProposalEvent (
+ Id INT IDENTITY PRIMARY KEY, ProposalId INT NOT NULL REFERENCES dbo.CatalogProposal(Id), ActorUserId INT NOT NULL REFERENCES dbo.[User](UserId), State INT NOT NULL CHECK(State BETWEEN 1 AND 5), Note NVARCHAR(1000) NOT NULL, CreatedAt DATETIME2 NOT NULL
+);
+CREATE INDEX IX_CatalogProposalEvent_Proposal ON dbo.CatalogProposalEvent(ProposalId,Id);
+
+EXEC(N'CREATE OR ALTER TRIGGER dbo.trg_QuoteVersion_Immutable ON dbo.QuoteVersion AFTER UPDATE, DELETE AS
+BEGIN SET NOCOUNT ON; THROW 51100, N''Quote versions are immutable.'',1; END;');
+EXEC(N'CREATE OR ALTER TRIGGER dbo.trg_UserNotification_Push ON dbo.UserNotification AFTER INSERT AS
+BEGIN SET NOCOUNT ON;
+ INSERT dbo.PushDelivery(UserNotificationId,DeviceId,UserId,Attempts,State,NextAttemptAt)
+ SELECT i.UserNotificationId,d.Id,i.UserId,0,0,SYSUTCDATETIME() FROM inserted i JOIN dbo.PushDevice d ON d.UserId=i.UserId AND d.IsActive=1;
+END;');
+EXEC(N'CREATE OR ALTER TRIGGER dbo.trg_WorkShift_Validate ON dbo.WorkShift AFTER INSERT, UPDATE AS
+BEGIN SET NOCOUNT ON;
+ IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.WorkShift w WITH(UPDLOCK,HOLDLOCK) ON i.TechnicianId=w.TechnicianId AND i.Id<>w.Id AND w.IsCancelled=0 AND w.StartUtc<i.EndUtc AND w.EndUtc>i.StartUtc WHERE i.IsCancelled=0)
+  THROW 51101,N''Overlapping work shifts.'',1;
+ IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.RepairSchedule r WITH(UPDLOCK,HOLDLOCK) ON r.TechnicianId=i.TechnicianId AND r.IsCurrent=1 AND r.CancelledAt IS NULL AND r.Status IN(1,2) AND r.StartTime<i.EndUtc AND r.EndTime>i.StartUtc JOIN dbo.RepairRequest q ON q.RepairRequestId=r.RepairRequestId WHERE (i.IsCancelled=0 AND (q.ShopId<>i.ShopId OR r.StartTime<i.StartUtc OR r.EndTime>i.EndUtc)) OR i.IsCancelled=1)
+  THROW 51102,N''Conflicting repair schedule.'',1;
+END;');
+EXEC(N'CREATE OR ALTER TRIGGER dbo.trg_RepairSchedule_WorkShift ON dbo.RepairSchedule AFTER INSERT, UPDATE AS
+BEGIN SET NOCOUNT ON;
+ IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.RepairRequest r ON r.RepairRequestId=i.RepairRequestId WHERE i.IsCurrent=1 AND i.CancelledAt IS NULL AND i.Status IN(1,2)
+ AND EXISTS(SELECT 1 FROM dbo.WorkShift w WITH(UPDLOCK,HOLDLOCK) WHERE w.TechnicianId=i.TechnicianId AND w.IsCancelled=0 AND w.StartUtc<DATEADD(HOUR,-7,DATEADD(DAY,1,CONVERT(DATETIME2,CONVERT(DATE,DATEADD(HOUR,7,DATEADD(NANOSECOND,-100,i.EndTime)))))) AND w.EndUtc>DATEADD(HOUR,-7,CONVERT(DATETIME2,CONVERT(DATE,DATEADD(HOUR,7,i.StartTime)))))
+ AND NOT EXISTS(SELECT 1 FROM dbo.WorkShift w WHERE w.TechnicianId=i.TechnicianId AND w.ShopId=r.ShopId AND w.IsCancelled=0 AND w.StartUtc<=i.StartTime AND w.EndUtc>=i.EndTime))
+ THROW 51103,N''Repair schedule must fit a configured work shift.'',1;
+END;');
+ COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+ IF @@TRANCOUNT>0 ROLLBACK TRANSACTION;
+ THROW;
+END CATCH;
+GO
+-- V8 additive migration. Existing V7 orders keep fees and warranty policy at zero.
+SET XACT_ABORT ON;
+BEGIN TRY
+ BEGIN TRANSACTION;
+ IF OBJECT_ID(N'dbo.CatalogProposal',N'U') IS NULL THROW 51200,N'Requires V7 schema.',1;
+ IF COL_LENGTH(N'dbo.Shop',N'TravelFee') IS NOT NULL THROW 51201,N'V8 migration already applied or schema partially changed. Inspect before retry.',1;
+ EXEC(N'ALTER TABLE dbo.Shop ADD TravelFee DECIMAL(18,2) NOT NULL CONSTRAINT DF_Shop_TravelFee DEFAULT(0);');
+ EXEC(N'ALTER TABLE dbo.Shop ADD CONSTRAINT CK_Shop_TravelFee CHECK(TravelFee>=0 AND TravelFee<=10000000 AND TravelFee=FLOOR(TravelFee));');
+ EXEC(N'ALTER TABLE dbo.RepairRequest ADD TravelFee DECIMAL(18,2) NOT NULL CONSTRAINT DF_RepairRequest_TravelFee DEFAULT(0);');
+ EXEC(N'ALTER TABLE dbo.RepairRequest ADD CONSTRAINT CK_RepairRequest_TravelFee CHECK(TravelFee>=0 AND TravelFee<=10000000 AND TravelFee=FLOOR(TravelFee));');
+ EXEC(N'ALTER TABLE dbo.Invoice ADD TravelFee DECIMAL(18,2) NOT NULL CONSTRAINT DF_Invoice_TravelFee DEFAULT(0);');
+ EXEC(N'ALTER TABLE dbo.Invoice ADD CONSTRAINT CK_Invoice_TravelFee CHECK(TravelFee>=0 AND TravelFee<=10000000 AND TravelFee=FLOOR(TravelFee));');
+ EXEC(N'ALTER TABLE dbo.RepairRequest ADD PlatformFee DECIMAL(18,2) NOT NULL CONSTRAINT DF_RepairRequest_PlatformFee DEFAULT(0);');
+ EXEC(N'ALTER TABLE dbo.RepairRequest ADD CONSTRAINT CK_RepairRequest_PlatformFee CHECK(PlatformFee>=0 AND PlatformFee<=10000000 AND PlatformFee=FLOOR(PlatformFee));');
+ EXEC(N'ALTER TABLE dbo.Invoice ADD PlatformFee DECIMAL(18,2) NOT NULL CONSTRAINT DF_Invoice_PlatformFee DEFAULT(0);');
+ EXEC(N'ALTER TABLE dbo.Invoice ADD CONSTRAINT CK_Invoice_PlatformFee CHECK(PlatformFee>=0 AND PlatformFee<=10000000 AND PlatformFee=FLOOR(PlatformFee));');
+ EXEC(N'ALTER TABLE dbo.RepairRequest ADD CONSTRAINT CK_RepairRequest_TravelMethod CHECK(RepairMethod=1 OR TravelFee=0);');
+ EXEC(N'ALTER TABLE dbo.ShopService ADD WarrantyDays INT NOT NULL CONSTRAINT DF_ShopService_WarrantyDays DEFAULT(0), WarrantyTerms NVARCHAR(2000) NULL;');
+ EXEC(N'ALTER TABLE dbo.ShopService ADD CONSTRAINT CK_ShopService_WarrantyPolicy CHECK(WarrantyDays BETWEEN 0 AND 3650 AND (WarrantyDays=0 OR (WarrantyTerms IS NOT NULL AND LEN(LTRIM(RTRIM(WarrantyTerms)))>0)));');
+ EXEC(N'ALTER TABLE dbo.ShopRepairItem ADD WarrantyDays INT NOT NULL CONSTRAINT DF_ShopRepairItem_WarrantyDays DEFAULT(0), WarrantyTerms NVARCHAR(2000) NULL;');
+ EXEC(N'ALTER TABLE dbo.ShopRepairItem ADD CONSTRAINT CK_ShopRepairItem_WarrantyPolicy CHECK(WarrantyDays BETWEEN 0 AND 3650 AND (WarrantyDays=0 OR (WarrantyTerms IS NOT NULL AND LEN(LTRIM(RTRIM(WarrantyTerms)))>0)));');
+ EXEC(N'ALTER TABLE dbo.ShopRepairPart ADD WarrantyDays INT NOT NULL CONSTRAINT DF_ShopRepairPart_WarrantyDays DEFAULT(0), WarrantyTerms NVARCHAR(2000) NULL;');
+ EXEC(N'ALTER TABLE dbo.ShopRepairPart ADD CONSTRAINT CK_ShopRepairPart_WarrantyPolicy CHECK(WarrantyDays BETWEEN 0 AND 3650 AND (WarrantyDays=0 OR (WarrantyTerms IS NOT NULL AND LEN(LTRIM(RTRIM(WarrantyTerms)))>0)));');
+ EXEC(N'ALTER TABLE dbo.QuoteDetail ADD WarrantyDays INT NOT NULL CONSTRAINT DF_QuoteDetail_WarrantyDays DEFAULT(0), WarrantyTerms NVARCHAR(2000) NULL;');
+ EXEC(N'ALTER TABLE dbo.QuoteDetail ADD CONSTRAINT CK_QuoteDetail_WarrantyPolicy CHECK(WarrantyDays BETWEEN 0 AND 3650 AND (WarrantyDays=0 OR (WarrantyTerms IS NOT NULL AND LEN(LTRIM(RTRIM(WarrantyTerms)))>0)));');
+ EXEC(N'ALTER TABLE dbo.Warranty ADD QuoteDetailId INT NULL CONSTRAINT FK_Warranty_QuoteDetail REFERENCES dbo.QuoteDetail(QuoteDetailId);');
+ EXEC(N'CREATE UNIQUE INDEX UX_Warranty_QuoteDetail ON dbo.Warranty(QuoteDetailId) WHERE QuoteDetailId IS NOT NULL;');
+ EXEC(N'ALTER TABLE dbo.WarrantyRequest ADD TechnicianId INT NULL CONSTRAINT FK_WarrantyRequest_Technician REFERENCES dbo.TechnicianProfile(TechnicianId);');
+ EXEC(N'ALTER TABLE dbo.WarrantyRequest ADD CONSTRAINT CK_WarrantyRequest_Status_V8 CHECK(Status BETWEEN 1 AND 7);');
+ EXEC(N'CREATE UNIQUE INDEX UX_WarrantyRequest_OneOpen ON dbo.WarrantyRequest(WarrantyId) WHERE Status>=1 AND Status<=4;');
+ EXEC(N'CREATE INDEX IX_WarrantyRequest_Technician ON dbo.WarrantyRequest(TechnicianId,Status);');
+ EXEC(N'CREATE TABLE dbo.PlatformFeeSetting(
+ Id INT NOT NULL CONSTRAINT PK_PlatformFeeSetting PRIMARY KEY CONSTRAINT CK_PlatformFeeSetting_Id CHECK(Id=1),
+ Amount DECIMAL(18,2) NOT NULL CONSTRAINT CK_PlatformFeeSetting_Amount CHECK(Amount>=0 AND Amount<=10000000 AND Amount=FLOOR(Amount)),
+ UpdatedByUserId INT NOT NULL CONSTRAINT FK_PlatformFeeSetting_User REFERENCES dbo.[User](UserId),
+ UpdatedAt DATETIME2 NOT NULL);');
+ EXEC(N'CREATE TABLE dbo.PlatformFeeSettlement(
+ InvoiceId INT NOT NULL CONSTRAINT PK_PlatformFeeSettlement PRIMARY KEY CONSTRAINT FK_PlatformFeeSettlement_Invoice REFERENCES dbo.Invoice(InvoiceId),
+ Amount DECIMAL(18,2) NOT NULL CONSTRAINT CK_PlatformFeeSettlement_Amount CHECK(Amount>0 AND Amount<=10000000),
+ Reference NVARCHAR(100) NOT NULL CONSTRAINT UQ_PlatformFeeSettlement_Reference UNIQUE,
+ ConfirmedByUserId INT NOT NULL CONSTRAINT FK_PlatformFeeSettlement_User REFERENCES dbo.[User](UserId),
+ ConfirmedAt DATETIME2 NOT NULL);');
+ COMMIT TRANSACTION;
+ PRINT N'FixNear: cấu trúc V8/V9 đã được tạo; tiếp tục cấu trúc V13.';
+END TRY
+BEGIN CATCH
+ IF @@TRANCOUNT>0 ROLLBACK TRANSACTION;
+ THROW;
+END CATCH;
+GO
+
+-- V13: bổ sung nghiệp vụ bảo hành (tích hợp sẵn từ migration 06).
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    IF COL_LENGTH('dbo.RepairSchedule','CustomerConfirmedAt') IS NULL
+       OR COL_LENGTH('dbo.WarrantyRequest','TechnicianId') IS NULL
+       OR COL_LENGTH('dbo.Warranty','QuoteDetailId') IS NULL
+       OR OBJECT_ID('dbo.WorkShift','U') IS NULL
+        THROW 51300, N'Cần database V9/V12 đã có V8 warranty và V9 schedule.', 1;
+    IF OBJECT_ID('dbo.WarrantySchedule','U') IS NOT NULL OR COL_LENGTH('dbo.WarrantyRequest','RepairMethod') IS NOT NULL
+        THROW 51300, N'V13 đã được áp dụng hoặc schema đã thay đổi; kiểm tra trước khi chạy lại.', 1;
+
+    -- Null trên hồ sơ cũ: không tự gán hình thức, kết quả kiểm tra hoặc xác nhận của khách.
+    ALTER TABLE dbo.WarrantyRequest ADD
+        RepairMethod INT NULL,
+        AddressId INT NULL,
+        InspectionCovered BIT NULL,
+        InspectionNote NVARCHAR(500) NULL,
+        InspectedAt DATETIME2 NULL,
+        CustomerAccepted BIT NULL,
+        CustomerFeedback NVARCHAR(500) NULL,
+        CustomerRespondedAt DATETIME2 NULL;
+    EXEC(N'ALTER TABLE dbo.WarrantyRequest ADD CONSTRAINT FK_WarrantyRequest_Address
+        FOREIGN KEY (AddressId) REFERENCES dbo.Address(AddressId);
+        ALTER TABLE dbo.WarrantyRequest ADD CONSTRAINT CK_WarrantyRequest_Method_V13 CHECK
+        ((RepairMethod IS NULL AND AddressId IS NULL) OR
+         (RepairMethod IS NOT NULL AND ((RepairMethod=1 AND AddressId IS NOT NULL) OR (RepairMethod=2 AND AddressId IS NULL))));
+        ALTER TABLE dbo.WarrantyRequest ADD CONSTRAINT CK_WarrantyRequest_Inspection_V13 CHECK
+        ((InspectionCovered IS NULL AND InspectedAt IS NULL AND InspectionNote IS NULL) OR
+         (InspectionCovered IS NOT NULL AND InspectedAt IS NOT NULL AND InspectionNote IS NOT NULL));
+        ALTER TABLE dbo.WarrantyRequest ADD CONSTRAINT CK_WarrantyRequest_Feedback_V13 CHECK
+        ((CustomerAccepted IS NULL AND CustomerRespondedAt IS NULL AND CustomerFeedback IS NULL) OR
+         (CustomerAccepted IS NOT NULL AND CustomerRespondedAt IS NOT NULL));');
+
+    EXEC(N'CREATE TABLE dbo.WarrantySchedule (
+        WarrantyScheduleId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_WarrantySchedule PRIMARY KEY,
+        WarrantyRequestId INT NOT NULL CONSTRAINT FK_WarrantySchedule_Request REFERENCES dbo.WarrantyRequest(WarrantyRequestId),
+        TechnicianId INT NOT NULL CONSTRAINT FK_WarrantySchedule_Technician REFERENCES dbo.TechnicianProfile(TechnicianId),
+        StartTime DATETIME2 NOT NULL,
+        EndTime DATETIME2 NOT NULL,
+        CreatedAt DATETIME2 NOT NULL,
+        CreatedByUserId INT NOT NULL CONSTRAINT FK_WarrantySchedule_User REFERENCES dbo.[User](UserId),
+        CustomerConfirmedAt DATETIME2 NULL,
+        CancelledAt DATETIME2 NULL,
+        CancelReason NVARCHAR(500) NULL,
+        CompletedAt DATETIME2 NULL,
+        IsCurrent BIT NOT NULL,
+        CONSTRAINT CK_WarrantySchedule_Time CHECK (EndTime>StartTime),
+        CONSTRAINT CK_WarrantySchedule_Lifecycle CHECK (
+            (IsCurrent=1 AND CancelledAt IS NULL AND CompletedAt IS NULL AND CancelReason IS NULL) OR
+            (IsCurrent=0 AND ((CancelledAt IS NOT NULL AND CompletedAt IS NULL AND CancelReason IS NOT NULL) OR
+             (CancelledAt IS NULL AND CompletedAt IS NOT NULL AND CustomerConfirmedAt IS NOT NULL AND CancelReason IS NULL))))
+    );
+    CREATE UNIQUE INDEX UX_WarrantySchedule_Current ON dbo.WarrantySchedule(WarrantyRequestId) WHERE IsCurrent=1;
+    CREATE INDEX IX_WarrantySchedule_Tech_Time ON dbo.WarrantySchedule(TechnicianId,StartTime,EndTime);');
+
+    -- Ràng buộc chéo ở DB để tránh lỗi tranh chấp đồng thời hoặc đường ghi khác.
+    EXEC(N'CREATE OR ALTER TRIGGER dbo.trg_WarrantySchedule_Validate ON dbo.WarrantySchedule AFTER INSERT, UPDATE AS
+    BEGIN
+        SET NOCOUNT ON;
+        IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.WarrantyRequest r ON r.WarrantyRequestId=i.WarrantyRequestId
+           WHERE i.IsCurrent=1 AND (r.TechnicianId IS NULL OR r.TechnicianId<>i.TechnicianId OR r.Status NOT IN(2,3)))
+            THROW 51301,N''Warranty assignment invalid.'',1;
+        IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.WarrantySchedule s WITH(UPDLOCK,HOLDLOCK)
+           ON s.TechnicianId=i.TechnicianId AND s.WarrantyScheduleId<>i.WarrantyScheduleId AND s.IsCurrent=1
+           AND s.StartTime<i.EndTime AND s.EndTime>i.StartTime WHERE i.IsCurrent=1)
+           OR EXISTS(SELECT 1 FROM inserted i JOIN dbo.RepairSchedule s WITH(UPDLOCK,HOLDLOCK)
+           ON s.TechnicianId=i.TechnicianId AND s.IsCurrent=1 AND s.CancelledAt IS NULL AND s.Status IN(1,2)
+           AND s.StartTime<i.EndTime AND s.EndTime>i.StartTime WHERE i.IsCurrent=1)
+            THROW 51302,N''Overlapping technician appointment.'',1;
+        IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.WarrantyRequest r ON r.WarrantyRequestId=i.WarrantyRequestId
+           JOIN dbo.Warranty w ON w.WarrantyId=r.WarrantyId JOIN dbo.RepairRequest q ON q.RepairRequestId=w.RepairRequestId
+           WHERE i.IsCurrent=1 AND NOT EXISTS(SELECT 1 FROM dbo.WorkShift s WITH(UPDLOCK,HOLDLOCK)
+             WHERE s.TechnicianId=i.TechnicianId AND s.ShopId=q.ShopId AND s.IsCancelled=0 AND s.StartUtc<=i.StartTime AND s.EndUtc>=i.EndTime))
+            THROW 51303,N''Warranty appointment must fit work shift.'',1;
+        IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.WarrantyRequest r ON r.WarrantyRequestId=i.WarrantyRequestId
+           JOIN dbo.WarrantyRequest r2 ON r.CustomerId=r2.CustomerId JOIN dbo.WarrantySchedule s WITH(UPDLOCK,HOLDLOCK)
+           ON s.WarrantyRequestId=r2.WarrantyRequestId AND s.WarrantyScheduleId<>i.WarrantyScheduleId AND s.IsCurrent=1
+           AND s.CustomerConfirmedAt IS NOT NULL AND s.StartTime<i.EndTime AND s.EndTime>i.StartTime
+           WHERE i.IsCurrent=1 AND i.CustomerConfirmedAt IS NOT NULL)
+           OR EXISTS(SELECT 1 FROM inserted i JOIN dbo.WarrantyRequest r ON r.WarrantyRequestId=i.WarrantyRequestId
+           JOIN dbo.RepairRequest q ON q.CustomerId=r.CustomerId JOIN dbo.RepairSchedule s WITH(UPDLOCK,HOLDLOCK)
+           ON s.RepairRequestId=q.RepairRequestId AND s.IsCurrent=1 AND s.CancelledAt IS NULL AND s.Status IN(1,2)
+           AND s.CustomerConfirmedAt IS NOT NULL AND s.StartTime<i.EndTime AND s.EndTime>i.StartTime
+           WHERE i.IsCurrent=1 AND i.CustomerConfirmedAt IS NOT NULL)
+            THROW 51304,N''Overlapping customer appointment.'',1;
+    END;');
+
+    EXEC(N'CREATE OR ALTER TRIGGER dbo.trg_RepairSchedule_WarrantyOverlap ON dbo.RepairSchedule AFTER INSERT, UPDATE AS
+    BEGIN
+        SET NOCOUNT ON;
+        IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.WarrantySchedule s WITH(UPDLOCK,HOLDLOCK)
+           ON s.TechnicianId=i.TechnicianId AND s.IsCurrent=1 AND s.StartTime<i.EndTime AND s.EndTime>i.StartTime
+           WHERE i.IsCurrent=1 AND i.CancelledAt IS NULL AND i.Status IN(1,2))
+            THROW 51302,N''Overlapping technician warranty appointment.'',1;
+        IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.RepairRequest q ON q.RepairRequestId=i.RepairRequestId
+           JOIN dbo.WarrantyRequest r ON r.CustomerId=q.CustomerId JOIN dbo.WarrantySchedule s WITH(UPDLOCK,HOLDLOCK)
+           ON s.WarrantyRequestId=r.WarrantyRequestId AND s.IsCurrent=1 AND s.CustomerConfirmedAt IS NOT NULL
+           AND s.StartTime<i.EndTime AND s.EndTime>i.StartTime
+           WHERE i.IsCurrent=1 AND i.CancelledAt IS NULL AND i.Status IN(1,2) AND i.CustomerConfirmedAt IS NOT NULL)
+            THROW 51304,N''Overlapping customer warranty appointment.'',1;
+    END;');
+
+    EXEC(N'CREATE OR ALTER TRIGGER dbo.trg_WorkShift_WarrantyCoverage ON dbo.WorkShift AFTER UPDATE, DELETE AS
+    BEGIN
+        SET NOCOUNT ON;
+        IF EXISTS(SELECT 1 FROM deleted d JOIN dbo.WarrantySchedule s WITH(UPDLOCK,HOLDLOCK)
+           ON s.TechnicianId=d.TechnicianId AND s.IsCurrent=1 AND s.StartTime<d.EndUtc AND s.EndTime>d.StartUtc
+           JOIN dbo.WarrantyRequest r ON r.WarrantyRequestId=s.WarrantyRequestId
+           JOIN dbo.Warranty w ON w.WarrantyId=r.WarrantyId JOIN dbo.RepairRequest q ON q.RepairRequestId=w.RepairRequestId
+           WHERE NOT EXISTS(SELECT 1 FROM dbo.WorkShift x WITH(UPDLOCK,HOLDLOCK)
+             WHERE x.TechnicianId=s.TechnicianId AND x.ShopId=q.ShopId AND x.IsCancelled=0 AND x.StartUtc<=s.StartTime AND x.EndUtc>=s.EndTime))
+            THROW 51305,N''Work shift still covers an active warranty appointment.'',1;
+    END;');
+    COMMIT TRANSACTION;
+    PRINT N'FixNear V13: nâng cấp thành công.';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT>0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+
+/* FixNear V18: chatbot Customer - nâng cấp từ schema V16/V17 (71 bảng).
+   Sao lưu DB, dừng BE trước khi chạy. Không xóa hoặc cập nhật dữ liệu cũ. */
+USE FixNearDB;
+GO
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    IF OBJECT_ID(N'dbo.WarrantySchedule', N'U') IS NULL OR COL_LENGTH(N'dbo.ReviewImage', N'Content') IS NULL
+       OR COL_LENGTH(N'dbo.ReviewImage', N'ContentType') IS NULL
+        THROW 51800, N'Cần schema V16/V17 trước khi nâng cấp chatbot.', 1;
+    IF OBJECT_ID(N'dbo.AiConversation', N'U') IS NOT NULL OR OBJECT_ID(N'dbo.AiMessage', N'U') IS NOT NULL
+       OR OBJECT_ID(N'dbo.AiToolExecution', N'U') IS NOT NULL
+        THROW 51801, N'Đã có bảng chatbot. Kiểm tra schema trước khi chạy lại.', 1;
+
+    CREATE TABLE dbo.AiConversation (
+        AiConversationId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_AiConversation PRIMARY KEY,
+        UserId INT NOT NULL,
+        Title NVARCHAR(100) NOT NULL,
+        CreatedAt DATETIME2 NOT NULL,
+        UpdatedAt DATETIME2 NOT NULL,
+        Revision INT NOT NULL CONSTRAINT DF_AiConversation_Revision DEFAULT(0),
+        CONSTRAINT CK_AiConversation_Revision CHECK (Revision >= 0),
+        CONSTRAINT FK_AiConversation_User FOREIGN KEY (UserId) REFERENCES dbo.[User](UserId)
+    );
+    CREATE INDEX IX_AiConversation_UserId_UpdatedAt_AiConversationId
+        ON dbo.AiConversation(UserId, UpdatedAt, AiConversationId);
+
+    CREATE TABLE dbo.AiMessage (
+        AiMessageId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_AiMessage PRIMARY KEY,
+        AiConversationId INT NOT NULL,
+        Role INT NOT NULL,
+        Content NVARCHAR(4000) NOT NULL,
+        ResultJson NVARCHAR(MAX) NULL,
+        CreatedAt DATETIME2 NOT NULL,
+        CONSTRAINT CK_AiMessage_Role CHECK (Role IN (1, 2)),
+        CONSTRAINT FK_AiMessage_Conversation FOREIGN KEY (AiConversationId)
+            REFERENCES dbo.AiConversation(AiConversationId) ON DELETE CASCADE
+    );
+    CREATE INDEX IX_AiMessage_AiConversationId_AiMessageId
+        ON dbo.AiMessage(AiConversationId, AiMessageId);
+
+    CREATE TABLE dbo.AiToolExecution (
+        AiToolExecutionId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_AiToolExecution PRIMARY KEY,
+        AiMessageId INT NOT NULL,
+        ToolName NVARCHAR(50) NOT NULL,
+        Status NVARCHAR(20) NOT NULL,
+        DurationMs INT NOT NULL,
+        CreatedAt DATETIME2 NOT NULL,
+        CONSTRAINT CK_AiToolExecution_Duration CHECK (DurationMs >= 0),
+        CONSTRAINT FK_AiToolExecution_Message FOREIGN KEY (AiMessageId)
+            REFERENCES dbo.AiMessage(AiMessageId) ON DELETE CASCADE
+    );
+    CREATE INDEX IX_AiToolExecution_AiMessageId ON dbo.AiToolExecution(AiMessageId);
+    COMMIT TRANSACTION;
+    PRINT N'FixNear V18: tạo 3 bảng chatbot thành công.';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+
+-- Kiểm tra cấu trúc cuối cùng. Chỉ seed sau khi nhận kết quả 74 bảng.
+IF (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped=0) <> 74
+   OR OBJECT_ID(N'dbo.WarrantySchedule', N'U') IS NULL
+   OR COL_LENGTH(N'dbo.WarrantyRequest', N'CustomerRespondedAt') IS NULL
+   OR COL_LENGTH(N'dbo.ReviewImage', N'Content') IS NULL
+   OR COL_LENGTH(N'dbo.ReviewImage', N'ContentType') IS NULL
+   OR OBJECT_ID(N'dbo.AiConversation', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.AiMessage', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.AiToolExecution', N'U') IS NULL
+    THROW 51310, N'Cấu trúc V18 chưa hoàn chỉnh. Kiểm tra lỗi trước khi seed.', 1;
+ELSE
+BEGIN
+    SELECT COUNT(*) AS TotalTables FROM sys.tables WHERE is_ms_shipped=0;
+    SELECT name AS WarrantyTrigger FROM sys.triggers
+    WHERE name IN (N'trg_WarrantySchedule_Validate', N'trg_RepairSchedule_WarrantyOverlap', N'trg_WorkShift_WarrantyCoverage');
+    PRINT N'FixNear V19: cấu trúc đã sẵn sàng. Chạy DataFixNear_V19.sql trong cửa sổ SSMS mới.';
+END;
+GO
+SET NOEXEC OFF;
 GO

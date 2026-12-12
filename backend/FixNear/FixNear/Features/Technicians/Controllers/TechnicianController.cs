@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using FixNear.Features.Technicians.DTOs;
 using FixNear.Features.Technicians.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -129,11 +129,11 @@ public sealed class TechnicianController : ControllerBase
             });
         }
 
-        // Mặc định lấy lịch trong ngày UTC hiện tại
+        // Mặc định lấy lịch trong ngày Việt Nam, quy đổi sang UTC
         // Mobile có thể truyền khoảng ngày cụ thể
         if (!from.HasValue && !to.HasValue)
         {
-            from = DateTime.UtcNow.Date;
+            from = DateTime.UtcNow.AddHours(7).Date.AddHours(-7);
             to = from.Value.AddDays(1).AddTicks(-1);
         }
 

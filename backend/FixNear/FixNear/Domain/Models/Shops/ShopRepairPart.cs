@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Repairs;
+using FixNear.Domain.Models.Repairs;
 
 namespace FixNear.Domain.Models.Shops;
 
@@ -7,6 +7,9 @@ public partial class ShopRepairPart
     public int ShopRepairPartId { get; set; }
 
     public int ShopId { get; set; }
+
+    public int WarrantyDays { get; set; }
+    public string? WarrantyTerms { get; set; }
 
     public int RepairPartId { get; set; }
 

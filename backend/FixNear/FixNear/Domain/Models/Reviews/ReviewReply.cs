@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Identity;
+using FixNear.Domain.Models.Identity;
 using System;
 
 namespace FixNear.Domain.Models.Reviews;

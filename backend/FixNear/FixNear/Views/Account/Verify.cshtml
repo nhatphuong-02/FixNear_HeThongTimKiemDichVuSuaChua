@@ -1,0 +1,27 @@
+@{ ViewData["Title"] = "Xác thực email"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container auth-shell">
+    <div class="fixnear-card auth-card">
+        <div class="web-kicker">XÁC THỰC TÀI KHOẢN</div>
+        <h1>Nhập mã OTP</h1>
+        <p>Kiểm tra email. Mã có 6 chữ số.</p>
+        <form id="verifyForm" data-root="@Url.Content("~/")">@Html.AntiForgeryToken()
+            <label class="form-label" for="email">Email</label>
+            <input id="email" name="email" value="@ViewBag.Email" class="form-control mb-3" required type="email" />
+            <label class="form-label" for="otp">Mã OTP</label>
+            <input id="otp" name="otp" pattern="[0-9]{6}" maxlength="6" inputmode="numeric" required class="form-control mb-3" autocomplete="one-time-code" />
+            <div id="authMessage" role="alert"></div>
+            <button class="btn btn-fixnear w-100 mt-3">Xác thực</button>
+            <button id="resend" type="button" class="btn btn-secondary-fixnear w-100 mt-2">Gửi lại mã</button>
+        </form>
+        <div class="auth-links">
+            <a data-breadcrumb-parent-link asp-action="Login" class="auth-link">
+                <i class="bi bi-arrow-left"></i> Quay lại đăng nhập</a>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/account.js" asp-append-version="true"></script>
+}

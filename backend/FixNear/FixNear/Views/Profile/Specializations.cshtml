@@ -1,0 +1,33 @@
+@model FixNear.Web.ViewModels.ProfileViewModel
+@{ ViewData["Title"] = "Dịch vụ chuyên môn"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <div class="workspace-banner mb-4">
+        <div>
+            <h1>Dịch vụ chuyên môn</h1>
+            <p class="mb-0">Các dịch vụ bạn đã đăng ký thực hiện.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Workflow" asp-action="Index" asp-route-section="history" class="btn btn-secondary-fixnear">Lịch sử hồ sơ</a>
+            <a asp-action="Edit" class="btn btn-fixnear">Cập nhật chuyên môn</a>
+        </div>
+    </div>
+    <div class="row g-3">
+        @foreach (var item in Model.Services.Where(s => Model.ServiceIds.Contains(s.Id)))
+        {
+            <div class="col-md-6 col-lg-4">
+                <article class="fixnear-card h-100">
+                    <i class="bi bi-tools fs-3"></i>
+                    <h2 class="h5 mt-3">@item.Name</h2>
+                    <p class="mb-0">@(item.IsActive ? "Đang hoạt động" : "Ngừng hoạt động")</p>
+                </article>
+            </div>
+        }
+    </div>
+    @if (!Model.Services.Any(s => Model.ServiceIds.Contains(s.Id)))
+    {
+        <div class="fixnear-card">Bạn chưa đăng ký dịch vụ chuyên môn.</div>
+    }
+</div>

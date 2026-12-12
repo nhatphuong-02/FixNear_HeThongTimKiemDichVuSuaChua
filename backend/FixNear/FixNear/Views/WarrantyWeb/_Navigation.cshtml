@@ -1,0 +1,12 @@
+<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Nghiệp vụ bảo hành">
+    @if (!User.IsInRole("3"))
+    {
+        <a asp-action="Index" class="btn btn-outline-fixnear">Phiếu bảo hành</a>
+    }
+    <a asp-action="Requests" class="btn btn-outline-fixnear">Yêu cầu bảo hành</a>
+    @if (User.IsInRole("2") || User.IsInRole("4"))
+    {
+        <a asp-action="Policies" class="btn btn-outline-fixnear">Chính sách bảo hành</a>
+    }
+    <a asp-controller="ScheduleWeb" asp-action="Index" class="btn btn-outline-fixnear">Lịch sửa chữa và bảo hành</a>
+</nav>

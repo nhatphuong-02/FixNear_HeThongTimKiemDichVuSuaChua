@@ -22,6 +22,8 @@ namespace FixNear.Features.Reviews.DTOs
 
         public int? TechnicianId { get; set; }
 
+        // Tương thích JSON cũ; chỉ chấp nhận danh sách rỗng.
+        // Ảnh mới phải được tải lên qua API multipart/form-data.
         public List<string> ImageUrls { get; set; } = new();
     }
 }

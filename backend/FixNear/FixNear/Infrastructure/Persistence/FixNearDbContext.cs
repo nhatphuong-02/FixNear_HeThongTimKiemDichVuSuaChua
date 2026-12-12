@@ -1,3 +1,6 @@
+using FixNear.Domain.Models.Chatbot;
+using FixNear.Domain.Models.Audit;
+using FixNear.Domain.Models.Complaints;
 using FixNear.Domain.Enums;
 using FixNear.Domain.Models.Billing;
 using FixNear.Domain.Models.Customers;
@@ -14,10 +17,10 @@ using FixNear.Domain.Models.Shops;
 using FixNear.Domain.Models.Technicians;
 using FixNear.Domain.Models.Warranties;
 using Microsoft.EntityFrameworkCore;
-
+using FixNear.Domain.Models.Partners;
 namespace FixNear.Infrastructure.Persistence;
 
-public partial class FixNearDbContext : DbContext
+public class FixNearDbContext : DbContext
 {
     public FixNearDbContext()
     {
@@ -27,6 +30,10 @@ public partial class FixNearDbContext : DbContext
         : base(options)
     {
     }
+
+    public virtual DbSet<AiConversation> AiConversation { get; set; }
+    public virtual DbSet<AiMessage> AiMessage { get; set; }
+    public virtual DbSet<AiToolExecution> AiToolExecution { get; set; }
 
     public virtual DbSet<Address> Address { get; set; }
 
@@ -129,8 +136,61 @@ public partial class FixNearDbContext : DbContext
 
     public virtual DbSet<WarrantyRequest> WarrantyRequest { get; set; }
 
+    public DbSet<WarrantySchedule> WarrantySchedule { get; set; }
+
+    public DbSet<PartnerRequest> PartnerRequests => Set<PartnerRequest>();
+    public DbSet<PartnerDocument> PartnerDocuments => Set<PartnerDocument>();
+    public DbSet<PartnerRequestEvent> PartnerRequestEvents => Set<PartnerRequestEvent>();
+    public DbSet<ManagerActivation> ManagerActivations => Set<ManagerActivation>();
+    public DbSet<AdminActionLog> AdminActionLogs => Set<AdminActionLog>();
+    public DbSet<UserAvatar> UserAvatars => Set<UserAvatar>();
+    public DbSet<QuoteVersion> QuoteVersions => Set<QuoteVersion>();
+    public DbSet<Complaint> Complaints => Set<Complaint>();
+    public DbSet<ComplaintEvent> ComplaintEvents => Set<ComplaintEvent>();
+    public DbSet<WorkShift> WorkShifts => Set<WorkShift>();
+    public DbSet<ShopMedia> ShopMediaFiles => Set<ShopMedia>();
+    public DbSet<RefreshSession> RefreshSessions => Set<RefreshSession>();
+    public DbSet<PushDevice> PushDevices => Set<PushDevice>();
+    public DbSet<PushDelivery> PushDeliveries => Set<PushDelivery>();
+    public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
+    public DbSet<CatalogProposal> CatalogProposals => Set<CatalogProposal>();
+    public DbSet<CatalogProposalEvent> CatalogProposalEvents => Set<CatalogProposalEvent>();
+    public DbSet<PlatformFeeSetting> PlatformFeeSettings => Set<PlatformFeeSetting>();
+    public DbSet<PlatformFeeSettlement> PlatformFeeSettlements => Set<PlatformFeeSettlement>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Chatbot: tách biệt với hệ thống nhắn tin giữa người dùng.
+        modelBuilder.Entity<AiConversation>(entity =>
+        {
+            entity.ToTable("AiConversation", t => t.HasCheckConstraint("CK_AiConversation_Revision", "[Revision] >= 0"));
+            entity.HasKey(x => x.AiConversationId);
+            entity.Property(x => x.Title).HasMaxLength(100);
+            entity.Property(x => x.Revision).IsConcurrencyToken();
+            entity.HasIndex(x => new { x.UserId, x.UpdatedAt, x.AiConversationId });
+            entity.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_AiConversation_User");
+        });
+        modelBuilder.Entity<AiMessage>(entity =>
+        {
+            entity.ToTable("AiMessage", t => t.HasCheckConstraint("CK_AiMessage_Role", "[Role] IN (1, 2)"));
+            entity.HasKey(x => x.AiMessageId);
+            entity.Property(x => x.Content).HasMaxLength(4000);
+            entity.Property(x => x.ResultJson).HasColumnType("nvarchar(max)");
+            entity.HasIndex(x => new { x.AiConversationId, x.AiMessageId });
+            entity.HasOne<AiConversation>().WithMany().HasForeignKey(x => x.AiConversationId).OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_AiMessage_Conversation");
+        });
+        modelBuilder.Entity<AiToolExecution>(entity =>
+        {
+            entity.ToTable("AiToolExecution", t => t.HasCheckConstraint("CK_AiToolExecution_Duration", "[DurationMs] >= 0"));
+            entity.HasKey(x => x.AiToolExecutionId);
+            entity.Property(x => x.ToolName).HasMaxLength(50);
+            entity.Property(x => x.Status).HasMaxLength(20);
+            entity.HasOne<AiMessage>().WithMany().HasForeignKey(x => x.AiMessageId).OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_AiToolExecution_Message");
+        });
+
         modelBuilder.UseCollation("Vietnamese_CI_AS");
 
         // ============================================================
@@ -324,7 +384,7 @@ public partial class FixNearDbContext : DbContext
             {
                 table.HasCheckConstraint(
                     "CK_EmailVerification_Purpose",
-                    "[Purpose] IN (1, 2)");
+                    "[Purpose] IN (1, 2, 3, 4)");
             });
 
             entity.HasKey(e => e.EmailVerificationId);
@@ -375,6 +435,9 @@ public partial class FixNearDbContext : DbContext
 
         modelBuilder.Entity<Invoice>(entity =>
         {
+            entity.Property(e => e.TravelFee).HasPrecision(18, 2);
+            entity.Property(e => e.PlatformFee).HasPrecision(18, 2);
+
             entity.HasIndex(
                 e => e.CustomerId,
                 "IX_Invoice_CustomerId");
@@ -820,6 +883,8 @@ public partial class FixNearDbContext : DbContext
 
         modelBuilder.Entity<QuoteDetail>(entity =>
         {
+            entity.Property(e => e.WarrantyTerms).HasMaxLength(2000);
+
             entity.ToTable(tb =>
                 tb.HasTrigger("trg_QuoteDetail_SyncTotal"));
 
@@ -923,6 +988,7 @@ public partial class FixNearDbContext : DbContext
 
         modelBuilder.Entity<RepairAssignment>(entity =>
         {
+            entity.ToTable(tb => tb.HasTrigger("trg_RepairAssignment_VerifiedTechnician"));
             entity.HasIndex(
                 e => e.AssignedByUserId,
                 "IX_RepairAssignment_AssignedByUserId");
@@ -1145,10 +1211,14 @@ public partial class FixNearDbContext : DbContext
 
         modelBuilder.Entity<RepairRequest>(entity =>
         {
+            entity.Property(e => e.TravelFee).HasPrecision(18, 2);
+            entity.Property(e => e.PlatformFee).HasPrecision(18, 2);
+
             entity.ToTable(tb =>
             {
                 tb.HasTrigger("trg_RepairRequest_SetUpdatedAt");
                 tb.HasTrigger("trg_RepairRequest_StatusHistory");
+                tb.HasTrigger("trg_RepairRequest_VerifiedShop");
             });
 
             entity.HasIndex(
@@ -1325,8 +1395,12 @@ public partial class FixNearDbContext : DbContext
 
         modelBuilder.Entity<RepairSchedule>(entity =>
         {
-            entity.ToTable(tb =>
-                tb.HasTrigger("trg_RepairSchedule_NoOverlap"));
+            entity.ToTable("RepairSchedule", tb =>
+            {
+                tb.HasTrigger("trg_RepairSchedule_NoOverlap");
+                tb.HasTrigger("trg_RepairSchedule_WorkShift");
+                tb.HasTrigger("trg_RepairSchedule_WarrantyOverlap");
+            });
 
             entity.HasIndex(
                 e => e.CreatedByUserId,
@@ -1344,6 +1418,10 @@ public partial class FixNearDbContext : DbContext
 
             entity.Property(e => e.CancelReason)
                 .HasMaxLength(500);
+
+            // Null = lịch đề xuất; datetime2 UTC = khách đã xác nhận.
+            entity.Property(e => e.CustomerConfirmedAt)
+                .HasColumnType("datetime2");
 
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql(
@@ -1471,6 +1549,13 @@ public partial class FixNearDbContext : DbContext
 
         modelBuilder.Entity<ReviewImage>(entity =>
         {
+            entity.ToTable("ReviewImage", table => table.HasCheckConstraint(
+                "CK_ReviewImage_UploadContent",
+                "([Content] IS NULL AND [ContentType] IS NULL) OR " +
+                "([Content] IS NOT NULL AND [ContentType] IS NOT NULL AND " +
+                "DATALENGTH([Content]) BETWEEN 1 AND 3145728 AND " +
+                "[ContentType] IN (N'image/jpeg', N'image/png', N'image/webp'))"));
+
             entity.HasIndex(
                 e => e.ReviewId,
                 "IX_ReviewImage_ReviewId");
@@ -1482,6 +1567,12 @@ public partial class FixNearDbContext : DbContext
 
             entity.Property(e => e.ImageUrl)
                 .HasMaxLength(500);
+
+            entity.Property(e => e.Content)
+                .HasColumnType("varbinary(max)");
+
+            entity.Property(e => e.ContentType)
+                .HasMaxLength(50);
 
             entity.HasOne(d => d.Review)
                 .WithMany(p => p.ReviewImage)
@@ -1634,6 +1725,8 @@ public partial class FixNearDbContext : DbContext
 
         modelBuilder.Entity<Shop>(entity =>
         {
+            entity.Property(e => e.TravelFee).HasPrecision(18, 2);
+
             entity.ToTable(tb =>
                 tb.HasTrigger("trg_Shop_SetUpdatedAt"));
 
@@ -1669,7 +1762,7 @@ public partial class FixNearDbContext : DbContext
                 .HasMaxLength(200);
 
             entity.Property(e => e.Status)
-                .HasDefaultValue(1, "DF_Shop_Status");
+                .HasDefaultValue(4, "DF_Shop_Status");
 
             entity.Property(e => e.TaxCode)
                 .HasMaxLength(50);
@@ -1716,12 +1809,10 @@ public partial class FixNearDbContext : DbContext
                 .HasConstraintName("FK_ShopImage_Shop");
         });
 
-        // ============================================================
-        // SHOP SERVICE
-        // ============================================================
-
         modelBuilder.Entity<ShopService>(entity =>
         {
+            entity.Property(e => e.WarrantyTerms).HasMaxLength(2000);
+
             entity.HasIndex(
                 e => e.ServiceId,
                 "IX_ShopService_ServiceId");
@@ -1756,6 +1847,7 @@ public partial class FixNearDbContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_ShopService_Shop");
         });
+
         // ============================================================
         // SHOP MEMBER
         // ============================================================
@@ -1788,6 +1880,8 @@ public partial class FixNearDbContext : DbContext
         // ============================================================
         modelBuilder.Entity<ShopRepairItem>(entity =>
         {
+            entity.Property(e => e.WarrantyTerms).HasMaxLength(2000);
+
             entity.ToTable("ShopRepairItem",
                 tb => tb.HasTrigger("trg_ShopRepairItem_SetUpdatedAt"));
 
@@ -1829,6 +1923,8 @@ public partial class FixNearDbContext : DbContext
 
         modelBuilder.Entity<ShopRepairPart>(entity =>
         {
+            entity.Property(e => e.WarrantyTerms).HasMaxLength(2000);
+
             entity.ToTable("ShopRepairPart",
                 tb => tb.HasTrigger("trg_ShopRepairPart_SetUpdatedAt"));
 
@@ -1911,6 +2007,7 @@ public partial class FixNearDbContext : DbContext
 
         modelBuilder.Entity<TechnicianShop>(entity =>
         {
+            entity.ToTable(tb => tb.HasTrigger("trg_TechnicianShop_VerifiedMembership"));
             entity.HasIndex(
                 e => e.ShopId,
                 "IX_TechnicianShop_ShopId");
@@ -2109,6 +2206,9 @@ public partial class FixNearDbContext : DbContext
 
         modelBuilder.Entity<UserNotification>(entity =>
         {
+            entity.ToTable("UserNotification", tb =>
+                tb.HasTrigger("trg_UserNotification_Push"));
+
             entity.HasIndex(
                 e => new
                 {
@@ -2224,6 +2324,12 @@ public partial class FixNearDbContext : DbContext
                 .HasForeignKey(d => d.RepairRequestId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Warranty_Request");
+
+            entity.HasOne<QuoteDetail>()
+                .WithMany()
+                .HasForeignKey(e => e.QuoteDetailId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_Warranty_QuoteDetail");
         });
 
         // ============================================================
@@ -2264,6 +2370,22 @@ public partial class FixNearDbContext : DbContext
         // WARRANTY REQUEST
         // ============================================================
 
+        modelBuilder.Entity<WarrantySchedule>(entity =>
+        {
+            entity.ToTable("WarrantySchedule", t => t.HasTrigger("trg_WarrantySchedule_Validate"));
+            entity.HasKey(e => e.WarrantyScheduleId);
+            entity.HasIndex(e => e.WarrantyRequestId, "UX_WarrantySchedule_Current")
+                .IsUnique().HasFilter("[IsCurrent] = 1");
+            entity.HasIndex(e => new { e.TechnicianId, e.StartTime, e.EndTime }, "IX_WarrantySchedule_Tech_Time");
+            entity.Property(e => e.CancelReason).HasMaxLength(500);
+            entity.HasOne(e => e.WarrantyRequest).WithMany().HasForeignKey(e => e.WarrantyRequestId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_WarrantySchedule_Request");
+            entity.HasOne<TechnicianProfile>().WithMany().HasForeignKey(e => e.TechnicianId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_WarrantySchedule_Technician");
+            entity.HasOne<User>().WithMany().HasForeignKey(e => e.CreatedByUserId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_WarrantySchedule_User");
+        });
+
         modelBuilder.Entity<WarrantyRequest>(entity =>
         {
             entity.ToTable(tb =>
@@ -2301,10 +2423,141 @@ public partial class FixNearDbContext : DbContext
                 .HasForeignKey(d => d.WarrantyId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_WarrantyRequest_Warranty");
+
+            entity.HasOne<TechnicianProfile>()
+                .WithMany()
+                .HasForeignKey(e => e.TechnicianId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_WarrantyRequest_Technician");
+
+            entity.Property(e => e.InspectionNote).HasMaxLength(500);
+            entity.Property(e => e.CustomerFeedback).HasMaxLength(500);
+            entity.HasOne<Address>().WithMany().HasForeignKey(e => e.AddressId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_WarrantyRequest_Address");
+
         });
 
-        OnModelCreatingPartial(modelBuilder);
-    }
+        modelBuilder.Entity<QuoteVersion>(entity =>
+        {
+            entity.ToTable("QuoteVersion", t => t.HasTrigger("trg_QuoteVersion_Immutable"));
+            entity.HasIndex(x => new { x.QuoteId, x.VersionNo }).IsUnique();
+            entity.Property(x => x.Reason).HasMaxLength(500);
+        });
 
-    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+        modelBuilder.Entity<Complaint>(entity =>
+        {
+            entity.ToTable("Complaint");
+            entity.Property(x => x.Subject).HasMaxLength(200);
+            entity.Property(x => x.Description).HasMaxLength(2000);
+        });
+
+        modelBuilder.Entity<ComplaintEvent>(entity =>
+        {
+            entity.ToTable("ComplaintEvent");
+        });
+
+        modelBuilder.Entity<WorkShift>(entity =>
+        {
+            entity.ToTable("WorkShift", t =>
+            {
+                t.HasTrigger("trg_WorkShift_Validate");
+                t.HasTrigger("trg_WorkShift_WarrantyCoverage");
+            });
+        });
+
+        modelBuilder.Entity<ShopMedia>(entity =>
+        {
+            entity.ToTable("ShopMedia");
+            entity.HasIndex(x => x.Token).IsUnique();
+        });
+
+        modelBuilder.Entity<RefreshSession>(entity =>
+        {
+            entity.ToTable("RefreshSession");
+            entity.Property(x => x.TokenHash).HasMaxLength(64).IsUnicode(false);
+            entity.Property(x => x.PasswordFingerprint).HasMaxLength(64).IsUnicode(false);
+            entity.HasIndex(x => x.TokenHash).IsUnique();
+        });
+
+        modelBuilder.Entity<PushDevice>(entity =>
+        {
+            entity.ToTable("PushDevice");
+            entity.Property(x => x.TokenHash).HasMaxLength(64).IsUnicode(false);
+            entity.Property(x => x.Token).HasMaxLength(4096);
+            entity.HasIndex(x => x.TokenHash).IsUnique();
+        });
+
+        modelBuilder.Entity<PushDelivery>(entity =>
+        {
+            entity.ToTable("PushDelivery");
+        });
+
+        modelBuilder.Entity<ActivityLog>(entity =>
+        {
+            entity.ToTable("ActivityLog");
+        });
+
+        modelBuilder.Entity<CatalogProposal>(entity =>
+        {
+            entity.ToTable("CatalogProposal");
+            entity.Property(x => x.SuggestedPrice).HasPrecision(18, 2);
+            entity.Property(x => x.Name).HasMaxLength(200);
+            entity.Property(x => x.Code).HasMaxLength(50);
+            entity.Property(x => x.Unit).HasMaxLength(50);
+            entity.Property(x => x.Description).HasMaxLength(1000);
+        });
+
+        modelBuilder.Entity<CatalogProposalEvent>(entity =>
+        {
+            entity.ToTable("CatalogProposalEvent");
+        });
+
+        modelBuilder.Entity<PlatformFeeSetting>(entity =>
+        {
+            entity.ToTable("PlatformFeeSetting");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.Amount).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<PlatformFeeSettlement>(entity =>
+        {
+            entity.ToTable("PlatformFeeSettlement");
+            entity.HasKey(x => x.InvoiceId);
+            entity.Property(x => x.InvoiceId).ValueGeneratedNever();
+            entity.Property(x => x.Amount).HasPrecision(18, 2);
+            entity.Property(x => x.Reference).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<UserAvatar>(entity =>
+        {
+            entity.HasIndex(x => x.Token).IsUnique();
+            entity.HasOne<User>().WithOne()
+                .HasForeignKey<UserAvatar>(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PartnerRequest>(entity =>
+        {
+            entity.HasIndex(x => x.ShopId).IsUnique()
+                .HasFilter("[IsOpen] = 1 AND [ShopId] IS NOT NULL");
+            entity.HasIndex(x => x.TechnicianId).IsUnique()
+                .HasFilter("[IsOpen] = 1 AND [TechnicianId] IS NOT NULL");
+        });
+
+        modelBuilder.Entity<PartnerDocument>(entity =>
+        {
+            entity.HasIndex(x => x.PartnerRequestId);
+        });
+
+        modelBuilder.Entity<PartnerRequestEvent>(entity =>
+        {
+            entity.HasIndex(x => x.PartnerRequestId);
+        });
+
+        modelBuilder.Entity<ManagerActivation>(entity =>
+        {
+            entity.Property(x => x.UserId).ValueGeneratedNever();
+        });
+    }
 }

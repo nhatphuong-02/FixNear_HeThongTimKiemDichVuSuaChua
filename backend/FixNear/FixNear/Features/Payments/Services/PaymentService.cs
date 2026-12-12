@@ -1,4 +1,7 @@
-﻿
+using FixNear.Features.Warranties.Services;
+using FixNear.Domain.Models.Notifications;
+using FixNear.Domain.Enums;
+
 using System.Data;
 using FixNear.Domain.Models.Billing;
 using FixNear.Features.Payments.DTOs;
@@ -177,10 +180,10 @@ namespace FixNear.Features.Payments.Services
                          _context.ShopMember.Any(sm =>
                              sm.ShopId == p.Invoice.ShopId &&
                              sm.Manager.UserId == userId &&
-                             sm.Status == FixNear.Enums.ShopMemberStatus.Active &&
+                             sm.Status == FixNear.Domain.Enums.ShopMemberStatus.Active &&
                              sm.LeftAt == null &&
-                             (sm.ShopRole == FixNear.Enums.ShopRole.Owner ||
-                              sm.ShopRole == FixNear.Enums.ShopRole.Manager)))
+                             (sm.ShopRole == FixNear.Domain.Enums.ShopRole.Owner ||
+                              sm.ShopRole == FixNear.Domain.Enums.ShopRole.Manager)))
                     ))
                 .FirstOrDefaultAsync();
 
@@ -235,5 +238,146 @@ namespace FixNear.Features.Payments.Services
             };
         }
 
+
+        // Manager confirmation of cash or bank transfer.
+        public async Task<ConfirmPaymentResult> ConfirmAsync(int paymentId, int userId, string code, int method)
+            {
+                if (paymentId <= 0 || string.IsNullOrWhiteSpace(code))
+                    return new ConfirmPaymentResult
+                    {
+                        StatusCode = 400,
+                        Message = "Mã giao dịch ngân hàng không hợp lệ."
+                    };
+
+                string bankTransactionCode = code.Trim();
+                if(method==3 && bankTransactionCode.StartsWith("CASH-",StringComparison.OrdinalIgnoreCase)) return new ConfirmPaymentResult
+                {
+                    StatusCode = 400,
+                    Message = "Mã CASH- dành riêng cho thanh toán tiền mặt."
+                };
+                if (bankTransactionCode.Length < 5 || bankTransactionCode.Length > 100)
+                    return new ConfirmPaymentResult
+                    {
+                        StatusCode = 400,
+                        Message = "Mã giao dịch phải dài 5-100 ký tự."
+                    };
+
+                await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+                var payment = await _context.Payment
+                    .Include(p => p.Invoice)
+                        .ThenInclude(i => i.RepairRequest)
+                    .FirstOrDefaultAsync(p => p.PaymentId == paymentId);
+
+                if (payment == null) return new ConfirmPaymentResult
+                {
+                    StatusCode = 404
+                };
+
+                bool manager = await _context.ShopMember.AsNoTracking().AnyAsync(sm =>
+                    sm.ShopId == payment.Invoice.ShopId &&
+                    sm.Manager.UserId == userId && sm.Manager.User.Status == 1 &&
+                    sm.Status == ShopMemberStatus.Active && sm.LeftAt == null &&
+                    (sm.ShopRole == ShopRole.Owner || sm.ShopRole == ShopRole.Manager));
+                if (!manager) return new ConfirmPaymentResult
+                {
+                    StatusCode = 403
+                };
+
+                if (payment.PaymentMethod != method || payment.Status != 1 ||
+                    payment.Invoice.PaidAt != null ||
+                    payment.Amount != payment.Invoice.TotalAmount ||
+                    payment.Invoice.RepairRequest.Status != (int)RepairRequestStatus.Completed ||
+                    !payment.Invoice.RepairRequest.ManagerAcceptedAt.HasValue)
+                    return new ConfirmPaymentResult
+                    {
+                        StatusCode = 409,
+                        Message = "Thanh toán không ở trạng thái chờ đối soát hợp lệ."
+                    };
+
+                bool reused = await _context.PaymentTransaction.AsNoTracking().AnyAsync(t =>
+                    t.TransactionCode == bankTransactionCode && t.Status == 2);
+                if (reused)
+                    return new ConfirmPaymentResult
+                    {
+                        StatusCode = 409,
+                        Message = "Mã giao dịch ngân hàng đã được dùng."
+                    };
+
+                var now = DateTime.UtcNow;
+                payment.Status = 2; // SUCCESS (MVP: xác nhận thủ công sau đối soát)
+                payment.PaidAt = now;
+                payment.UpdatedAt = now;
+                payment.Invoice.Status = 2; // PAID
+                payment.Invoice.PaidAt = now;
+                payment.Invoice.RepairRequest.Status = (int)RepairRequestStatus.Paid;
+                payment.Invoice.RepairRequest.UpdatedAt = now;
+
+                _context.PaymentTransaction.Add(new PaymentTransaction
+                {
+                    PaymentId = payment.PaymentId,
+                    TransactionCode = bankTransactionCode,
+                    Status = 2,
+                    Message = $"Owner/Manager xác nhận đã nhận {(method==1?"tiền mặt":"chuyển khoản")}: UserId={userId}",
+                    CreatedAt = now
+                });
+
+                var template = await _context.NotificationTemplate.AsNoTracking()
+                    .FirstAsync(t => t.TemplateCode == "PAYMENT_CONFIRMED");
+                var customerId = await _context.CustomerProfile
+                    .Where(c => c.CustomerId == payment.Invoice.CustomerId)
+                    .Select(c => c.UserId).FirstAsync();
+
+                var notification = new Notification
+                {
+                    TemplateId = template.NotificationTemplateId,
+                    Title = template.Title.Replace("{InvoiceNumber}", payment.Invoice.InvoiceNumber),
+                    Body = (template.BodyTemplate ?? "")
+                        .Replace("{InvoiceNumber}", payment.Invoice.InvoiceNumber),
+                    RefType = (int)NotificationRefType.Payment,
+                    RefId = payment.PaymentId,
+                    CreatedAt = now
+                };
+                notification.UserNotification.Add(new UserNotification
+                {
+                    UserId = customerId, IsRead = false, CreatedAt = now
+                });
+                _context.Notification.Add(notification);
+
+                var warrantyCount = await FixNear.Features.Warranties.Services.WarrantyIssuance.Issue(_context,payment.InvoiceId,payment.Invoice.RepairRequestId,now);
+                // Chỉ thông báo cho phiếu vừa phát hành trong giao dịch này.
+                var newWarranties = _context.ChangeTracker.Entries<FixNear.Domain.Models.Warranties.Warranty>()
+                    .Where(e => e.State == EntityState.Added && e.Entity.InvoiceId == payment.InvoiceId)
+                    .Select(e => e.Entity).ToList();
+                // SQL trigger tự ghi lịch sử trạng thái Repair.
+                await _context.Database.ExecuteSqlInterpolatedAsync(
+                    $"EXEC sys.sp_set_session_context @key=N'UserId', @value={userId}");
+                try
+                {
+                    await _context.SaveChangesAsync();
+                    foreach (var warranty in newWarranties)
+                    {
+                        await FixNear.Infrastructure.Security.Access.Notify(_context, new[] { customerId },
+                            "Phiếu bảo hành mới", $"Đã phát hành phiếu {warranty.WarrantyCode}.",
+                            (int)NotificationRefType.Warranty, warranty.WarrantyId);
+                    }
+                    if (newWarranties.Count > 0) await _context.SaveChangesAsync();
+                    await tx.CommitAsync();
+                }
+                finally
+                {
+                    await _context.Database.ExecuteSqlRawAsync(
+                        "EXEC sys.sp_set_session_context @key=N'UserId', @value=NULL");
+                }
+
+                return new ConfirmPaymentResult
+                {
+                    StatusCode = 200,
+                    PaymentId = paymentId,
+                    PaidAt = now,
+                    BankTransactionCode = bankTransactionCode,
+                    WarrantyCount = warrantyCount
+                };
+            }
     }
 }

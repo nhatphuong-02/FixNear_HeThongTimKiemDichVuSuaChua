@@ -1,5 +1,7 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using FixNear.Domain.Enums;
+using FixNear.Features.Repairs.DTOs;
+using FixNear.Features.Repairs.Interfaces;
 using FixNear.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,10 +15,12 @@ namespace FixNear.Features.Customers.Controllers;
 public sealed class CustomerRepairQueryController : ControllerBase
 {
     private readonly FixNearDbContext _db;
+    private readonly IRepairScheduleService _schedules;
 
-    public CustomerRepairQueryController(FixNearDbContext db)
+    public CustomerRepairQueryController(FixNearDbContext db, IRepairScheduleService schedules)
     {
         _db = db;
+        _schedules = schedules;
     }
 
     private int? CurrentUserId()
@@ -102,7 +106,7 @@ public sealed class CustomerRepairQueryController : ControllerBase
                 r.Shop.ShopName,
                 r.Shop.LogoUrl,
                 r.Description,
-                r.RepairMethod,
+                r.RepairMethod, r.TravelFee, r.PlatformFee,
                 r.Status,
                 r.Priority,
                 r.PreferredDate,
@@ -161,7 +165,7 @@ public sealed class CustomerRepairQueryController : ControllerBase
                     WardName = r.Address.Ward.WardName,
                     ProvinceName = r.Address.Province.ProvinceName
                 },
-                r.RepairMethod,
+                r.RepairMethod, r.TravelFee, r.PlatformFee,
                 r.Description,
                 r.PreferredDate,
                 r.PreferredTimeFrom,
@@ -200,8 +204,18 @@ public sealed class CustomerRepairQueryController : ControllerBase
                         s.StartTime,
                         s.EndTime,
                         s.Status,
+                        s.CustomerConfirmedAt,
+                        IsCustomerConfirmed = s.CustomerConfirmedAt.HasValue,
                         s.TechnicianId,
                         TechnicianName = s.Technician.User.FullName
+                    }).ToList(),
+                ScheduleHistory = r.RepairSchedule
+                    .Where(s => !s.IsCurrent)
+                    .OrderByDescending(s => s.CreatedAt)
+                    .Select(s => new
+                    {
+                        s.RepairScheduleId, s.StartTime, s.EndTime, s.Status,
+                        s.CustomerConfirmedAt, s.CancelledAt, s.CancelReason
                     }).ToList(),
                 StatusHistory = r.RepairRequestStatusHistory
                     .OrderByDescending(h => h.CreatedAt)
@@ -221,5 +235,24 @@ public sealed class CustomerRepairQueryController : ControllerBase
             return NotFound(new { message = "Không tìm thấy yêu cầu sửa chữa." });
 
         return Ok(data);
+    }
+    // Customer xác nhận hoặc từ chối lịch đã được Manager gửi sau khi trao đổi.
+    [HttpPost("{repairRequestId:int}/schedules/{scheduleId:int}/respond")]
+    public async Task<IActionResult> RespondSchedule(int repairRequestId, int scheduleId,
+        [FromBody] ScheduleResponseDto dto, CancellationToken cancellationToken)
+    {
+        var userId = CurrentUserId();
+        if (!userId.HasValue) return Unauthorized();
+        if (!dto.Accept.HasValue) return BadRequest(new { message = "Vui lòng chọn xác nhận hoặc từ chối." });
+        try
+        {
+            var result = await _schedules.RespondAsync(userId.Value, repairRequestId,
+                scheduleId, dto.Accept.Value, dto.Reason, cancellationToken);
+            return StatusCode(result.StatusCode, new { message = result.Message });
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new { message = "Lịch đã thay đổi hoặc trùng khung giờ. Vui lòng tải lại." });
+        }
     }
 }

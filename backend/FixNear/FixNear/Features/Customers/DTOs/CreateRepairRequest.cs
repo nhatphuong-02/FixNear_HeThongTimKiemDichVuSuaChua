@@ -1,4 +1,3 @@
-﻿
 using System.ComponentModel.DataAnnotations;
 
 namespace FixNear.Features.Customers.DTOs;
@@ -14,6 +13,11 @@ public class CreateRepairRequestDto
     // 1: Sửa tại nhà, 2: Sửa tại cửa hàng
     [Range(1, 2)]
     public int RepairMethod { get; set; }
+
+    [Range(typeof(decimal), "0", "10000000")]
+    public decimal? ExpectedTravelFee { get; set; }
+    [Range(typeof(decimal), "0", "10000000")]
+    public decimal? ExpectedPlatformFee { get; set; }
 
     // Bắt buộc khi sửa tại nhà
     public int? AddressId { get; set; }

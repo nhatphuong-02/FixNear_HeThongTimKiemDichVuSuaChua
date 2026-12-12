@@ -1,0 +1,79 @@
+@using System.Security.Claims
+@{ ViewData["Title"] = "Cửa hàng"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/service.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container service-page" id="shops" data-root="@Url.Content("~/")" data-service="@ViewBag.ServiceId" data-customer="@(User.FindFirstValue(ClaimTypes.Role) == "1" ? "true" : "false")">
+    <section class="category-banner mb-4">
+        <div class="service-label">TÌM CỬA HÀNG GẦN BẠN</div>
+        <h1 class="category-banner-title">Khám phá cửa hàng</h1>
+        <p class="category-banner-description">Chọn vị trí và dịch vụ cần sửa chữa, tìm cửa hàng trong phạm vi tối đa 100 km.</p>
+    </section>
+    <form id="shopSearch" class="shop-filter mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label" for="keyword">Tên cửa hàng hoặc dịch vụ</label>
+                <input id="keyword" class="form-control" maxlength="100" placeholder="Bạn đang tìm gì?" />
+            </div>
+            <div class="col-md-4">
+                <label for="service" class="form-label">Dịch vụ</label>
+                <select id="service" class="form-select">
+                    <option value="">Tất cả dịch vụ</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="radius" class="form-label">Bán kính</label>
+                <select id="radius" class="form-select" required>
+                    @foreach (var radius in new[] { 1, 3, 5, 10, 20, 30, 50, 75, 100 })
+                    {
+                        <option value="@radius" selected="@(radius == 20)">@radius km</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Vị trí tìm kiếm</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-secondary-fixnear" id="geo" type="button">
+                        <i class="bi bi-geo-alt"></i> Vị trí của tôi</button>
+                    @if (User.FindFirstValue(ClaimTypes.Role) == "1")
+                    {
+                        <button class="btn btn-secondary-fixnear" id="defaultAddress" type="button">
+                            <i class="bi bi-house-door"></i> Địa chỉ mặc định</button>
+                        <a asp-controller="Addresses" asp-action="Index" class="btn btn-secondary-fixnear">Quản lý địa chỉ</a>
+                    }
+                </div>
+                <p id="locationLabel" class="small mt-2 mb-0" aria-live="polite">Đang xác định vị trí tìm kiếm…</p>
+            </div>
+            <div class="col-12">
+                <details class="small" id="manualLocation">
+                    <summary>Nhập tọa độ khác (tùy chọn)</summary>
+                    <div class="row g-2 mt-1">
+                        <div class="col-sm-6">
+                            <label for="lat">Vĩ độ</label>
+                            <input id="lat" class="form-control" type="number" min="-90" max="90" step="any" />
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="lon">Kinh độ</label>
+                            <input id="lon" class="form-control" type="number" min="-180" max="180" step="any" />
+                        </div>
+                    </div>
+                </details>
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+                <button class="btn btn-fixnear" type="submit">
+                    <i class="bi bi-search"></i> Tìm cửa hàng</button>
+            </div>
+        </div>
+        <p class="form-text mt-2 mb-0">Vị trí được dùng để tìm cửa hàng gần bạn. Bạn có thể đổi nguồn vị trí bất cứ lúc nào.</p>
+    </form>
+    <div class="service-section-header">
+        <h2 id="shopResultTitle">Cửa hàng gần bạn</h2>
+    </div>
+    <div id="shopStatus" role="status" class="mb-3"></div>
+    <div id="shopResults" class="row g-4"></div>
+    <div id="shopPager" class="d-flex justify-content-center gap-3 align-items-center mt-4"></div>
+</div>
+@section Scripts {
+    <script src="~/js/shops.js" asp-append-version="true"></script>
+}

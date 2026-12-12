@@ -1,0 +1,63 @@
+@model FixNear.Web.ViewModels.ServiceDiagnosisViewModel
+
+<section class="fixnear-card diagnosis-form" id="suggestions">
+    <h2 class="h4 mb-2">
+        <i class="bi bi-stars me-2" aria-hidden="true"></i>
+        Mô tả tình trạng thiết bị
+    </h2>
+    <p>Cho FixNear biết thiết bị của bạn đang gặp vấn đề gì.</p>
+
+    <form asp-controller="ServiceWeb" asp-action="Suggest" method="post">
+        <div class="mb-3">
+            <label for="suggestionQuery" class="form-label fw-semibold">Triệu chứng gặp phải</label>
+            <textarea id="suggestionQuery"
+                      name="query"
+                      class="form-control"
+                      rows="5"
+                      minlength="2"
+                      maxlength="300"
+                      required
+                      placeholder="Ví dụ: Điện thoại sạc không vào pin, máy nóng khi cắm sạc...">@Model.Query</textarea>
+            <div class="diagnosis-hint">Tối đa 300 ký tự. Không nhập dữ liệu cá nhân hoặc mật khẩu.</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="suggestionCategory" class="form-label fw-semibold">Danh mục (tùy chọn)</label>
+            <select id="suggestionCategory" name="categoryId" class="form-select">
+                <option value="">Tất cả danh mục</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.ServiceCategoryId"
+                            selected="@(Model.CategoryId == category.ServiceCategoryId)">
+                        @category.CategoryName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="diagnosis-consent form-check">
+            <input id="useAi"
+                   name="useAi"
+                   value="true"
+                   type="checkbox"
+                   checked="@Model.UseAi"
+                   class="form-check-input"
+                   required />
+            <label for="useAi" class="form-check-label">
+                Tôi đồng ý gửi mô tả triệu chứng đến nhà cung cấp AI nếu hệ thống đã cấu hình.
+            </label>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ValidationMessage))
+        {
+            <div class="alert alert-warning mt-3" role="alert">@Model.ValidationMessage</div>
+        }
+
+        <div class="d-flex justify-content-end mt-4">
+            <button class="btn btn-fixnear" type="submit">
+                <i class="bi bi-stars me-2" aria-hidden="true"></i>
+                Chẩn đoán
+            </button>
+        </div>
+    </form>
+</section>

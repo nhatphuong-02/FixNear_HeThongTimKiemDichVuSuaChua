@@ -1,0 +1,6 @@
+@using FixNear.Web.Services
+@model IReadOnlyList<WorkSection>
+<section class="work-functions">
+    <h1 class="portal-heading mb-4">Chức năng nghiệp vụ</h1>
+    @await Html.PartialAsync("~/Views/Work/_FunctionMenu.cshtml", Model)
+</section>

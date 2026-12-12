@@ -1,4 +1,4 @@
-﻿namespace FixNear.Features.Auth.Configurations
+namespace FixNear.Features.Auth.Configurations
 {
     public class EmailSettings
     {

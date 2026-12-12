@@ -1,0 +1,56 @@
+@* Các liên kết trỏ đến Controller hiện có, không gọi trực tiếp API từ menu. *@
+<nav class="admin-navigation">
+    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>Tổng quan</a>
+    <div class="admin-nav-heading">QUẢN LÝ HỆ THỐNG</div>
+    <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="admin-users"><i class="bi bi-people"></i>Tài khoản</a>
+    <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="admin-technicians"><i class="bi bi-person-gear"></i>Kỹ thuật viên</a>
+    <details class="admin-nav-group">
+        <summary><i class="bi bi-folder-check"></i><span>Hồ sơ xét duyệt</span><i class="bi bi-chevron-down ms-auto"></i></summary>
+        <a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="verification">Xác minh cửa hàng</a>
+        <a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="technician">Xác minh kỹ thuật viên</a>
+        <a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="specializations">Cập nhật chuyên môn</a>
+        <a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="transfer">Chuyển nhượng</a>
+        <a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="closure">Đóng cửa hàng</a>
+        <a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="history">Lịch sử hồ sơ</a>
+    </details>
+    <details class="admin-nav-group">
+        <summary><i class="bi bi-tags"></i><span>Danh mục</span><i class="bi bi-chevron-down ms-auto"></i></summary>
+        <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="catalog">Danh mục hệ thống</a>
+        <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="proposals">Đề xuất danh mục</a>
+    </details>
+    <div class="admin-nav-heading">GIÁM SÁT NGHIỆP VỤ</div>
+    <a asp-area="" asp-controller="Records" asp-action="Index"><i class="bi bi-clipboard-check"></i>Yêu cầu sửa chữa</a>
+    <details class="admin-nav-group">
+        <summary><i class="bi bi-file-text"></i><span>Báo giá</span><i class="bi bi-chevron-down ms-auto"></i></summary>
+        <a asp-area="" asp-controller="Records" asp-action="Quotes">Tất cả báo giá</a>
+        <a asp-area="" asp-controller="Records" asp-action="Quotes" asp-route-history="true">Lịch sử báo giá</a>
+    </details>
+    <a asp-area="" asp-controller="ScheduleWeb" asp-action="Index"><i class="bi bi-calendar-week"></i>Lịch sửa chữa</a>
+    <details class="admin-nav-group">
+        <summary><i class="bi bi-shield-check"></i><span>Bảo hành</span><i class="bi bi-chevron-down ms-auto"></i></summary>
+        <a asp-area="" asp-controller="WarrantyWeb" asp-action="Index">Phiếu bảo hành</a>
+        <a asp-area="" asp-controller="WarrantyWeb" asp-action="Requests">Yêu cầu bảo hành</a>
+        <a asp-area="" asp-controller="WarrantyWeb" asp-action="Policies">Chính sách bảo hành</a>
+    </details>
+    <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="complaints"><i class="bi bi-chat-left-text"></i>Khiếu nại</a>
+    <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="reviews"><i class="bi bi-star"></i>Đánh giá</a>
+    <div class="admin-nav-heading">TÀI CHÍNH VÀ BÁO CÁO</div>
+    <details class="admin-nav-group">
+        <summary><i class="bi bi-receipt"></i><span>Hóa đơn &amp; thanh toán</span><i class="bi bi-chevron-down ms-auto"></i></summary>
+    <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="invoices"><i class="bi bi-receipt"></i>Hóa đơn</a>
+    <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="payments"><i class="bi bi-credit-card"></i>Thanh toán</a>
+    <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="completions"><i class="bi bi-clipboard-data"></i>Nghiệm thu</a>
+    </details>
+    <details class="admin-nav-group">
+        <summary><i class="bi bi-bar-chart"></i><span>Doanh thu &amp; đối soát</span><i class="bi bi-chevron-down ms-auto"></i></summary>
+    <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="revenue"><i class="bi bi-bar-chart"></i>Doanh thu</a>
+    <a asp-area="" asp-controller="ShopSettings" asp-action="Platform"><i class="bi bi-gear"></i>Phí nền tảng</a>
+    <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="settlements"><i class="bi bi-wallet2"></i>Đối soát phí</a>
+    </details>
+    <div class="admin-nav-heading">NHẬT KÝ VÀ TÀI KHOẢN</div>
+    <details class="admin-nav-group">
+        <summary><i class="bi bi-journal-text"></i><span>Nhật ký hệ thống</span><i class="bi bi-chevron-down ms-auto"></i></summary>
+    <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="activity"><i class="bi bi-activity"></i>Nhật ký hoạt động</a>
+    <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="audit"><i class="bi bi-journal-text"></i>Nhật ký quản trị</a>
+    </details>
+</nav>

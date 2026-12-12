@@ -1,0 +1,28 @@
+@* Tìm các trang chức năng từ menu hiện tại, không tìm trong danh mục dịch vụ. *@
+<div class="function-search" role="search" aria-label="Tìm chức năng FixNear">
+    <div class="function-search-field">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input id="functionSearchInput"
+               type="search"
+               placeholder="Tìm chức năng..."
+               maxlength="100"
+               autocomplete="off"
+               aria-label="Tên chức năng cần tìm"
+               role="combobox"
+               aria-autocomplete="list"
+               aria-controls="functionSearchResults"
+               aria-expanded="false" />
+    </div>
+
+    <div id="functionSearchPanel" class="function-search-panel" hidden>
+        <div class="function-search-heading">Chức năng phù hợp</div>
+        <ul id="functionSearchResults"
+            class="function-search-results"
+            role="listbox"
+            aria-label="Các chức năng phù hợp"></ul>
+        <div id="functionSearchEmpty" class="function-search-empty" hidden>
+            Không tìm thấy chức năng phù hợp.
+        </div>
+        <div id="functionSearchStatus" class="visually-hidden" role="status"></div>
+    </div>
+</div>

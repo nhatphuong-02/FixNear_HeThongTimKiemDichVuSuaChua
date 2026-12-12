@@ -1,4 +1,4 @@
-﻿
+
 using System.Data;
 using FixNear.Domain.Enums;
 using FixNear.Domain.Models.Notifications;
@@ -6,8 +6,8 @@ using FixNear.Domain.Models.Repairs;
 using FixNear.Features.Technicians.DTOs;
 using FixNear.Features.Technicians.Interfaces;
 using FixNear.Infrastructure.Persistence;
-using FixNear.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 
 namespace FixNear.Features.Technicians.Services;
 
@@ -187,6 +187,33 @@ public sealed class TechnicianRepairService
                 throw new InvalidOperationException(
                     "Yêu cầu chưa sẵn sàng để khảo sát.");
 
+            // Chỉ bắt đầu khảo sát trong khung giờ hẹn hiện hành đã xác nhận.
+            var schedule = await _db.RepairSchedule
+                .AsNoTracking()
+                .Where(s =>
+                    s.RepairRequestId == repairRequestId &&
+                    s.TechnicianId == assignment.TechnicianId &&
+                    s.IsCurrent &&
+                    s.CancelledAt == null &&
+                    s.CustomerConfirmedAt != null &&
+                    (s.Status == (int)RepairScheduleStatus.Scheduled ||
+                     s.Status == (int)RepairScheduleStatus.Rescheduled))
+                .SingleOrDefaultAsync();
+
+            if (schedule == null)
+                throw new InvalidOperationException(
+                    "Khách hàng chưa xác nhận lịch sửa chữa hiện hành.");
+
+            var now = DateTime.UtcNow;
+
+            if (now < schedule.StartTime)
+                throw new InvalidOperationException(
+                    $"Chưa đến giờ khảo sát. Bạn có thể bắt đầu từ {schedule.StartTime.AddHours(7):dd/MM/yyyy HH:mm} (giờ Việt Nam).");
+
+            if (now >= schedule.EndTime)
+                throw new InvalidOperationException(
+                    "Đã quá khung giờ khảo sát. Vui lòng liên hệ cửa hàng để đề xuất lịch mới.");
+
             if (await _db.RepairReport.AnyAsync(r =>
                 r.RepairRequestId == repairRequestId))
                 throw new InvalidOperationException(
@@ -201,6 +228,14 @@ public sealed class TechnicianRepairService
             await _db.SaveChangesAsync();
 
             await transaction.CommitAsync();
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is SqlException sqlException &&
+            sqlException.Number == 51320)
+        {
+            await transaction.RollbackAsync();
+            throw new InvalidOperationException(
+                "Chỉ được bắt đầu khảo sát trong khung giờ hẹn đã được khách hàng xác nhận.", ex);
         }
         catch
         {
@@ -343,6 +378,35 @@ public sealed class TechnicianRepairService
             await transaction.RollbackAsync();
             throw;
         }
+    }
+
+    // Chỉ sửa báo cáo của chính kỹ thuật viên, khi chưa gửi báo giá.
+    public async Task UpdateSurveyAsync(int userId, int repairRequestId, CreateSurveyReportDto dto)
+    {
+        var diagnosis = dto.Diagnosis?.Trim();
+        var recommendation = dto.Recommendation?.Trim();
+        if (repairRequestId <= 0 || string.IsNullOrWhiteSpace(diagnosis) ||
+            diagnosis.Length < 5 || diagnosis.Length > 2000 || recommendation?.Length > 1000)
+            throw new ArgumentException("Nội dung khảo sát không hợp lệ.");
+
+        await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var assignment = await GetAcceptedAssignmentAsync(userId, repairRequestId);
+        if (assignment.RepairRequest.Status != (int)RepairRequestStatus.Inspecting ||
+            await _db.Quote.AnyAsync(q => q.RepairRequestId == repairRequestId && q.Status != (int)QuoteStatus.Draft))
+            throw new InvalidOperationException("Không thể sửa khảo sát sau khi báo giá đã được gửi hoặc công việc đã chuyển bước.");
+
+        var report = await _db.RepairReport
+            .Where(r => r.RepairRequestId == repairRequestId && r.TechnicianId == assignment.TechnicianId)
+            .OrderByDescending(r => r.RepairReportId)
+            .FirstOrDefaultAsync();
+        if (report == null || !string.IsNullOrWhiteSpace(report.Result))
+            throw new InvalidOperationException("Không tìm thấy báo cáo khảo sát có thể cập nhật.");
+
+        report.Diagnosis = diagnosis;
+        report.Recommendation = recommendation;
+        report.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        await transaction.CommitAsync();
     }
 
     // Bắt đầu sửa chữa sau khi báo giá được Customer chấp nhận
@@ -602,7 +666,8 @@ public sealed class TechnicianRepairService
                 q.RepairRequestId == repairRequestId &&
                 q.IsSupplemental &&
                 (q.Status == (int)QuoteStatus.Draft ||
-                 q.Status == (int)QuoteStatus.Sent));
+                 q.Status == (int)QuoteStatus.Sent) &&
+                (!q.ValidUntil.HasValue || q.ValidUntil.Value > DateTime.UtcNow));
 
             if (hasPendingSupplement)
                 throw new InvalidOperationException(
@@ -630,6 +695,15 @@ public sealed class TechnicianRepairService
             report.WorkDescription = workDescription;
             report.Recommendation = recommendation;
             report.UpdatedAt = now;
+
+            // Kết thúc lịch hẹn cùng với đơn sửa chữa, giải phóng khung giờ.
+            var schedule = await _db.RepairSchedule.SingleOrDefaultAsync(s =>
+                s.RepairRequestId == repairRequestId && s.IsCurrent);
+            if (schedule != null)
+            {
+                schedule.Status = (int)RepairScheduleStatus.Completed;
+                schedule.IsCurrent = false;
+            }
 
             repair.Status = (int)RepairRequestStatus.Completed;
             repair.CompletedAt = now;

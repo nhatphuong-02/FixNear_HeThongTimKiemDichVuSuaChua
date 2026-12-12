@@ -1,0 +1,149 @@
+/* FixNear – tinh chỉnh trải nghiệm, tải sau CSS từng trang. */
+:root {
+    --ux-content-width: 1320px;
+    --ux-gutter: clamp(20px, 3.5vw, 64px);
+}
+.fixnear-header .fixnear-nav-shell { padding-inline: var(--ux-gutter); }
+.fixnear-header .header-account { max-width: 210px; }
+.fixnear-header .header-user-name { display: inline-block; max-width: 145px; font-weight: 600; }
+.header-avatar { overflow: hidden; }
+.header-avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.main-content > .container, .main-content > .container-fluid {
+    max-width: var(--ux-content-width);
+    padding-inline: clamp(16px, 2.2vw, 32px);
+    margin-inline: auto;
+}
+.main-content { padding-block: 24px 42px; }
+.main-content .auth-card { width: 100%; max-width: 510px; margin-inline: auto; padding: clamp(20px, 3vw, 34px); }
+.main-content .auth-wide { max-width: 850px; }
+.main-content .profile-form, .main-content .booking-form { width: 100%; max-width: 780px; margin-inline: auto; }
+.main-content .chat-panel { width: 100%; max-width: 900px; margin-inline: auto; }
+.main-content .chat-messages { height: clamp(240px, 48vh, 480px); }
+.main-content .auth-shell { padding-block: 8px 28px; }
+.auth-card h1 { font-size: clamp(1.6rem, 2.7vw, 2rem); line-height: 1.2; margin: 8px 0 12px; }
+.auth-card > p { line-height: 1.65; }
+.auth-card .form-label { font-size: .92rem; }
+.auth-links { border-top: 1px solid var(--secondary-bg); padding-top: 18px; margin-top: 22px; font-size: .92rem; }
+.auth-card .auth-link { display: flex; gap: 10px; align-items: center; padding: 10px 12px; margin-top: 6px; background: #f4e8dc; border-radius: 9px; text-decoration: none; color: var(--text-brown); }
+.auth-card .auth-link:hover { background: var(--secondary-bg); color: var(--text-dark); }
+.login-method { display: flex; gap: 10px; flex-wrap: wrap; border: 0 !important; padding: 0 !important; }
+.login-method legend { font-size: .92rem; margin-bottom: 8px; }
+.login-method label { display: flex; flex: 1 1 135px; align-items: center; gap: 8px; padding: 11px 10px; border: 1px solid var(--secondary-bg); border-radius: 9px; cursor: pointer; font-size: .9rem; }
+.login-method label:has(input:checked) { background: #f4e8dc; border-color: var(--primary-color); }
+.login-method input { accent-color: var(--text-brown); }
+.page-back-shell { max-width: var(--ux-content-width); margin: 0 auto 14px; padding-inline: clamp(16px, 2.2vw, 32px); }
+.page-back { display: inline-flex !important; align-items: center; gap: 7px; color: var(--primary-color); font-weight: 600; font-size: .9rem; }
+.page-back:hover { color: var(--secondary-bg); }
+.main-content .workspace-banner, .main-content .category-banner { padding: clamp(20px, 2.5vw, 30px); }
+.workspace-banner h1, .category-banner-title { font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.2; }
+.workspace .fixnear-card h2, .service-page .fixnear-card h2 { font-size: 1.25rem; font-weight: 750; line-height: 1.35; color: var(--text-dark); }
+.workspace .fixnear-card h3 { font-size: 1.08rem; font-weight: 700; }
+.workspace .fixnear-card h2 + .profile-dl { margin-top: 8px; }
+.profile-dl dt, .v8-data dt { font-size: .88rem; color: var(--text-brown); }
+.profile-dl dd, .v8-data dd { font-weight: 550; color: var(--text-dark); }
+.detail-total { background: #f0e2d3; padding: 14px 18px; border-radius: 10px; color: var(--text-dark); font-weight: 750; }
+.detail-status { display: inline-block; padding: 5px 12px; border-radius: 20px; background: var(--secondary-bg); color: var(--text-brown); font-weight: 700; }
+.home-search { max-width: 610px; }
+.home-search .input-group-text { background: var(--card-bg); color: var(--text-brown); border-color: var(--secondary-bg); }
+.suggestion-panel { scroll-margin-top: 115px; border-left: 4px solid var(--primary-color); }
+.suggestion-panel article { background: #fffcf8; border-color: var(--secondary-bg) !important; }
+.suggestion-panel article h4 { font-size: 1.08rem; font-weight: 750; }
+.shop-distance { color: var(--text-brown); font-weight: 700; font-size: .95rem; }
+.rating-stars { display: inline-flex; gap: 3px; align-items: center; flex-wrap: wrap; color: #ad6d23; font-size: 1rem; }
+.rating-score { color: var(--text-brown); font-size: .84rem; font-weight: 600; margin-left: 6px; }
+.category-banner .rating-stars { color: #f5bd70; }
+.category-banner .rating-score { color: var(--card-bg); }
+.rating-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.rating-options label { position: relative; cursor: pointer; }
+.rating-options input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rating-options label > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px; min-width: 55px; border: 1px solid var(--secondary-bg); border-radius: 10px; color: #a96f30; background: #fffcf8; }
+.rating-options label > span i { font-size: 1.8rem; }
+.rating-options label > span small { font-size: .72rem; color: var(--text-brown); }
+.rating-options label.rating-active > span { background: #f5e6d3; border-color: var(--primary-color); }
+.rating-options input:focus-visible + span { outline: 2px solid var(--text-brown); outline-offset: 3px; }
+@media (min-width: 1200px) and (max-width: 1530px) {
+    .fixnear-header .fixnear-main-nav .nav-link { padding-inline: 6px !important; font-size: .83rem; }
+    .fixnear-header .header-user-name { max-width: 105px; }
+    .signed-in-tools { gap: 6px; }
+    .fixnear-header .fixnear-main-nav { flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 576px) {
+    .fixnear-header .fixnear-nav-shell { padding-inline: 18px; }
+    .main-content .fixnear-card, .main-content .workspace-panel { padding: 18px; }
+    .main-content .chat-messages { padding: 10px; }
+    .rating-options { gap: 5px; }
+    .rating-options label > span { min-width: 44px; padding: 7px; }
+    .home-search .btn { padding-inline: 12px; }
+}
+/* Danh sách hội thoại và biểu mẫu thao tác tránh kéo dài toàn màn hình. */
+#chatApp[data-mode="list"] { max-width: 980px; }
+
+#v8Actions .v8-action { width: 100%; max-width: none; }
+#v8Actions .v8-action summary { font-size: 1rem; }
+.v8-data dd.detail-status { justify-self: start; }
+.detail-total h2, .workspace .fixnear-card .detail-total h2 { font-size: 1.45rem; }
+.workspace .fixnear-card h3.detail-total { font-size: clamp(1.25rem, 2vw, 1.6rem); }
+.main-content form.fixnear-card, .main-content .workspace-panel { transform: none !important; }
+.review-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Biểu mẫu cùng hàng với banner: cột chính và thao tác liên quan. */
+.main-content .related-form,
+#workspace .workspace-panel {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+.related-panel h2 { margin-bottom: 16px; }
+.related-links { display: grid; gap: 10px; }
+.related-links .btn { text-align: left; white-space: normal; }
+.related-links .bi { margin-right: 8px; }
+.related-note { color: var(--text-brown); font-size: .88rem; line-height: 1.65; }
+#v8Actions textarea, #operationFields textarea {
+    width: 100%;
+    min-height: 125px;
+    resize: vertical;
+}
+#v8Actions .form-label, #v8FilterForm .form-label { width: 100%; }
+.repair-navigation { display: flex; flex-wrap: wrap; gap: 8px; }
+.repair-navigation .btn { font-size: .9rem; padding: 9px 13px; }
+/* Edge có nút hiện mật khẩu riêng: giữ duy nhất nút của FixNear. */
+.password-field input::-ms-reveal { display: none; }
+.password-field input::-ms-clear { display: none; }
+/* Thanh tìm kiếm có danh sách gợi ý cùng bảng màu, không dùng datalist trình duyệt. */
+.search-section-title { font-size: 1.3rem; margin-bottom: 14px; }
+.search-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-muted-light); }
+.service-autocomplete { position: relative; }
+.service-autocomplete-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    max-height: 280px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid var(--secondary-bg);
+    border-radius: 12px;
+    background: var(--card-bg);
+    color: var(--text-dark);
+    box-shadow: 0 12px 28px rgba(0,0,0,.22);
+}
+.service-autocomplete-list[hidden] { display: none; }
+.service-autocomplete-list [role="option"] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: .93rem;
+}
+.service-autocomplete-list [role="option"]:hover,
+.service-autocomplete-list [aria-selected="true"] { background: var(--secondary-bg); }
+.service-autocomplete-list .bi { color: var(--text-brown); }
+@media (min-width: 1200px) and (max-width: 1600px) {
+    .fixnear-header .fixnear-main-nav { gap: 2px; }
+    .fixnear-header .fixnear-main-nav .nav-link { padding-inline: 5px !important; }
+}

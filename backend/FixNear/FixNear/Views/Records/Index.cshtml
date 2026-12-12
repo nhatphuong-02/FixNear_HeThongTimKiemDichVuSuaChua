@@ -1,0 +1,127 @@
+@using FixNear.Web.ViewModels
+@model RecordsPage
+@{
+    var title = Model.History ? "Lịch sử báo giá"
+        : Model.Quotes ? (Model.Role == 1 ? "Báo giá của bạn" : "Tất cả báo giá")
+        : (Model.Role == 1 ? "Yêu cầu của bạn" : Model.Role == 3 ? "Công việc của tôi" : "Tất cả yêu cầu sửa chữa");
+    ViewData["Title"] = title;
+    var action = Model.Quotes ? "Quotes" : "Index";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace repair-list-v26">
+    <div class="workspace-banner mb-4">
+        <div>
+            <h1>@title</h1>
+            <p class="mb-0">Theo dõi yêu cầu đang xử lý và tra cứu các công việc đã hoàn thành.</p>
+        </div>
+        @if(!Model.Quotes && Model.Role==1)
+        {
+            <a asp-controller="ShopWeb" asp-action="Index" class="btn btn-fixnear">Tìm cửa hàng gần bạn</a>
+        }
+    </div>
+    @await Html.PartialAsync("~/Views/Shared/_RepairNavigation.cshtml",
+        new RepairNavigationModel(Model.History ? "quote-history" : Model.Quotes ? "quotes" : "requests", Model.Role))
+    <section class="fixnear-card">
+    <form asp-action="@action" method="get" class="mb-4">
+        @if (Model.ShopId.HasValue)
+        {
+            <input type="hidden" name="shopId" value="@Model.ShopId" />
+        }
+        @if(Model.History)
+        {
+            <input type="hidden" name="history" value="true" />
+        }
+        <div class="row g-3 align-items-end">
+            <div class="col-md">
+                <label for="keyword" class="form-label">Tìm kiếm</label>
+                <input id="keyword" name="keyword" value="@Model.Keyword" maxlength="100" class="form-control" placeholder="Tên cửa hàng hoặc nội dung" />
+            </div>
+            <div class="col-md">
+                <label for="status" class="form-label">Trạng thái</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">Tất cả</option>
+                    @for (var i = 1; i <= (Model.Quotes ? 5 : 11); i++)
+                    {
+                        if (Model.Quotes && Model.Role == 1 && i == 1)
+                        {
+                            continue;
+                        }
+                        <option value="@i" selected="@(Model.Status == i)">
+                            @(Model.Quotes ? RecordLabels.Quote(i) : RecordLabels.Request(i))
+                        </option>
+                    }
+                </select>
+            </div>
+            @if (Model.RequestId.HasValue)
+            {
+                <input type="hidden" name="requestId" value="@Model.RequestId" />
+            }
+            <div class="col-md-auto">
+                <button class="btn btn-fixnear">Tìm kiếm</button>
+                <a asp-action="@action" asp-route-history="@Model.History" asp-route-shopId="@Model.ShopId" class="btn btn-secondary-fixnear">Xóa lọc</a>
+            </div>
+        </div>
+    </form>
+        <h2 class="h5 mb-3">@Model.Total kết quả</h2>
+        @if(Model.Rows.Count==0)
+        {
+            <div class="text-center py-5"><i class="bi bi-inbox fs-2"></i><h2 class="h5 mt-2">Chưa có dữ liệu phù hợp</h2><p>Thông tin sẽ xuất hiện khi có nghiệp vụ liên quan.</p></div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table records-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Cửa hàng</th>
+                            <th>@(Model.Quotes?"Báo giá":"Nội dung")</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                            @if(Model.Quotes)
+                            {
+                                <th>Tổng tiền</th>
+                            }
+                            <th>Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var row in Model.Rows)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@row.Shop</td>
+                                <td class="record-summary"><strong>@row.Title</strong></td>
+                                <td>
+                                    <span class="service-status">@(Model.Quotes?RecordLabels.Quote(row.Status):RecordLabels.Request(row.Status))</span>
+                                </td>
+                                <td>@row.Created.AddHours(7).ToString("dd/MM/yyyy HH:mm")</td>
+                                @if(Model.Quotes)
+                                {
+                                    <td>@(row.Amount?.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))) đ</td>
+                                }
+                                <td>
+                                    <a asp-action="@(Model.Quotes ? "QuoteDetail" : "Detail")" asp-route-id="@row.Id" class="btn btn-fixnear btn-sm">@(Model.Quotes ? (row.Status == 1 && Model.Role == 2 ? "Kiểm tra và gửi" : row.Status == 2 && Model.Role == 1 ? "Phản hồi báo giá" : "Xem báo giá") : (row.Status is 3 or 10 or 11 ? "Xem chi tiết" : "Xử lý yêu cầu"))</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    @if(Model.Pages>1)
+    {
+        <div class="d-flex justify-content-center gap-3 align-items-center mt-4">
+            @if(Model.Page>1)
+            {
+                <a asp-action="@action" asp-route-history="@Model.History" asp-route-shopId="@Model.ShopId" asp-route-page="@(Model.Page-1)" asp-route-keyword="@Model.Keyword" asp-route-status="@Model.Status" asp-route-requestId="@Model.RequestId" class="btn btn-outline-fixnear">Trang trước</a>
+            }
+            <span>@Model.Page / @Model.Pages</span>
+            @if(Model.Page<Model.Pages)
+            {
+                <a asp-action="@action" asp-route-history="@Model.History" asp-route-shopId="@Model.ShopId" asp-route-page="@(Model.Page+1)" asp-route-keyword="@Model.Keyword" asp-route-status="@Model.Status" asp-route-requestId="@Model.RequestId" class="btn btn-outline-fixnear">Trang sau</a>
+            }
+        </div>
+    }
+    </section>
+</div>

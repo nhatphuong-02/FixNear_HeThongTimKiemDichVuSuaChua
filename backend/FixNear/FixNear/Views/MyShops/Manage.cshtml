@@ -1,0 +1,48 @@
+@model FixNear.Web.ViewModels.ShopManagementPage
+@{
+    ViewData["Title"] = "Quản lý cửa hàng";
+    var shop = Model.Selected!;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">QUẢN LÝ CỬA HÀNG</div>
+            <h1>@shop.Name</h1>
+            <p class="mb-0">@(shop.IsOwner ? "Chủ cửa hàng" : "Quản lý cửa hàng") · Chọn nhóm công việc cần thực hiện.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-fixnear">Đổi cửa hàng</a>
+    </div>
+    <div class="management-groups">
+        <section class="fixnear-card management-group">
+            <h2><i class="bi bi-shop"></i> Hồ sơ và nhân sự</h2>
+            <a asp-controller="Work" asp-action="Operation" asp-route-id="Shop.GetProfile" asp-route-shopId="@shop.Id">Hồ sơ cửa hàng <i class="bi bi-chevron-right"></i></a>
+            <a asp-action="Team" asp-route-shopId="@shop.Id">Thành viên và kỹ thuật viên <i class="bi bi-chevron-right"></i></a>
+            <a asp-controller="V8" asp-action="Index" asp-route-id="media" asp-route-shopId="@shop.Id">Logo và ảnh cửa hàng <i class="bi bi-chevron-right"></i></a>
+            <a asp-controller="V8" asp-action="Index" asp-route-id="shifts" asp-route-shopId="@shop.Id">Ca làm việc <i class="bi bi-chevron-right"></i></a>
+        </section>
+        <section class="fixnear-card management-group">
+            <h2><i class="bi bi-tags"></i> Dịch vụ và cấu hình</h2>
+            <a asp-controller="Work" asp-action="Section" asp-route-id="services" asp-route-shopId="@shop.Id">Dịch vụ và bảng giá <i class="bi bi-chevron-right"></i></a>
+            <a asp-controller="Work" asp-action="Section" asp-route-id="inventory" asp-route-shopId="@shop.Id">Hạng mục và linh kiện <i class="bi bi-chevron-right"></i></a>
+            <a asp-controller="V8" asp-action="Index" asp-route-id="proposals" asp-route-shopId="@shop.Id">Đề xuất danh mục <i class="bi bi-chevron-right"></i></a>
+            <a asp-controller="WarrantyWeb" asp-action="Policies" asp-route-shopId="@shop.Id">Chính sách bảo hành <i class="bi bi-chevron-right"></i></a>
+            <a asp-controller="ShopSettings" asp-action="Travel" asp-route-shopId="@shop.Id">Phí di chuyển <i class="bi bi-chevron-right"></i></a>
+        </section>
+        <section class="fixnear-card management-group">
+            <h2><i class="bi bi-calendar-check"></i> Vận hành</h2>
+            <a asp-controller="ScheduleWeb" asp-action="Index" asp-route-shopId="@shop.Id">Lịch sửa chữa <i class="bi bi-chevron-right"></i></a>
+            <a asp-controller="WarrantyWeb" asp-action="Requests" asp-route-shopId="@shop.Id">Yêu cầu bảo hành <i class="bi bi-chevron-right"></i></a>
+            <a asp-controller="Records" asp-action="Index" asp-route-shopId="@shop.Id">Yêu cầu sửa chữa cửa hàng <i class="bi bi-chevron-right"></i></a>
+            <a asp-controller="Records" asp-action="Quotes" asp-route-shopId="@shop.Id">Báo giá cửa hàng <i class="bi bi-chevron-right"></i></a>
+        </section>
+        <section class="fixnear-card management-group">
+            <h2><i class="bi bi-bar-chart"></i> Tài chính</h2>
+            <a asp-controller="V8" asp-action="Index" asp-route-id="revenue" asp-route-shopId="@shop.Id">Thống kê doanh thu <i class="bi bi-chevron-right"></i></a>
+            <a asp-controller="V8" asp-action="Index" asp-route-id="settlements" asp-route-shopId="@shop.Id">Đối soát phí nền tảng <i class="bi bi-chevron-right"></i></a>
+            <a asp-controller="Work" asp-action="Operation" asp-route-id="BillingWorkflow.UpdateBank" asp-route-shopId="@shop.Id">Tài khoản nhận thanh toán <i class="bi bi-chevron-right"></i></a>
+        </section>
+    </div>
+</div>

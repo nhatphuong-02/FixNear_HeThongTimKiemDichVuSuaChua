@@ -1,4 +1,4 @@
-﻿
+
 using FixNear.Domain.Enums;
 using FixNear.Domain.Models.Technicians;
 using FixNear.Features.Technicians.DTOs;
@@ -27,6 +27,7 @@ public sealed class TechnicianService : ITechnicianService
             .Select(t => new TechnicianProfileResponseDto
             {
                 TechnicianId = t.TechnicianId,
+                IsVerified = t.IsVerified,
                 FullName = t.User.FullName,
                 Email = t.User.Email,
                 Phone = t.User.Phone,
@@ -63,9 +64,9 @@ public sealed class TechnicianService : ITechnicianService
             throw new ArgumentException(
                 "Số năm kinh nghiệm phải từ 0 đến 60.");
 
-        if (request.Introduction?.Length > 2000)
+        if (request.Introduction?.Length > 1000)
             throw new ArgumentException(
-                "Giới thiệu không vượt quá 2000 ký tự.");
+                "Giới thiệu không vượt quá 1000 ký tự.");
 
         var technician = await _db.TechnicianProfile
             .Include(t => t.TechnicianSpecialization)
@@ -74,10 +75,14 @@ public sealed class TechnicianService : ITechnicianService
         if (technician == null)
             return false;
 
+        if(await _db.PartnerRequests.AnyAsync(r=>r.TechnicianId==technician.TechnicianId && (r.State==FixNear.Domain.Enums.RequestState.PendingAdmin || (r.Kind == FixNear.Domain.Enums.RequestKind.TechnicianSpecialization && r.IsOpen))))
+            throw new ArgumentException("Hồ sơ đang được xét duyệt.");
         var ids = (request.ServiceIds ?? new List<int>())
             .Distinct()
             .ToList();
 
+        if (!ids.ToHashSet().SetEquals(technician.TechnicianSpecialization.Select(s => s.ServiceId)))
+            throw new ArgumentException("Cần gửi yêu cầu cập nhật chuyên môn kèm ảnh minh chứng để quản trị viên xét duyệt.");
         if (ids.Any(id => id <= 0))
             throw new ArgumentException(
                 "Danh sách ServiceId không hợp lệ.");
@@ -162,7 +167,12 @@ public sealed class TechnicianService : ITechnicianService
             .AsNoTracking()
             .Where(s =>
                 s.Technician.UserId == userId &&
-                s.IsCurrent);
+                s.IsCurrent && s.CustomerConfirmedAt != null && s.CancelledAt == null &&
+                (s.Status == (int)RepairScheduleStatus.Scheduled || s.Status == (int)RepairScheduleStatus.Rescheduled) &&
+                s.RepairRequest.Status != (int)RepairRequestStatus.Completed &&
+                s.RepairRequest.Status != (int)RepairRequestStatus.Paid &&
+                s.RepairRequest.Status != (int)RepairRequestStatus.Rejected &&
+                s.RepairRequest.Status != (int)RepairRequestStatus.Cancelled);
 
         // Lịch giao với khoảng thời gian cần xem
         if (from.HasValue)
@@ -184,7 +194,8 @@ public sealed class TechnicianService : ITechnicianService
                 StartTime = s.StartTime,
                 EndTime = s.EndTime,
                 Status = s.Status,
-                IsCurrent = s.IsCurrent
+                IsCurrent = s.IsCurrent,
+                CustomerConfirmedAt = s.CustomerConfirmedAt
             })
             .ToListAsync();
     }

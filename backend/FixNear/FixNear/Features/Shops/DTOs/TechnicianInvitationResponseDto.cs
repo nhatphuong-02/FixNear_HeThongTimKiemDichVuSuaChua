@@ -1,4 +1,3 @@
-﻿
 namespace FixNear.Features.Shops.DTOs
 {
     public class TechnicianInvitationResponseDto

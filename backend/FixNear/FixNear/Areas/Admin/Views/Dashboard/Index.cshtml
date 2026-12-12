@@ -1,0 +1,71 @@
+@model FixNear.Web.ViewModels.AdminDashboardPage
+@{
+    ViewData["Title"] = "Tổng quan";
+    var metrics = new[]
+    {
+        ("Tài khoản", Model.Users, "people", "admin-users"),
+        ("Kỹ thuật viên", Model.Technicians, "person-gear", "admin-technicians"),
+        ("Đối tác", Model.Partners, "building", "admin-users"),
+        ("Khiếu nại đang mở", Model.OpenComplaints, "chat-left-text", "complaints"),
+        ("Đề xuất chờ duyệt", Model.PendingProposals, "tags", "proposals")
+    };
+}
+<div class="container workspace">
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">FIXNEAR ADMIN</div>
+            <h1>Tổng quan hệ thống</h1>
+            <p class="mb-0">Theo dõi hoạt động, hồ sơ cần xử lý và tình hình vận hành.</p>
+        </div>
+        <span class="text-fixnear-muted">@DateTime.UtcNow.AddHours(7).ToString("dd/MM/yyyy")</span>
+    </div>
+    <section class="fixnear-card next-action-v29 mb-3"><div class="next-action-copy"><div class="next-action-label">Cần xử lý</div><h2 class="h5">@(Model.PendingRequests > 0 ? $"{Model.PendingRequests} hồ sơ đang chờ duyệt" : "Không có hồ sơ chờ duyệt")</h2><p class="mb-0">Chọn loại hồ sơ để xét duyệt hoặc xem các đề xuất và khiếu nại.</p></div><div class="d-flex flex-wrap gap-2"><a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="verification" asp-route-state="3" class="btn btn-fixnear">Duyệt cửa hàng</a><a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="technician" asp-route-state="3" class="btn btn-secondary-fixnear">Duyệt kỹ thuật viên</a><a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="proposals" asp-route-state="1" class="btn btn-secondary-fixnear">Đề xuất (@Model.PendingProposals)</a></div></section>
+    <div class="row g-3 mb-4">
+        @foreach (var metric in metrics)
+        {
+            <div class="col-6 col-xl-3">
+                <a class="admin-metric" asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="@metric.Item4" asp-route-roleType="@(metric.Item1 == "Đối tác" ? "2" : null)" asp-route-isPartner="@(metric.Item1 == "Đối tác" ? "true" : null)" asp-route-state="@(metric.Item4 == "proposals" ? "1" : null)">
+                    <i class="bi bi-@metric.Item3" aria-hidden="true"></i>
+                    <span>@metric.Item1</span>
+                    <strong>@metric.Item2.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))</strong>
+                </a>
+            </div>
+        }
+        <div class="col-6 col-xl-3">
+            <div class="admin-metric">
+                <i class="bi bi-shop"></i><span>Tổng cửa hàng</span><strong>@Model.Shops</strong>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a class="admin-metric" asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="history" asp-route-state="3">
+                <i class="bi bi-folder-check"></i><span>Hồ sơ chờ duyệt</span><strong>@Model.PendingRequests</strong>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a class="admin-metric" asp-area="" asp-controller="Records" asp-action="Index">
+                <i class="bi bi-clipboard-check"></i><span>Yêu cầu sửa chữa</span><strong>@Model.Repairs</strong>
+            </a>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <section class="fixnear-card h-100">
+                <h2 class="h5">Hồ sơ và xét duyệt</h2>
+                <a class="admin-quick-link" asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="verification">Xác minh cửa hàng<i class="bi bi-chevron-right"></i></a>
+                <a class="admin-quick-link" asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="technician">Xác minh kỹ thuật viên<i class="bi bi-chevron-right"></i></a>
+                <a class="admin-quick-link" asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="specializations">Cập nhật chuyên môn<i class="bi bi-chevron-right"></i></a>
+                <a class="admin-quick-link" asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="transfer">Chuyển nhượng cửa hàng<i class="bi bi-chevron-right"></i></a>
+                <a class="admin-quick-link" asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="closure">Đóng cửa hàng<i class="bi bi-chevron-right"></i></a>
+            </section>
+        </div>
+        <div class="col-lg-6">
+            <section class="fixnear-card h-100">
+                <h2 class="h5">Tài chính và báo cáo</h2>
+                <a class="admin-quick-link" asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="revenue">Thống kê doanh thu<i class="bi bi-chevron-right"></i></a>
+                <a class="admin-quick-link" asp-area="" asp-controller="ShopSettings" asp-action="Platform">Cấu hình phí nền tảng<i class="bi bi-chevron-right"></i></a>
+                <a class="admin-quick-link" asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="settlements">Đối soát phí nền tảng<i class="bi bi-chevron-right"></i></a>
+                <a class="admin-quick-link" asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="activity">Nhật ký hoạt động<i class="bi bi-chevron-right"></i></a>
+            </section>
+        </div>
+    </div>
+</div>

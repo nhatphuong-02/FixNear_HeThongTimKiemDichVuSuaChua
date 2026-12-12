@@ -1,4 +1,4 @@
-﻿namespace FixNear.Features.ServiceCatalog.DTOs
+namespace FixNear.Features.ServiceCatalog.DTOs
 {
     public class ServiceResponseDto
     {

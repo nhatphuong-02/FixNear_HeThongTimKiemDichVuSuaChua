@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.ServiceCatalog;
+using FixNear.Domain.Models.ServiceCatalog;
 using System;
 using System.Collections.Generic;
 

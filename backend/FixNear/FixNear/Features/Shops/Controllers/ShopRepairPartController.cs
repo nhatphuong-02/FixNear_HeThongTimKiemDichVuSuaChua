@@ -1,7 +1,6 @@
-﻿
+
 using FixNear.Domain.Enums;
 using FixNear.Domain.Models.Shops;
-using FixNear.Enums;
 using FixNear.Features.Shops.DTOs;
 using FixNear.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;

@@ -1,0 +1,61 @@
+@model List<FixNear.Features.Customers.DTOs.AddressResponseDto>
+@{ViewData["Title"]="Địa chỉ của tôi";}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <a data-breadcrumb-parent-link asp-controller="Profile" asp-action="Index" class="d-inline-block mb-3">← Trang cá nhân</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">ĐỊA CHỈ SỬA CHỮA</div>
+            <h1>Địa chỉ của tôi</h1>
+            <p class="mb-0">Quản lý các địa chỉ dùng khi đặt lịch sửa chữa tại nhà.</p>
+        </div>
+        <a asp-action="Edit" class="btn btn-fixnear">
+            <i class="bi bi-plus-lg"></i> Thêm địa chỉ</a>
+    </div>
+    @if(TempData["AddressMessage"] is string msg)
+    {
+        <div class="alert alert-info">@msg</div>
+    }
+    @if(Model.Count==0)
+    {
+        <div class="fixnear-card">Bạn chưa có địa chỉ nào.</div>
+    }
+    <div class="row g-4">
+        @foreach(var a in Model)
+        {
+            <div class="col-md-6">
+                <article class="fixnear-card h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-geo-alt fs-3"></i>
+                        <h2 class="h5 mb-0">@a.RecipientName</h2>
+                    </div>
+                    <p class="mt-3 mb-1">@a.AddressLine, @a.WardName, @a.ProvinceName</p>
+                    <p>@a.RecipientPhone</p>
+                    @if(a.IsDefault)
+                    {
+                        <span class="service-status">Địa chỉ mặc định</span>
+                    }
+                    @if(a.IsLocked)
+                    {
+                        <p class="small">Địa chỉ lưu trong lịch sử sửa chữa</p>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <a asp-action="Edit" asp-route-id="@a.AddressId" class="btn btn-secondary-fixnear">Chỉnh sửa</a>
+                            @if(!a.IsDefault)
+                            {
+                                <form asp-action="Default" method="post">
+                                    <input name="id" type="hidden" value="@a.AddressId"/>
+                                    <button class="btn btn-fixnear">Đặt mặc định</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </article>
+            </div>
+        }
+    </div>
+</div>

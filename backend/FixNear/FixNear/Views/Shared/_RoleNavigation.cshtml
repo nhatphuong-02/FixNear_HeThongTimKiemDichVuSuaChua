@@ -1,0 +1,82 @@
+@model int
+@{ var isPartner = Model == 2 && User.FindFirst("fixnear_partner")?.Value == "true"; }
+<ul class="navbar-nav fixnear-main-nav mx-auto">
+    @switch (Model)
+    {
+        case 2:
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="Work" asp-action="Index">Quản lý</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="MyShops" asp-action="Index">@(isPartner ? "Cửa hàng của tôi" : "Cửa hàng quản lý")</a>
+            </li>
+            break;
+        case 3:
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="Profile" asp-action="Specializations">Dịch vụ chuyên môn</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="MyShops" asp-action="Index">Cửa hàng hợp tác</a>
+            </li>
+            break;
+        case 4:
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="catalog">Quản lý dịch vụ</a>
+            </li>
+            <li class="nav-item">
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="ShopSettings" asp-action="Platform">Phí nền tảng</a>
+            </li>
+            break;
+        default:
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="ServiceWeb" asp-action="Index">Dịch vụ</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" asp-area="" asp-controller="ShopWeb" asp-action="Index">Cửa hàng</a>
+            </li>
+            break;
+    }
+    
+    @if (isPartner || Model is 3 or 4)
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-area="" asp-controller="Workflow" asp-action="Index">Hồ sơ &amp; yêu cầu</a>
+        </li>
+    }
+    @if (Model is >= 1 and <= 4)
+    {
+        <li class="nav-item">
+            @if (Model == 3)
+            {
+                <a class="nav-link" asp-area="" asp-controller="MyShops" asp-action="Shifts">Lịch làm việc</a>
+            }
+            else
+            {
+                <a class="nav-link" asp-area="" asp-controller="ScheduleWeb" asp-action="Index">Lịch sửa chữa</a>
+            }
+        </li>
+    }
+    @if (Model is 0 or 1)
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-area="" asp-controller="ServiceWeb" asp-action="Diagnosis">Chẩn đoán</a>
+        </li>
+    }
+    <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="About">Giới thiệu</a>
+    </li>
+</ul>

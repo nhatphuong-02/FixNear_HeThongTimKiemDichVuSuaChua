@@ -1,8 +1,8 @@
-﻿namespace FixNear.Domain.Enums;
+namespace FixNear.Domain.Enums;
 
 public enum AccountRegistrationType
 {
     Customer = 1,
-    Shop = 2,
+    Partner = 2,
     Technician = 3
 }

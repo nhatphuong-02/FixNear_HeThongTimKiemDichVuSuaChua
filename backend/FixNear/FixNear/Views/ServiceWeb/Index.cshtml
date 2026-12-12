@@ -1,0 +1,63 @@
+@using FixNear.Helpers
+@model FixNear.Web.ViewModels.ServiceSearchViewModel
+@{ ViewData["Title"] = "Dịch vụ"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/service.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container service-page">
+    <section class="category-banner mb-4">
+        <div class="service-label">KHÁM PHÁ FIXNEAR</div>
+        <h1 class="category-banner-title">Tất cả dịch vụ</h1>
+        <p class="category-banner-description">Tìm theo nhu cầu sửa chữa của bạn.</p>
+    </section>
+    @await Html.PartialAsync("_ServiceSearchForm", Model)
+    <div class="search-help mb-4">
+        <span>Chưa biết tên dịch vụ? Thử chẩn đoán theo triệu chứng.</span>
+        <a asp-action="Diagnosis" class="btn btn-outline-fixnear">Chẩn đoán thiết bị</a>
+    </div>
+    <div class="service-section-header">
+        <h2>Kết quả tìm kiếm</h2>
+        <span class="service-count">@Model.Total dịch vụ</span>
+    </div>
+    @if(Model.Services.Count == 0)
+    {
+        <div class="service-empty">
+            <h4>Không tìm thấy dịch vụ</h4>
+            <p>Thử từ khóa khác hoặc chọn tất cả danh mục.</p>
+        </div>
+    }
+    <div class="row g-4">
+        @foreach(var service in Model.Services)
+        {
+            <div class="col-12 col-sm-6 col-lg-4">
+                <article class="service-card">
+                    <div class="service-card-icon">
+                        <i class="@CategoryIconHelper.GetIcon(service.CategoryName)" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="service-card-name">@service.ServiceName</h3>
+                    <p class="service-card-description">@(service.Description ?? "Thông tin đang được cập nhật.")</p>
+                    <div class="service-card-footer">
+                        <span class="service-status">@service.CategoryName</span>
+                        <a asp-action="Detail" asp-route-id="@service.ServiceId" class="btn btn-fixnear">Xem chi tiết <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+    @if(Model.TotalPages>1)
+    {
+        <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+            @if(Model.Page>1)
+            {
+                <a asp-action="Index" asp-route-keyword="@Model.Keyword" asp-route-categoryId="@Model.CategoryId" asp-route-page="@(Model.Page-1)" class="btn btn-outline-fixnear">Trang trước</a>
+            }
+            <span>Trang @Model.Page / @Model.TotalPages</span>
+            @if(Model.Page<Model.TotalPages)
+            {
+                <a asp-action="Index" asp-route-keyword="@Model.Keyword" asp-route-categoryId="@Model.CategoryId" asp-route-page="@(Model.Page+1)" class="btn btn-outline-fixnear">Trang sau</a>
+            }
+        </div>
+    }
+</div>

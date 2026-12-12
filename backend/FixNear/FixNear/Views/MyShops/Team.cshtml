@@ -1,0 +1,63 @@
+@model FixNear.Web.ViewModels.ShopManagementPage
+@{
+    ViewData["Title"] = "Thành viên và kỹ thuật viên";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="teamManagement" data-root="@Url.Content("~/")">
+    @Html.AntiForgeryToken()
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">QUẢN LÝ NHÂN SỰ</div>
+            <h1>Thành viên và kỹ thuật viên</h1>
+            <p class="mb-0">Quản lý nhân sự và lời mời hợp tác theo cửa hàng.</p>
+        </div>
+    </div>
+    @if (Model.Selected is null)
+    {
+        <div class="fixnear-card">Bạn chưa có cửa hàng trong phạm vi quản lý.</div>
+    }
+    else
+    {
+        <form asp-action="Team" method="get" class="fixnear-card mb-3">
+            <label for="teamShop" class="form-label fw-semibold">Cửa hàng</label>
+            <div class="d-flex flex-wrap gap-2">
+                <select name="shopId" id="teamShop" class="form-select flex-grow-1" style="width:auto">
+                    @foreach (var shop in Model.Shops)
+                    {
+                        <option value="@shop.Id" selected="@(shop.Id == Model.Selected.Id)">@shop.Name</option>
+                    }
+                </select>
+                <button class="btn btn-fixnear">Chọn cửa hàng</button>
+                <a asp-action="Manage" asp-route-id="@Model.Selected.Id" class="btn btn-secondary-fixnear">Quản lý cửa hàng</a>
+            </div>
+        </form>
+        <section class="fixnear-card" id="teamContent" data-shop="@Model.Selected.Id" data-owner="@(Model.Selected.IsOwner ? "true" : "false")">
+            <div class="management-tabs" role="group" aria-label="Nhóm nhân sự">
+                <button type="button" data-team-tab="technicians" class="btn btn-fixnear" aria-pressed="true">Kỹ thuật viên</button>
+                <button type="button" data-team-tab="members" class="btn btn-secondary-fixnear" aria-pressed="false">Thành viên</button>
+                <button type="button" data-team-tab="technician-invitations" class="btn btn-secondary-fixnear" aria-pressed="false">Lời mời hợp tác</button>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center my-3">
+                <input id="teamSearch" class="form-control flex-grow-1" style="width:auto" placeholder="Tìm họ tên hoặc email" aria-label="Tìm nhân sự" />
+                <a id="teamInvite" asp-action="Invite" asp-route-shopId="@Model.Selected.Id" class="btn btn-fixnear"><i class="bi bi-plus-lg me-1"></i>Mời kỹ thuật viên</a>
+                @if (Model.Selected.IsOwner && User.HasClaim("fixnear_partner", "true"))
+                {
+                    <a id="teamAddMember" asp-controller="Workflow" asp-action="Index" asp-route-section="managers" asp-route-shopId="@Model.Selected.Id" class="btn btn-fixnear" hidden>Thêm quản lý</a>
+                }
+            </div>
+            <div id="teamStatus" role="status" aria-live="polite"></div>
+            <div class="table-responsive">
+                <table class="table align-middle management-table">
+                    <thead id="teamHead"></thead>
+                    <tbody id="teamRows"></tbody>
+                </table>
+            </div>
+            <section id="teamDetail" class="team-inline-form mt-3" hidden aria-live="polite"></section>
+        </section>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/shop-team.js" asp-append-version="true"></script>
+}

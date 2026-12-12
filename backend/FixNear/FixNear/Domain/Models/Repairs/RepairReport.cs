@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Technicians;
+using FixNear.Domain.Models.Technicians;
 using System;
 using System.Collections.Generic;
 

@@ -1,4 +1,4 @@
-﻿using FixNear.Enums;
+using FixNear.Domain.Enums;
 using FixNear.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -27,7 +27,7 @@ public sealed class ShopPublicController : ControllerBase
         var shop = await _db.Shop
             .AsNoTracking()
             .Where(s => s.ShopId == shopId &&
-                        s.Status == (int)ShopStatus.Active)
+                        s.IsVerified && s.Status == (int)ShopStatus.Active)
             .Select(s => new
             {
                 s.ShopId,
@@ -92,7 +92,7 @@ public sealed class ShopPublicController : ControllerBase
             return BadRequest(new { message = "Từ khóa tối đa 100 ký tự." });
 
         var shopExists = await _db.Shop.AsNoTracking().AnyAsync(s =>
-            s.ShopId == shopId && s.Status == (int)ShopStatus.Active);
+            s.ShopId == shopId && s.IsVerified && s.Status == (int)ShopStatus.Active);
         if (!shopExists)
             return NotFound(new { message = "Không tìm thấy Shop đang hoạt động." });
 

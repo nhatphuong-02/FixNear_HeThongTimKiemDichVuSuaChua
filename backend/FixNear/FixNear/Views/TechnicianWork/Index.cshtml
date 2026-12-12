@@ -1,0 +1,183 @@
+@using System.Text.Json
+@using FixNear.Web.ViewModels
+@model TechnicianWorkPage
+@{
+    ViewData["Title"] = Model.Title;
+    var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    var submitText = Model.Operation switch
+    {
+        "survey" => Model.HasSurvey ? "Lưu cập nhật" : "Lưu báo cáo khảo sát",
+        "quote" => "Tạo báo giá nháp",
+        "parts" => "Lưu linh kiện sử dụng",
+        "complete" => "Xác nhận hoàn thành",
+        "accept" => "Nhận công việc",
+        "reject" => "Từ chối công việc",
+        _ => Model.Title
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/technician-work.css" asp-append-version="true" />
+}
+<div class="container workspace technician-work">
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">CÔNG VIỆC KỸ THUẬT</div>
+            <h1>@Model.Title</h1>
+            <p class="mb-0">@Model.Shop · @RecordLabels.Request(Model.Status)</p>
+        </div>
+    </div>
+    @if (TempData["TechnicianMessage"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+    @await Html.PartialAsync("~/Views/Shared/_RepairStepper.cshtml", ProgressTimeline.RepairOverview(Model.Status, Model.ObservedStatuses))
+    @if (Model.Operation == "survey" && Model.CanCreateQuote)
+    {
+        <section class="fixnear-card next-action-v29 mb-3"><div class="next-action-copy"><h2 class="h5">Lập báo giá</h2><p class="mb-0">Đã có báo cáo khảo sát. Nếu chỉnh sửa nội dung, hãy lưu lại trước khi lập báo giá.</p></div><a asp-action="Index" asp-route-operation="quote" asp-route-repairRequestId="@Model.RequestId" class="btn btn-fixnear">Lập báo giá <i class="bi bi-arrow-right"></i></a></section>
+    }
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <section class="fixnear-card technician-panel">
+                <h2 class="h5 mb-3">@(Model.Operation == "quote" ? "Các mục báo giá" : Model.Title)</h2>
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                }
+                @if (Model.Operation == "survey" && Model.HasSurvey)
+                {
+                    <div class="technician-notice mb-3">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <strong>Đã lưu báo cáo khảo sát</strong>
+                        <div class="small mt-1">Ngày tạo: @(Model.SurveyCreatedAt?.AddHours(7).ToString("dd/MM/yyyy HH:mm"))</div>
+                        @if (Model.SurveyUpdatedAt.HasValue)
+                        {
+                            <div class="small">Cập nhật gần nhất: @Model.SurveyUpdatedAt.Value.AddHours(7).ToString("dd/MM/yyyy HH:mm")</div>
+                        }
+                    </div>
+                }
+                @if (!Model.CanSave && Model.Operation != "assignment")
+                {
+                    <div class="technician-notice mb-3">@((Model.Operation == "survey" && Model.HasSurvey) ? "Báo cáo chỉ được xem lại vì công việc đã chuyển bước, báo giá đã gửi hoặc bạn không còn quyền cập nhật." : "Không thể thực hiện thao tác tại trạng thái hiện tại.")</div>
+                }
+                <form asp-action="Save" method="post" data-confirm="Bạn có muốn xác nhận @submitText.ToLowerInvariant() không?">
+                    <input type="hidden" name="Operation" value="@Model.Operation" />
+                    <input type="hidden" name="RequestId" value="@Model.RequestId" />
+                    <input type="hidden" name="AssignmentId" value="@Model.AssignmentId" />
+                    @if (Model.Operation == "survey")
+                    {
+                        <div class="mb-3">
+                            <label for="diagnosis" class="form-label fw-semibold">Kết quả kiểm tra và chẩn đoán</label>
+                            <textarea id="diagnosis" name="Diagnosis" class="form-control" rows="6" required minlength="5" maxlength="2000" readonly="@(!Model.CanSave)" placeholder="Mô tả nguyên nhân và tình trạng thiết bị...">@Model.Diagnosis</textarea>
+                            <div class="form-text">Từ 5 đến 2.000 ký tự.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="recommendation" class="form-label fw-semibold">Phương án đề xuất / khuyến nghị hiện có</label>
+                            <textarea id="recommendation" name="Recommendation" class="form-control" rows="4" maxlength="1000" readonly="@(!Model.CanSave)" placeholder="Đề xuất công việc, linh kiện cần thay...">@Model.Recommendation</textarea>
+                        </div>
+                    }
+                    else if (Model.Operation == "quote")
+                    {
+                        if (Model.CanSave)
+                        {
+                            <p class="text-fixnear-brown small">Mỗi dòng chỉ chọn một dịch vụ, hạng mục công hoặc linh kiện. Có thể thêm nhiều dòng; dịch vụ luôn có số lượng 1.</p>
+                            @if (!Model.Prices.Any(p => p.Type == 1))
+                            {
+                                <div class="alert alert-warning" role="alert"><strong>Chưa có dịch vụ có giá hiệu lực tại cửa hàng.</strong> Quản lý cần thêm dịch vụ và thiết lập bảng giá đang hoạt động. Kỹ thuật viên không thể tự đặt giá. Nếu có hạng mục hoặc linh kiện hợp lệ, bạn vẫn có thể chọn các mục đó.</div>
+                            }
+                            <div id="quoteLines" class="d-grid gap-3" aria-live="polite"></div>
+                            <button type="button" id="addQuoteLine" class="btn btn-secondary-fixnear mt-3"><i class="bi bi-plus-lg me-1"></i>Thêm dòng báo giá</button>
+                            <div class="technician-total mt-4">
+                                <span>Tạm tính các dòng</span><strong id="quoteTotal">0 đ</strong>
+                            </div>
+                            <p class="small text-fixnear-brown mt-2">Đơn giá do cửa hàng thiết lập. Tổng chính thức và phụ phí được backend xác định khi lưu.</p>
+                            <label class="form-label mt-3" for="validUntil">Hiệu lực đến (không bắt buộc, giờ Việt Nam)</label>
+                            <input id="validUntil" name="ValidUntil" class="form-control" type="datetime-local" value="@(Model.ValidUntil?.ToString("yyyy-MM-ddTHH:mm"))" />
+                            <script id="technician-price-data" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.Prices, jsonOptions))</script>
+                            <script id="technician-line-data" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.Details, jsonOptions))</script>
+                        }
+                    }
+                    else if (Model.Operation == "parts")
+                    {
+                        if (Model.CanSave && Model.Parts.Count > 0)
+                        {
+                            <label for="part" class="form-label">Linh kiện đã được khách hàng duyệt</label>
+                            <select id="part" name="PartId" class="form-select mb-3" required>
+                                <option value="">Chọn linh kiện</option>
+                                @foreach (var part in Model.Parts)
+                                {
+                                    <option value="@part.Id" selected="@(part.Id == Model.PartId)" data-remaining="@part.Remaining.ToString(System.Globalization.CultureInfo.InvariantCulture)">@part.Name (còn @part.Remaining.ToString("0.##"))</option>
+                                }
+                            </select>
+                            <label for="quantity" class="form-label">Số lượng sử dụng</label>
+                            <input id="quantity" name="Quantity" type="number" class="form-control mb-3" min="0.01" step="0.01" required value="@Model.Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                            <label for="partNote" class="form-label">Ghi chú</label>
+                            <textarea id="partNote" name="Note" class="form-control" rows="4" maxlength="500">@Model.Note</textarea>
+                        }
+                        else
+                        {
+                            <p class="mb-0">Không có linh kiện còn số lượng được duyệt để ghi nhận.</p>
+                        }
+                    }
+                    else if (Model.Operation == "complete")
+                    {
+                        <label for="result" class="form-label fw-semibold">Kết quả sửa chữa</label>
+                        <textarea id="result" name="Result" class="form-control mb-3" rows="4" required maxlength="1000" readonly="@(!Model.CanSave)">@Model.Result</textarea>
+                        <label for="workDescription" class="form-label">Công việc đã thực hiện</label>
+                        <textarea id="workDescription" name="WorkDescription" class="form-control mb-3" rows="5" maxlength="2000" readonly="@(!Model.CanSave)">@Model.WorkDescription</textarea>
+                        <label for="finalRecommendation" class="form-label">Khuyến nghị sau sửa chữa</label>
+                        <textarea id="finalRecommendation" name="Recommendation" class="form-control" rows="3" maxlength="1000" readonly="@(!Model.CanSave)">@Model.Recommendation</textarea>
+                    }
+                    else if (Model.Operation == "reject")
+                    {
+                        <label for="reason" class="form-label">Lý do từ chối công việc</label>
+                        <textarea id="reason" name="Reason" class="form-control" rows="4" required maxlength="500" readonly="@(!Model.CanSave)">@Model.Reason</textarea>
+                    }
+                    else if (Model.Operation == "assignment")
+                    {
+                        <p class="mb-2">Trạng thái phân công: <strong>@(Model.AssignmentStatus switch { 1 => "Chờ phản hồi", 2 => "Đã nhận", 3 => "Đã từ chối", 4 => "Đã hủy", _ => "Chưa xác định" })</strong></p>
+                        if (Model.AssignmentStatus == 1)
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-action="Index" asp-route-operation="accept" asp-route-assignmentId="@Model.AssignmentId" class="btn btn-fixnear">Nhận công việc</a>
+                                <a asp-action="Index" asp-route-operation="reject" asp-route-assignmentId="@Model.AssignmentId" class="btn btn-secondary-fixnear">Từ chối công việc</a>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p>Kiểm tra thông tin yêu cầu bên cạnh trước khi xác nhận. Trạng thái và lịch sử sẽ được hệ thống cập nhật theo nghiệp vụ.</p>
+                    }
+                    @if (Model.CanSave && (Model.Operation != "parts" || Model.Parts.Count > 0) && (Model.Operation != "quote" || Model.Prices.Count > 0))
+                    {
+                        <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-fixnear" id="technicianSubmit"><i class="bi bi-check2 me-1"></i>@submitText</button>
+                        </div>
+                    }
+                </form>
+            </section>
+        </div>
+        <aside class="col-lg-4 d-grid gap-3">
+            <section class="fixnear-card technician-panel">
+                <h2 class="h5">Thông tin công việc</h2>
+                <div class="technician-info"><span>Cửa hàng</span><strong>@Model.Shop</strong></div>
+                <div class="technician-info"><span>Khách hàng</span><strong>@Model.Customer</strong></div>
+                <div class="technician-info"><span>Dịch vụ</span><strong>@(Model.Services.Count == 0 ? "Chưa cập nhật" : string.Join(", ", Model.Services))</strong></div>
+                <div class="technician-info"><span>Mô tả sự cố</span><p class="mb-0">@(Model.Description ?? "Chưa có mô tả")</p></div>
+            </section>
+            <section class="fixnear-card technician-panel">
+                <h2 class="h5">Quay lại công việc</h2>
+                <div class="d-grid gap-2">
+                    @if (Model.AssignmentStatus == 2 && Model.Operation != "survey" && Model.Status >= 5 && Model.Status <= 10)
+                    {
+                        <a asp-action="Index" asp-route-operation="survey" asp-route-repairRequestId="@Model.RequestId" class="btn btn-secondary-fixnear">Báo cáo khảo sát</a>
+                    }
+
+                    <a asp-controller="Records" asp-action="Detail" asp-route-id="@Model.RequestId" class="btn btn-secondary-fixnear">Chi tiết công việc</a>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/technician-work.js" asp-append-version="true"></script>
+}

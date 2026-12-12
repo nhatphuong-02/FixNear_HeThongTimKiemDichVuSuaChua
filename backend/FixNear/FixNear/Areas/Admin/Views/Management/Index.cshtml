@@ -1,0 +1,106 @@
+@model FixNear.Web.ViewModels.AdminOverview
+@{
+    ViewData["Title"]="Quản trị hệ thống";
+    var sections=new Dictionary<string,string>{{"users","Người dùng"},{"repairs","Yêu cầu sửa chữa"},{"categories","Danh mục"},{"services","Dịch vụ"},{"invoices","Hóa đơn"},{"payments","Thanh toán"}};
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">ADMIN / FIXNEAR</div>
+            <h1>Quản trị hệ thống</h1>
+            <p class="mb-0">Tổng quan dữ liệu và quản lý danh mục.</p>
+        </div>
+        <a asp-controller="Dashboard" asp-action="Operations" class="btn btn-outline-fixnear">Công cụ quản trị</a>
+    </div>
+    <div class="row g-3 mb-4">
+        @foreach(var stat in Model.Counts)
+        {
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="admin-stat">
+                    <span>@stat.Key</span>
+                    <strong>@stat.Value</strong>
+                </div>
+            </div>
+        }
+    </div>
+    @if(TempData["Notice"] is string notice)
+    {
+        <div class="alert alert-success">@notice</div>
+    }
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach(var tab in sections)
+        {
+            <a asp-action="Index" asp-route-section="@tab.Key" class="btn @(Model.Section==tab.Key?"btn-fixnear":"btn-outline-fixnear")">@tab.Value</a>
+        }
+    </div>
+    <div class="fixnear-card workspace-panel">
+        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+            <h2>@sections[Model.Section]</h2>
+            @if(Model.Section=="categories"||Model.Section=="services")
+            {
+                <a asp-action="Edit" asp-route-kind="@(Model.Section=="categories"?"category":"service")" class="btn btn-fixnear">+ Thêm mới</a>
+            }
+        </div>
+        <form asp-action="Index" method="get" class="d-flex gap-2 my-3">
+            <input type="hidden" name="section" value="@Model.Section" />
+            <input name="keyword" value="@Model.Keyword" class="form-control" maxlength="100" placeholder="Tìm kiếm" aria-label="Tìm kiếm" />
+            <button class="btn btn-fixnear">Tìm</button>
+        </form>
+        <div class="table-responsive">
+            <table class="table admin-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Tên / thông tin</th>
+                        <th>Chi tiết</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày</th>
+                        @if(Model.Section=="categories"||Model.Section=="services")
+                        {
+                            <th>Thao tác</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach(var row in Model.Rows)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@row.Title</td>
+                            <td>
+                                @row.Detail
+                                @if (row.Amount.HasValue)
+                                {
+                                    <span class="fw-semibold">@row.Amount.Value.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) đ</span>
+                                }
+                            </td>
+                            <td>@row.Status</td>
+                            <td>@(row.Created?.AddHours(7).ToString("dd/MM/yyyy") ?? "Chưa có thông tin")</td>
+                            @if(Model.Section=="categories"||Model.Section=="services")
+                            {
+                                <td>
+                                    <a asp-action="Edit" asp-route-kind="@(Model.Section=="categories"?"category":"service")" asp-route-id="@row.Id" class="btn btn-sm btn-secondary-fixnear">Chỉnh sửa</a>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if(Model.Rows.Count==0){<p>Không có dữ liệu phù hợp.</p>}
+        @if(Model.TotalPages>1)
+        {
+            <div class="d-flex justify-content-center gap-3 align-items-center">
+                @if(Model.Page>1)
+                {
+                    <a asp-action="Index" asp-route-section="@Model.Section" asp-route-keyword="@Model.Keyword" asp-route-page="@(Model.Page-1)" class="btn btn-secondary-fixnear">Trang trước</a>
+                }
+                <span>@Model.Page / @Model.TotalPages</span>
+                @if(Model.Page<Model.TotalPages)
+                {
+                    <a asp-action="Index" asp-route-section="@Model.Section" asp-route-keyword="@Model.Keyword" asp-route-page="@(Model.Page+1)" class="btn btn-secondary-fixnear">Trang sau</a>
+                }
+            </div>
+        }
+    </div></div>

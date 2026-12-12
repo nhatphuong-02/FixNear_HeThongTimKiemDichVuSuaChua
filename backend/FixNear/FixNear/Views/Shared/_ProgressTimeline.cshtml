@@ -1,0 +1,31 @@
+@model IReadOnlyList<FixNear.Web.ViewModels.ProgressStep>
+<div class="progress-legend" aria-label="Chú thích tiến trình">
+    <span><i class="progress-dot done"></i>Đã hoàn thành</span>
+    <span><i class="progress-dot current"></i>Hiện tại</span>
+    <span><i class="progress-dot future"></i>Sắp tới</span>
+</div>
+<ol class="progress-timeline">
+    @foreach (var step in Model)
+    {
+        <li class="progress-step @step.Tone">
+            <span class="progress-marker" aria-hidden="true">
+                <i class="bi @(step.Tone == "done" ? "bi-check-lg" : step.Tone == "current" ? "bi-clock" : step.Tone == "stopped" ? "bi-x-lg" : "bi-circle")"></i>
+            </span>
+            <div>
+                <strong>@step.Label</strong>
+                @if (!string.IsNullOrWhiteSpace(step.Time))
+                {
+                    <time>@step.Time</time>
+                }
+                @if (!string.IsNullOrWhiteSpace(step.Note))
+                {
+                    <p class="mb-0">@step.Note</p>
+                }
+            </div>
+            @if (step.Tone == "current")
+            {
+                <span class="progress-current-label">Hiện tại</span>
+            }
+        </li>
+    }
+</ol>

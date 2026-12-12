@@ -1,4 +1,3 @@
-﻿using FixNear.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace FixNear.Features.Auth.DTOs;

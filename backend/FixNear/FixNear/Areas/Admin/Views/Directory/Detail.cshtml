@@ -1,0 +1,81 @@
+@model FixNear.Web.ViewModels.AdminDirectoryPage
+@{
+    ViewData["Title"] = "Chi tiết " + (Model.Section == "users" ? "tài khoản" : "kỹ thuật viên");
+    var listTitle = Model.Section == "users" ? "Tài khoản" : "Kỹ thuật viên";
+}
+<div class="container workspace">
+    <a data-breadcrumb-parent-link asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="@("admin-" + Model.Section)">@listTitle</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">@ViewData["Title"]</div>
+            <h1>@Model.Title</h1>
+            <p class="mb-0">@Model.Subtitle</p>
+        </div>
+    </div>
+    <div class="row g-3 align-items-start">
+        <div class="col-lg-8 record-detail-stack">
+            @foreach (var group in Model.Groups)
+            {
+                <section class="fixnear-card">
+                    <h2 class="h5">@group.Title</h2>
+                    <dl class="profile-dl">
+                        @foreach (var field in group.Fields)
+                        {
+                            <dt>@field.Label</dt>
+                            <dd>@(string.IsNullOrWhiteSpace(field.Value) ? "Chưa cập nhật" : field.Value)</dd>
+                        }
+                    </dl>
+                </section>
+            }
+            @if (Model.Section == "technicians")
+            {
+                <section class="fixnear-card">
+                    <h2 class="h5">Dịch vụ chuyên môn</h2>
+                    @if (Model.Specializations.Count == 0)
+                    {
+                        <p>Chưa có thông tin chuyên môn.</p>
+                    }
+                    @foreach (var service in Model.Specializations)
+                    {
+                        <div class="admin-quick-link">@service</div>
+                    }
+                </section>
+            }
+        </div>
+        <aside class="col-lg-4">
+            <section class="fixnear-card">
+                <h2 class="h5">Thao tác</h2>
+                <div class="d-grid gap-2">
+                    <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="@("admin-" + Model.Section)" class="btn btn-secondary-fixnear">Danh sách @listTitle.ToLowerInvariant()</a>
+                    <a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="history" class="btn btn-fixnear">Quản lý hồ sơ xét duyệt</a>
+                </div>
+            </section>
+        </aside>
+    </div>
+    <section class="fixnear-card mt-3">
+        <h2 class="h5">Hồ sơ và yêu cầu gần đây</h2>
+        @if (Model.Requests.Count == 0)
+        {
+            <p class="mb-0">Chưa có hồ sơ liên quan.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table management-table align-middle">
+                    <thead><tr><th>Loại hồ sơ</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                        @foreach (var request in Model.Requests)
+                        {
+                            <tr>
+                                <td>@request.Kind</td>
+                                <td>@request.State</td>
+                                <td>@request.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm")</td>
+                                <td><a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="history" asp-route-recordId="@request.Id" class="btn btn-sm btn-fixnear">Xem chi tiết</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

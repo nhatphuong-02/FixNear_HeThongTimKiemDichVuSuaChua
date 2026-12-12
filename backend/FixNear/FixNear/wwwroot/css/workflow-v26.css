@@ -1,0 +1,47 @@
+/* V26 – shared progress, compact records and role dashboards. */
+.repair-stepper,.assignment-panel,.repair-fold,.role-home-v26 .fixnear-card{transform:none!important;}
+.repair-step-scroll{overflow-x:auto; padding:5px 0 10px; scrollbar-width:thin;}
+.repair-step-track{display:flex;list-style:none;padding:0;margin:0;min-width:820px;}
+.repair-step{flex:1;min-width:0;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;color:#756b61;padding:0 4px;}
+.repair-step:not(:last-child)::after{content:"";position:absolute;left:calc(50% + 20px);width:calc(100% - 40px);height:3px;top:18px;background:#ded6cc;}
+.repair-step.done:not(:last-child)::after{background:#398451;}
+.repair-step-number{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#eee7df;border:1px solid #d4c9be;color:#756b61;font-weight:750;z-index:1;}
+.repair-step.done .repair-step-number{background:#398451;border-color:#398451;color:#fff;}
+.repair-step.current .repair-step-number{background:#b66e32;border-color:#b66e32;color:white;box-shadow:0 0 0 4px #f2ddc5;}
+.repair-step.stopped .repair-step-number{background:#b74c43;color:white;border-color:#b74c43;}
+.repair-step strong{font-size:.82rem;line-height:1.3;min-height:2.1em;display:flex;align-items:center;}
+.repair-step small{font-size:.7rem;line-height:1.2;}
+.repair-step.done{color:#2e7247}.repair-step.current{color:#8d4d21}.repair-step.stopped{color:#a33c34}
+.repair-step.current small{background:#f2ddc5;border-radius:999px;padding:4px 7px;font-weight:700;}
+.repair-detail-v26 .record-detail-stack{gap:10px;}
+.main-content .repair-fold{padding:0!important;}
+.repair-fold summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;padding:17px 20px;font-weight:700;color:#251a14;}
+.repair-fold summary::-webkit-details-marker,.assignment-reject summary::-webkit-details-marker{display:none;}
+.repair-fold summary span i{margin-right:9px;color:#66442f;}
+.repair-fold summary:hover{background:#f3e7db;border-radius:12px;}
+.repair-fold[open] summary{border-bottom:1px solid #ead7c5;}
+.repair-fold[open] .fold-chevron{transform:rotate(180deg);}
+.repair-fold-body{padding:18px 20px;}
+.assignment-reject{min-width:0;}.assignment-reject summary{list-style:none;}.assignment-reject[open]{flex:1 1 100%;}
+.role-home-v26 .role-home-hero{display:block;min-height:0;padding:20px 0;background:transparent;border:0;box-shadow:none;}
+.role-home-v26 .role-home-hero h1{margin-bottom:8px;}
+.role-home-v26 .role-home-hero p{max-width:65ch;}
+.role-home-emblem{display:grid;place-items:center;width:126px;height:126px;flex:0 0 126px;border-radius:24px;color:#d8975b;background:#d8975b1c;border:1px solid #d8975b40;font-size:3.3rem;}
+.role-home-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+.role-stat{display:flex;flex-direction:column;gap:7px;text-decoration:none;color:#251a14;min-width:0;}
+.role-stat>i{font-size:1.25rem;color:#9b6134;}.role-stat>span{font-size:.86rem;color:#66442f;}.role-stat>strong{font-size:1.9rem;line-height:1.1;}
+.role-stat:hover{outline:2px solid #d8975b;color:#251a14;}
+.role-job{display:flex;gap:12px;align-items:center;border-top:1px solid #ead7c5;padding:15px 0;}
+.role-job-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;background:#f0e2d3;border-radius:10px;color:#8d4d21;}
+.role-job-content{min-width:0;flex:1;}.role-job-description{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#66442f;}
+.role-job-actions{display:flex;align-items:flex-end;flex-direction:column;gap:7px;}
+.role-quick-links a{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #ead7c5;text-decoration:none;color:#251a14;}
+.role-quick-links a i:first-child{color:#9b6134;}.role-quick-links a i:last-child{margin-left:auto;}.role-quick-links a:hover{color:#9b6134;}
+.repair-list-v26 .records-table th{white-space:nowrap;}.repair-list-v26 .records-table td:last-child{white-space:nowrap;}
+@media(max-width:767px){.role-home-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.role-home-emblem{display:none;}.repair-step-track{min-width:780px;}.role-job{flex-wrap:wrap;}.role-job-actions{flex:1 1 100%;flex-direction:row;justify-content:flex-end;align-items:center;}}
+
+.main-content .role-home-v26 .role-home-hero{padding:16px 0 8px;}
+.manager-activation-callout{border-color:#ddcbb7!important;background:#f2e8dc;color:#3c2a20;}
+
+.repair-step-track.compact-step-track{min-width:0;}
+@media(max-width:575px){.repair-step-track.compact-step-track{min-width:490px;}}

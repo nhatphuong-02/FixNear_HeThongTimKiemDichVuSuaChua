@@ -1,5 +1,5 @@
-﻿
-using FixNear.Enums;
+
+using FixNear.Domain.Enums;
 using FixNear.Features.Shops.DTOs;
 using FixNear.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
@@ -17,35 +17,47 @@ public sealed class ShopDiscoveryController : ControllerBase
         _db = db;
     }
 
-    // Tìm tất cả Shop trong bán kính tối đa 10 km
+    // Tìm tất cả cửa hàng đang hoạt động
+    // trong bán kính tìm kiếm do khách hàng lựa chọn.
     [HttpGet("api/shops/nearby")]
     public Task<IActionResult> GetNearbyShops(
         [FromQuery] double? latitude,
         [FromQuery] double? longitude,
-        [FromQuery] double radiusKm = 10,
+        [FromQuery] double radiusKm = NearbyShopRequestDto.DefaultRadiusKm,
         [FromQuery] string? keyword = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10)
     {
         return SearchAsync(
-            latitude, longitude, radiusKm,
-            keyword, null, page, pageSize);
+            latitude,
+            longitude,
+            radiusKm,
+            keyword,
+            null,
+            page,
+            pageSize);
     }
 
-    // Tìm Shop trong bán kính có cung cấp dịch vụ cụ thể
+    // Tìm cửa hàng trong bán kính được chọn
+    // và đang cung cấp dịch vụ khách hàng yêu cầu.
     [HttpGet("api/services/{serviceId:int}/shops")]
     public Task<IActionResult> GetNearbyShopsByService(
         int serviceId,
         [FromQuery] double? latitude,
         [FromQuery] double? longitude,
-        [FromQuery] double radiusKm = 10,
+        [FromQuery] double radiusKm = NearbyShopRequestDto.DefaultRadiusKm,
         [FromQuery] string? keyword = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10)
     {
         return SearchAsync(
-            latitude, longitude, radiusKm,
-            keyword, serviceId, page, pageSize);
+            latitude,
+            longitude,
+            radiusKm,
+            keyword,
+            serviceId,
+            page,
+            pageSize);
     }
 
     // Logic dùng chung cho hai API
@@ -73,12 +85,18 @@ public sealed class ShopDiscoveryController : ControllerBase
             });
         }
 
+      // Kiểm tra bán kính tìm kiếm hợp lệ.
+        // Sử dụng cấu hình chung từ NearbyShopRequestDto.
         if (!double.IsFinite(radiusKm) ||
-            radiusKm <= 0 || radiusKm > 10)
+            radiusKm < NearbyShopRequestDto.MinRadiusKm ||
+            radiusKm > NearbyShopRequestDto.MaxRadiusKm)
         {
             return BadRequest(new
             {
-                message = "Bán kính phải lớn hơn 0 và tối đa 10 km."
+                message =
+                    $"Bán kính tìm kiếm phải từ " +
+                    $"{NearbyShopRequestDto.MinRadiusKm} đến " +
+                    $"{NearbyShopRequestDto.MaxRadiusKm} km."
             });
         }
 
@@ -143,7 +161,7 @@ public sealed class ShopDiscoveryController : ControllerBase
         var query = _db.Shop
             .AsNoTracking()
             .Where(s =>
-                s.Status == (int)ShopStatus.Active &&
+                s.IsVerified && s.Status == (int)ShopStatus.Active &&
                 s.Address.Location != null &&
                 (double)s.Address.Location.Latitude >= minLat &&
                 (double)s.Address.Location.Latitude <= maxLat);

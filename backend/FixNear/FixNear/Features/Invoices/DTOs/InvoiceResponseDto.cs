@@ -1,39 +1,30 @@
-﻿namespace FixNear.Features.Invoices.DTOs
+namespace FixNear.Features.Invoices.DTOs;
+
+public class InvoiceResponseDto
 {
-    public class InvoiceResponseDto
-    {
-        public int InvoiceId { get; set; }
+    public int InvoiceId { get; set; }
 
-        public int RepairRequestId { get; set; }
+    public int RepairRequestId { get; set; }
 
-        public string InvoiceNumber { get; set; } = string.Empty;
+    public string InvoiceNumber { get; set; } = string.Empty;
 
-        public int CustomerId { get; set; }
+    public int CustomerId { get; set; }
 
-        public int ShopId { get; set; }
+    public int ShopId { get; set; }
 
-        public decimal TotalAmount { get; set; }
+    public decimal TotalAmount { get; set; }
 
-        public int Status { get; set; }
+    public decimal TravelFee { get; set; }
 
-        public DateTime IssuedAt { get; set; }
+    public decimal PlatformFee { get; set; }
+    public decimal RepairSubtotal => TotalAmount - TravelFee - PlatformFee;
 
-        public DateTime? PaidAt { get; set; }
+    public int Status { get; set; }
 
-        public List<InvoiceDetailResponseDto> Details
-        { get; set; } = new();
-    }
+    public DateTime IssuedAt { get; set; }
 
-    public class InvoiceDetailResponseDto
-    {
-        public int InvoiceDetailId { get; set; }
+    public DateTime? PaidAt { get; set; }
 
-        public string Description { get; set; } = string.Empty;
-
-        public decimal Quantity { get; set; }
-
-        public decimal UnitPrice { get; set; }
-
-        public decimal Amount { get; set; }
-    }
+    public List<InvoiceDetailResponseDto> Details
+    { get; set; } = new();
 }

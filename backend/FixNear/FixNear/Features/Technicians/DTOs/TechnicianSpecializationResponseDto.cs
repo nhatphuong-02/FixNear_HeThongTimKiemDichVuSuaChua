@@ -1,4 +1,4 @@
-﻿namespace FixNear.Features.Technicians.DTOs;
+namespace FixNear.Features.Technicians.DTOs;
 
 public class TechnicianSpecializationResponseDto
 {

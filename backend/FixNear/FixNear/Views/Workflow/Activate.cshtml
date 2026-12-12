@@ -1,0 +1,27 @@
+@model FixNear.Features.Partners.DTOs.ActivateManagerDto
+@{ ViewData["Title"]="Kích hoạt tài khoản quản lý"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container auth-shell">
+    <div class="fixnear-card auth-card">
+        
+        <h1>Kích hoạt tài khoản quản lý</h1>
+        <p>Chỉ dành cho tài khoản đã được chủ cửa hàng tạo. Nhập email và mã OTP nhận được, sau đó tự đặt mật khẩu.</p>
+        <form asp-action="Activate" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" type="email" class="form-control mb-3" required />
+            <label asp-for="Code">Mã kích hoạt (6 số)</label>
+            <input asp-for="Code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" class="form-control mb-3" required />
+            <label asp-for="Password">Mật khẩu mới</label>
+            <input asp-for="Password" type="password" minlength="8" class="form-control mb-3" required />
+            <button class="btn btn-fixnear w-100">Kích hoạt và đặt mật khẩu</button>
+            <p class="small mt-3 mb-0">Mã có hiệu lực 5 phút. Nếu hết hạn, hãy nhờ chủ cửa hàng gửi lại mã.</p>
+        </form>
+        <div class="auth-links">
+            <a data-breadcrumb-parent-link asp-controller="Account" asp-action="Login" class="auth-link">
+                <i class="bi bi-arrow-left"></i> Quay lại đăng nhập</a>
+        </div>
+    </div>
+</div>

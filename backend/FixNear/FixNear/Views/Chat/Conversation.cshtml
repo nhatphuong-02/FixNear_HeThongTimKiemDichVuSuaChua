@@ -1,0 +1,46 @@
+@using System.Security.Claims
+@model int
+@{ ViewData["Title"] = "Hội thoại"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chat-images.css" asp-append-version="true" />
+}
+<div class="container workspace" id="chatApp" data-root="@Url.Content("~/")" data-mode="conversation" data-user="@User.FindFirstValue(ClaimTypes.NameIdentifier)" data-conversation="@Model">
+    @Html.AntiForgeryToken()
+    <a data-breadcrumb-parent-link asp-action="Index" class="d-inline-block mb-3">← Danh sách hội thoại</a>
+    <section class="fixnear-card workspace-panel chat-panel">
+        <header class="d-flex gap-3 align-items-center pb-3">
+            <span class="profile-avatar small-avatar">
+                <i class="bi bi-people-fill"></i>
+            </span>
+            <div>
+                <h1 id="chatTitle" class="h4 mb-1">Đang tải hội thoại…</h1>
+                <p class="mb-0 small">Trao đổi về yêu cầu sửa chữa</p>
+            </div>
+        </header>
+        <div id="chatStatus" role="status"></div>
+        <button id="olderMessages" type="button" class="btn btn-secondary-fixnear mb-2" hidden>Xem tin cũ hơn</button>
+        <div id="messageList" class="chat-messages" aria-live="polite"></div>
+        <form id="messageForm" hidden>
+            <label for="chatText" class="form-label mt-3">Tin nhắn</label>
+            <div class="chat-compose">
+                <button type="button" id="toggleAttachment" class="btn btn-secondary-fixnear" aria-label="Gửi ảnh" aria-controls="attachmentForm" aria-expanded="false">
+                    <i class="bi bi-paperclip"></i>
+                </button>
+                <textarea id="chatText" class="form-control" required maxlength="2000" rows="2" placeholder="Nhập nội dung..."></textarea>
+                <button class="btn btn-fixnear" type="submit">
+                    <i class="bi bi-send"></i> Gửi</button>
+            </div>
+        </form>
+        <form id="attachmentForm" hidden class="mt-3">
+            <label for="chatFile" class="form-label">Ảnh JPEG/PNG (tối đa 5 MB)</label>
+            <div class="d-flex flex-wrap gap-2">
+                <input type="file" id="chatFile" accept="image/jpeg,image/png" class="form-control" required />
+                <button class="btn btn-secondary-fixnear" type="submit">Gửi ảnh</button>
+            </div>
+        </form>
+    </section>
+</div>
+@section Scripts {
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,41 @@
+/* Giao diện quản lý cửa hàng, dùng bảng màu hiện có của FixNear. */
+.management-groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+.management-group h2 { font-size: 1.12rem; margin-bottom: 14px; font-weight: 750; }
+.management-group h2 i { margin-right: 8px; color: #66442F; }
+.management-group a {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-top: 1px solid #EAD7C5; padding: 12px 4px; color: #251A14;
+    font-weight: 550; text-decoration: none;
+}
+.management-group a:hover { color: #66442F; background: #F5E9DC; }
+.managed-shop-card { padding: 0 !important; overflow: hidden; display: flex; flex-direction: column; }
+.managed-shop-cover { height: 150px; background: #F0E4D8; position: relative; }
+.managed-shop-cover > img { width: 100%; height: 100%; object-fit: cover; }
+.managed-shop-logo {
+    width: 70px; height: 70px; position: absolute; bottom: -24px; left: 20px;
+    background: #FFF8F1; border: 3px solid #FFF8F1; border-radius: 12px; overflow: hidden;
+}
+.managed-shop-logo img { width: 100%; height: 100%; object-fit: contain; }
+.managed-shop-body { padding: 39px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+.managed-shop-description { color: #66442F; }
+.management-tag { display: inline-flex; border-radius: 20px; background: #EAD7C5; padding: 5px 11px; font-size: .82rem; color: #66442F; }
+.management-tag.is-verified { background: #E0EFE3; color: #28613A; }
+.management-tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #EAD7C5; padding-bottom: 14px; }
+.management-table { --bs-table-bg: transparent; --bs-table-color: #251A14; --bs-table-border-color: #EAD7C5; }
+.management-table th { color: #66442F; white-space: nowrap; }
+.management-table td { padding-block: 14px; }
+.team-muted { color: #66442F; }
+.team-inline-form { border: 1px solid #EAD7C5; padding: 18px; border-radius: 10px; background: #FFFBF7; }
+.team-inline-form[hidden], #teamManagement [hidden] { display: none !important; }
+.public-shop-cover { height: 140px; background: #F0E4D8; border-radius: 10px; overflow: hidden; position: relative; margin-bottom: 14px; }
+.public-shop-cover > img { width: 100%; height: 100%; object-fit: cover; margin: 0 !important; border-radius: 0; }
+.public-shop-logo { position: absolute; left: 10px; bottom: 10px; width: 54px; height: 54px; border-radius: 8px; background: #FFF8F1; border: 2px solid #FFF8F1; overflow: hidden; }
+.public-shop-logo img { width: 100%; height: 100%; object-fit: contain; margin: 0 !important; }
+@media (max-width: 767px) { .management-groups { grid-template-columns: 1fr; } }
+
+.shop-detail-logo { width:76px; height:76px; object-fit:contain; border-radius:10px; background:#FFF8F1; margin-bottom:14px; }

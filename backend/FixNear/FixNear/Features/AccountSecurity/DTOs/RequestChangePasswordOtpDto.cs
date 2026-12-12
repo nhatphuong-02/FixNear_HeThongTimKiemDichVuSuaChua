@@ -1,4 +1,4 @@
-﻿namespace FixNear.Features.AccountSecurity.DTOs;
+namespace FixNear.Features.AccountSecurity.DTOs;
 
 public class RequestChangePasswordOtpDto
 {

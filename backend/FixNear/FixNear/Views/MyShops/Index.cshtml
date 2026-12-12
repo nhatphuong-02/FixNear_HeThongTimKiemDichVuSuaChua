@@ -1,0 +1,86 @@
+@model FixNear.Web.ViewModels.MyShopsPage
+@{
+    ViewData["Title"] = Model.IsManager ? "Cửa hàng của tôi" : "Cửa hàng hợp tác";
+}
+@functions {
+    private static bool IsSafeImage(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return false;
+        return (url.StartsWith("/") && !url.StartsWith("//") && !url.Contains('\\'))
+            || (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == "https");
+    }
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="managedShops" data-auth="@(Model.IsManager ? "true" : "false")">
+    @if (Model.IsManager)
+    {
+        @Html.AntiForgeryToken()
+    }
+    <div class="workspace-banner mb-4">
+        <div>
+            <h1>@ViewData["Title"]</h1>
+            <p class="mb-0">@(Model.IsManager ? "Chọn cửa hàng để quản lý hoạt động." : "Các cửa hàng bạn đang hợp tác.")</p>
+        </div>
+        @if (Model.IsManager && User.HasClaim("fixnear_partner", "true"))
+        {
+            <a asp-controller="Workflow" asp-action="Index" asp-route-section="open" class="btn btn-fixnear">Mở cửa hàng mới</a>
+        }
+        @if (!Model.IsManager)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Invitations" class="btn btn-fixnear">Lời mời hợp tác</a>
+            </div>
+        }
+    </div>
+    <div class="row g-4">
+        @foreach (var shop in Model.Shops)
+        {
+            <div class="col-md-6 col-xl-4">
+                <article class="fixnear-card managed-shop-card h-100">
+                    <div class="managed-shop-cover">
+                        @if (IsSafeImage(shop.CoverUrl))
+                        {
+                            <img data-shop-image="@shop.CoverUrl" alt="Ảnh cửa hàng" loading="lazy" referrerpolicy="no-referrer" />
+                        }
+                        <div class="managed-shop-logo">
+                            @if (IsSafeImage(shop.LogoUrl))
+                            {
+                                <img data-shop-image="@shop.LogoUrl" alt="Logo cửa hàng" loading="lazy" referrerpolicy="no-referrer" />
+                            }
+                        </div>
+                    </div>
+                    <div class="managed-shop-body">
+                        <h2 class="h5">@shop.Name</h2>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="management-tag">@(shop.Role == "Owner" ? "Chủ cửa hàng" : shop.Role == "Manager" ? "Quản lý" : shop.Role is "Cửa hàng chính" or "Cửa hàng hợp tác" ? shop.Role : "Nhân viên")</span>
+                            @if (shop.IsVerified.HasValue)
+                            {
+                                <span class="management-tag @(shop.IsVerified.Value ? "is-verified" : "")">@(shop.IsVerified.Value ? "Đã xác minh" : "Chưa xác minh")</span>
+                            }
+                        </div>
+                        <p><i class="bi bi-telephone me-2"></i>@(shop.Phone ?? "Chưa có số điện thoại")</p>
+                        <p class="managed-shop-description">@shop.Description</p>
+                        @if (Model.IsManager)
+                        {
+                            <a class="btn btn-fixnear w-100 mt-auto" asp-action="Manage" asp-route-id="@shop.Id">Quản lý cửa hàng <i class="bi bi-arrow-right ms-2"></i></a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-secondary-fixnear w-100 mt-auto" asp-controller="ShopWeb" asp-action="Detail" asp-route-id="@shop.Id">Xem cửa hàng</a>
+                        }
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+    @if (Model.Shops.Count == 0)
+    {
+        <div class="fixnear-card">Chưa có cửa hàng phù hợp với tài khoản của bạn.</div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/managed-shops.js" asp-append-version="true"></script>
+}

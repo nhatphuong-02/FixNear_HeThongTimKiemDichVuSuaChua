@@ -1,0 +1,68 @@
+@using System.Text.Json
+@using System.Security.Claims
+@using FixNear.Web.Services
+@model WebOperation
+@{
+    ViewData["Title"] = Model.Title;
+    var currentSection = (WorkSection)ViewBag.Section;
+    var role = int.TryParse(User.FindFirstValue(ClaimTypes.Role), out var r) ? FixNear.Controllers.AccountController.RoleArea(r) : "";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="workspace" data-root="@Url.Content("~/")" data-role="@role" data-selected="@Model.Id">
+    @Html.AntiForgeryToken()
+    <nav data-local-breadcrumb class="mb-3">
+        <a asp-controller="Work" asp-action="Index">@(User.IsInRole("2") ? "Quản lý" : "Chức năng nghiệp vụ")</a> / <a asp-controller="Work" asp-action="Section" asp-route-id="@currentSection.Key">@currentSection.Title</a> / <span class="text-fixnear-muted">@Model.Title</span>
+    </nav>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">@currentSection.Title</div>
+            <h1>@Model.Title</h1>
+            <p class="mb-0">@(Model.Method == "GET" ? "Tra cứu dữ liệu hiện tại của bạn." : "Kiểm tra thông tin trước khi xác nhận thao tác.")</p>
+        </div>
+    </div>
+    @if (int.TryParse(Context.Request.Query["repairRequestId"], out var requestId) && requestId > 0)
+    {
+        <a data-breadcrumb-parent-link asp-controller="Records" asp-action="Detail" asp-route-id="@requestId" class="btn btn-outline-fixnear mb-3">Quay lại chi tiết yêu cầu</a>
+    }
+    @if (int.TryParse(Context.Request.Query["quoteId"], out var quoteId) && quoteId > 0)
+    {
+        <a data-breadcrumb-parent-link asp-controller="Records" asp-action="QuoteDetail" asp-route-id="@quoteId" class="btn btn-outline-fixnear mb-3">Quay lại chi tiết báo giá</a>
+    }
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <section class="workspace-panel fixnear-card">
+                <h2 id="operationTitle" class="h4">@Model.Title</h2>
+                <p id="operationHint"></p>
+                <div id="contextBox" class="context-box" hidden>
+                    <span id="contextText"></span>
+                    <button id="clearContext" type="button" class="btn btn-sm btn-secondary-fixnear">Chọn lại</button>
+                </div>
+                <form id="operationForm" hidden>
+                    <div id="operationFields" class="row g-3"></div>
+                    <div class="mt-4 d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-fixnear" id="operationSubmit">Thực hiện</button>
+                        <button type="button" class="btn btn-secondary-fixnear" id="resetForm">Làm mới</button>
+                        <button type="button" class="btn btn-secondary-fixnear" id="useGps" hidden>Lấy vị trí</button>
+                    </div>
+                </form>
+                <div id="operationStatus" class="mt-3" role="status" aria-live="polite"></div>
+                <div id="operationResult" class="mt-3"></div>
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="fixnear-card related-panel">
+                <h2 class="portal-heading">Hồ sơ và chức năng liên quan</h2>
+                <div id="relatedOperations"></div>
+                <div id="recordActions" class="d-flex flex-wrap gap-2 mt-3"></div>
+                <p class="related-note mt-3 small">Các thao tác liên quan đến yêu cầu đang xử lý sẽ hiển thị tại đây.</p>
+            </section>
+        </div>
+    </div>
+</div>
+<script id="operations-data" type="application/json">@Html.Raw(JsonSerializer.Serialize(new[] { Model }, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+<script id="related-data" type="application/json">@Html.Raw(JsonSerializer.Serialize((WebOperation[])ViewBag.Related, new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+@section Scripts {
+    <script src="~/js/workspace.js" asp-append-version="true"></script>
+}

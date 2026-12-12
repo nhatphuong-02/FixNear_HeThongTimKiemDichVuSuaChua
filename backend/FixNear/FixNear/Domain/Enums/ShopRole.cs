@@ -1,4 +1,4 @@
-﻿namespace FixNear.Enums
+namespace FixNear.Domain.Enums
 {
     public enum ShopRole
     {

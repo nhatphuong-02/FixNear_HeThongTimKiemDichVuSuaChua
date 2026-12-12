@@ -21,6 +21,9 @@ public partial class RepairRequest
 
     public int RepairMethod { get; set; }
 
+    public decimal TravelFee { get; set; }
+    public decimal PlatformFee { get; set; }
+
     public string? Description { get; set; }
 
     public DateOnly? PreferredDate { get; set; }

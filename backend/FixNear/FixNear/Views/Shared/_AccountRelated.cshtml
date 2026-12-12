@@ -1,0 +1,18 @@
+@model string
+<aside class="fixnear-card related-panel">
+    <h2>Cài đặt tài khoản</h2>
+    <div class="related-links">
+        <a asp-area="" asp-controller="Profile" asp-action="Index" class="btn btn-secondary-fixnear">
+            <i class="bi bi-person-circle" aria-hidden="true"></i> Trang cá nhân
+        </a>
+        @foreach (var item in new[] { (Key: "password", Name: "Đổi mật khẩu", Icon: "lock"), (Key: "email", Name: "Đổi email", Icon: "envelope"), (Key: "phone", Name: "Đổi số điện thoại", Icon: "phone") })
+        {
+            <a asp-area="" asp-controller="Profile" asp-action="Security" asp-route-id="@item.Key"
+               class="btn @(Model == item.Key ? "btn-fixnear" : "btn-secondary-fixnear")"
+               aria-current="@(Model == item.Key ? "page" : null)">
+                <i class="bi bi-@item.Icon" aria-hidden="true"></i> @item.Name
+            </a>
+        }
+    </div>
+    <p class="related-note mt-3 mb-0">Không chia sẻ mật khẩu hoặc mã xác thực OTP cho người khác.</p>
+</aside>

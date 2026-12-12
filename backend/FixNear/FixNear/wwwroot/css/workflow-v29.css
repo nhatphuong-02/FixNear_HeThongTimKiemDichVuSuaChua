@@ -1,0 +1,16 @@
+/* Guided workflow: primary action before secondary documents. */
+.next-action-v29{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;border:1px solid #d8b18a!important;border-left:5px solid #b98042!important;transform:none!important;}
+.next-action-copy{flex:1 1 280px;min-width:0;}.next-action-copy p{color:#665346;font-size:.92rem;line-height:1.5;}.next-action-label{color:#8c582e;font-size:.74rem;font-weight:700;letter-spacing:.035em;margin-bottom:5px;}.next-action-v29 .btn{white-space:normal;}.next-action-v29 .btn-fixnear{font-weight:650;}
+.ledger-next-v29>.fixnear-card{border-left:5px solid #b98042!important;transform:none!important;}.ledger-next-v29 form{max-width:540px;}.ledger-next-v29 .btn.w-100{width:auto!important;max-width:100%;}.ledger-next-v29 #transferInfo{max-width:430px;}.ledger-next-v29 summary{cursor:pointer;color:#66442f;font-weight:600;}
+#assignment-panel,#current-schedule{scroll-margin-top:110px;}.role-job-actions .btn{white-space:normal;text-align:center;}.role-job-actions{max-width:48%;}.role-home-v26 .role-home-hero{margin-bottom:1rem!important;}.role-job .record-state{display:inline-block;margin-top:5px;}
+@media(max-width:767px){.next-action-v29{gap:12px;}.next-action-v29 .btn-fixnear{width:100%;}.role-job-actions{max-width:none;}.ledger-next-v29 .btn.w-100{width:100%!important;}}
+/* V30: personal workbench instead of the shop management dashboard. */
+.technician-home-v30{max-width:1050px;padding-top:20px;padding-bottom:38px;}
+.tech-home-header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.tech-home-header h1{font-size:clamp(1.65rem,3vw,2.2rem);margin-bottom:6px;}
+.tech-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#2e2821;border:1px solid #514236;border-radius:12px;padding:16px 0;}
+.tech-summary>div{display:flex;flex-direction:column;gap:4px;padding:0 20px;color:#eadccc;border-right:1px solid #514236;}
+.tech-summary>div:last-child{border:0;}.tech-summary strong{font-size:1.8rem;color:#e4ab71;line-height:1.1;}.tech-summary span{font-size:.85rem;}
+.tech-task{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-top:1px solid #dfd3c5;}.tech-task>div{min-width:0;overflow-wrap:anywhere;}.tech-task .btn{flex-shrink:0;white-space:normal;max-width:48%;}.tech-empty{color:#75685a;}
+.tech-home-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}.tech-home-links a{display:flex;flex-direction:column;gap:5px;text-decoration:none;color:inherit;}.tech-home-links span{font-size:.85rem;color:#75685a;}.tech-home-links .fixnear-card{transform:none!important;}
+@media(max-width:600px){.tech-summary>div{padding:0 10px;}.tech-home-links{grid-template-columns:repeat(2,minmax(0,1fr));}.tech-task{align-items:flex-start;flex-direction:column;}.tech-task .btn{max-width:100%;}}

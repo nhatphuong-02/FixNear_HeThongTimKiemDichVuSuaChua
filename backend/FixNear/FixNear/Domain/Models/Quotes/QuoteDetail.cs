@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Repairs;
+using FixNear.Domain.Models.Repairs;
 using FixNear.Domain.Models.ServiceCatalog;
 using System;
 using System.Collections.Generic;
@@ -12,6 +12,9 @@ public partial class QuoteDetail
     public int QuoteId { get; set; }
 
     public int ItemType { get; set; }
+
+    public int WarrantyDays { get; set; }
+    public string? WarrantyTerms { get; set; }
 
     public int? ServiceRefId { get; set; }
 

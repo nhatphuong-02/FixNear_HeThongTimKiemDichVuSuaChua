@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Enums;
+using FixNear.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace FixNear.Features.Customers.DTOs
@@ -15,8 +15,6 @@ namespace FixNear.Features.Customers.DTOs
         [EnumDataType(typeof(Gender))]
         public Gender? Gender { get; set; }
 
-        [MaxLength(500)]
-        [Url]
-        public string? AvatarUrl { get; set; }
+        // Legacy AvatarUrl input is intentionally ignored. Upload using /api/profile/avatar.
     }
 }

@@ -1,0 +1,67 @@
+@model FixNear.Features.Customers.DTOs.AddressRequestDto
+@{ViewData["Title"]=ViewBag.AddressId==null?"Thêm địa chỉ":"Chỉnh sửa địa chỉ";}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <a data-breadcrumb-parent-link asp-action="Index" class="d-inline-block mb-3">← Địa chỉ của tôi</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">ĐỊA CHỈ SỬA CHỮA</div>
+            <h1>@ViewData["Title"]</h1>
+            <p class="mb-0">Chọn tỉnh/thành phố, sau đó chọn phường/xã phù hợp.</p>
+        </div>
+    </div>
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <form asp-action="Edit" method="post" class="fixnear-card profile-form related-form" id="addressForm" data-root="@Url.Content("~/")" data-province="@Model.ProvinceId" data-ward="@Model.WardId">
+                <input name="id" type="hidden" value="@ViewBag.AddressId"/>
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <div id="addressStatus" role="status"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="RecipientName" class="form-label">Người liên hệ</label>
+                        <input asp-for="RecipientName" class="form-control" required maxlength="200"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RecipientPhone" class="form-label">Số điện thoại</label>
+                        <input asp-for="RecipientPhone" type="tel" class="form-control" required maxlength="20"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="province" class="form-label">Tỉnh/thành phố</label>
+                        <select name="ProvinceId" id="province" class="form-select" required>
+                            <option value="">Chọn tỉnh/thành phố</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="ward" class="form-label">Phường/xã</label>
+                        <select name="WardId" id="ward" class="form-select" required>
+                            <option value="">Chọn phường/xã</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="AddressLine" class="form-label">Số nhà, đường, thôn/xóm</label>
+                        <input asp-for="AddressLine" class="form-control" required maxlength="500"/>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <button class="btn btn-fixnear" id="saveAddress" disabled>Lưu địa chỉ</button>
+                    <a asp-action="Index" class="btn btn-secondary-fixnear">Hủy</a>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-4">
+            <aside class="fixnear-card related-panel">
+                <h2>Quản lý địa chỉ</h2>
+                <div class="related-links">
+                    <a asp-action="Index" class="btn btn-secondary-fixnear">Địa chỉ của tôi</a>
+                    <a asp-controller="Profile" asp-action="Index" class="btn btn-secondary-fixnear">Trang cá nhân</a>
+                    <a asp-controller="ShopWeb" asp-action="Index" class="btn btn-secondary-fixnear">Tìm cửa hàng</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/addresses.js" asp-append-version="true"></script>
+}

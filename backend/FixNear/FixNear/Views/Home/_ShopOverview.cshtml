@@ -1,0 +1,20 @@
+@model bool
+<div class="container home-page">
+    <section class="home-hero mb-4">
+        <span class="hero-label">FIXNEAR / @(Model ? "ĐỐI TÁC" : "QUẢN LÝ")</span>
+        <h1 class="hero-title">@(Model ? "Quản lý chuỗi cửa hàng" : "Vận hành cửa hàng")</h1>
+        <p class="hero-description">@(Model ? "Theo dõi cửa hàng thuộc sở hữu, hồ sơ và báo cáo doanh thu." : "Kết nối khách hàng và kỹ thuật viên, theo dõi tiến độ sửa chữa.")</p>
+        <a asp-controller="MyShops" asp-action="Index" class="btn btn-fixnear">Xem cửa hàng</a>
+    </section>
+    <div class="row g-3">
+        @if (Model)
+        {
+            <div class="col-md-6 col-lg-4"><a class="workflow-card-link" asp-controller="Workflow" asp-action="Index"><i class="bi bi-file-earmark-check"></i><h2 class="h5 mt-3">Hồ sơ và yêu cầu</h2><p>Mở cửa hàng, xác minh và quản lý quyền sở hữu.</p></a></div>
+            <div class="col-md-6 col-lg-4"><a class="workflow-card-link" asp-controller="Workflow" asp-action="Index" asp-route-section="managers"><i class="bi bi-people"></i><h2 class="h5 mt-3">Tài khoản quản lý</h2><p>Tạo và quản lý tài khoản nhân sự.</p></a></div>
+        }
+        <div class="col-md-6 col-lg-4"><a class="workflow-card-link" asp-controller="Records" asp-action="Index"><i class="bi bi-clipboard-check"></i><h2 class="h5 mt-3">Yêu cầu sửa chữa</h2><p>Theo dõi công việc và khách hàng.</p></a></div>
+        <div class="col-md-6 col-lg-4"><a class="workflow-card-link" asp-controller="ScheduleWeb" asp-action="Index"><i class="bi bi-calendar-event"></i><h2 class="h5 mt-3">Lịch sửa chữa</h2><p>Theo dõi lịch hẹn của cửa hàng.</p></a></div>
+        <div class="col-md-6 col-lg-4"><a class="workflow-card-link" asp-controller="V8" asp-action="Index" asp-route-id="revenue"><i class="bi bi-bar-chart"></i><h2 class="h5 mt-3">Thống kê doanh thu</h2><p>Tra cứu doanh thu theo thời gian và cửa hàng.</p></a></div>
+        <div class="col-md-6 col-lg-4"><a class="workflow-card-link" asp-controller="Work" asp-action="Section" asp-route-id="team"><i class="bi bi-people"></i><h2 class="h5 mt-3">Kỹ thuật viên</h2><p>Quản lý thành viên và lời mời hợp tác.</p></a></div>
+    </div>
+</div>

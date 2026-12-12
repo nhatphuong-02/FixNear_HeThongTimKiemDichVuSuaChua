@@ -1,0 +1,7 @@
+(() => {'use strict';const form=document.getElementById('addressForm');if(!form)return;const p=document.getElementById('province'),w=document.getElementById('ward'),b=document.getElementById('saveAddress'),s=document.getElementById('addressStatus');let generation=0;
+async function get(path){const r=await fetch(form.dataset.root+path,{cache:'no-store'});if(!r.ok)throw Error('Không tải được danh sách địa phương. Vui lòng thử lại.');return r.json();}
+function set(select,rows,key,label,placeholder,selected){select.replaceChildren(new Option(placeholder,''));for(const row of rows)select.add(new Option(row[label],row[key]));select.value=selected||'';}
+function error(e){s.className='alert alert-danger';s.textContent=e.message;}
+async function wards(selected=''){const stamp=++generation;w.disabled=true;b.disabled=true;set(w,[],'','','Chọn phường/xã','');if(!p.value)return;try{const rows=await get('api/locations/wards?provinceId='+encodeURIComponent(p.value));if(stamp!==generation)return;set(w,rows,'wardId','wardName','Chọn phường/xã',selected);w.disabled=false;b.disabled=!w.value;s.textContent='';s.className='';}catch(e){if(stamp===generation)error(e);}}
+p.onchange=()=>wards();w.onchange=()=>{b.disabled=!p.value||!w.value;};p.disabled=true;get('api/locations/provinces').then(rows=>{set(p,rows,'provinceId','provinceName','Chọn tỉnh/thành phố',form.dataset.province);p.disabled=false;return wards(form.dataset.ward);}).catch(error);
+})();

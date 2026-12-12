@@ -1,7 +1,6 @@
-﻿using System.Data;
+using System.Data;
 using FixNear.Domain.Enums;
 using FixNear.Domain.Models.Notifications;
-using FixNear.Enums;
 using FixNear.Features.Technicians.DTOs;
 using FixNear.Features.Technicians.Interfaces;
 using FixNear.Infrastructure.Persistence;

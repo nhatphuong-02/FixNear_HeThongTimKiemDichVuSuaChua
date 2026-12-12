@@ -1,0 +1,53 @@
+@model string
+@{ var title = Model switch { "email" => "Đổi email", "phone" => "Đổi số điện thoại", _ => "Đổi mật khẩu" }; ViewData["Title"] = title; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <a data-breadcrumb-parent-link asp-action="Index" class="d-inline-block mb-3">← Trang cá nhân</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">BẢO MẬT TÀI KHOẢN</div>
+            <h1>@title</h1>
+            <p class="mb-0">Xác thực OTP để bảo vệ tài khoản của bạn.</p>
+        </div>
+    </div>
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <form id="securityForm" class="fixnear-card workspace-panel profile-form related-form" data-root="@Url.Content("~/")" data-kind="@Model" data-back="@Url.Action("Index", "Profile")">
+                @Html.AntiForgeryToken()
+                @if(Model == "password")
+                {
+                    <label for="currentPassword" class="form-label">Mật khẩu hiện tại</label>
+                    <input type="password" id="currentPassword" class="form-control mb-3" required autocomplete="current-password"/>
+                    <label for="newPassword" class="form-label">Mật khẩu mới</label>
+                    <input type="password" id="newPassword" class="form-control mb-3" required minlength="8" autocomplete="new-password"/>
+                }
+                else if(Model == "email")
+                {
+                    <label for="newEmail" class="form-label">Email mới</label>
+                    <input type="email" id="newEmail" class="form-control mb-3" required maxlength="256" />
+                }
+                else
+                {
+                    <label for="newPhone" class="form-label">Số điện thoại mới</label>
+                    <input type="tel" id="newPhone" class="form-control mb-3" required maxlength="20" />
+                }
+                <label for="otp" class="form-label">Mã xác thực (6 số)</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <input id="otp" class="form-control flex-grow-1" style="width:auto" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"/>
+                    <button type="button" id="sendOtp" class="btn btn-secondary-fixnear">Gửi mã OTP</button>
+                </div>
+                <p class="small mt-2">@(Model == "email" ? "Mã OTP được gửi đến email mới." : "Mã OTP được gửi đến email hiện tại của bạn.")</p>
+                <div id="profileStatus" role="status" class="mt-3"></div>
+                <button type="submit" class="btn btn-fixnear mt-3">Xác nhận thay đổi</button>
+            </form>
+        </div>
+        <div class="col-lg-4">
+            @await Html.PartialAsync("~/Views/Shared/_AccountRelated.cshtml", Model)
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/profile.js" asp-append-version="true"></script>
+}

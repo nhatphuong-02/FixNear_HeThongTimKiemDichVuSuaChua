@@ -1,4 +1,4 @@
-﻿using FixNear.Enums;
+using FixNear.Domain.Enums;
 
 namespace FixNear.Features.Shops.DTOs
 {

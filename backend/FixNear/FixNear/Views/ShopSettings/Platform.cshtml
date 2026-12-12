@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Cấu hình phí nền tảng";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="platformSettings" data-root="@Url.Content("~/")">
+    @Html.AntiForgeryToken()
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">QUẢN TRỊ HỆ THỐNG</div>
+            <h1>Cấu hình phí nền tảng</h1>
+            <p class="mb-0">Thiết lập mức phí sử dụng FixNear cho các yêu cầu sửa chữa mới.</p>
+        </div>
+    </div>
+    <div id="platformStatus" role="status" aria-live="polite"></div>
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8 record-detail-stack">
+            <section class="fixnear-card">
+                <h2 class="h5">Mức phí hiện tại</h2>
+                <div class="record-detail-fees fs-3 fw-bold" id="platformCurrent">Đang tải…</div>
+            </section>
+            <section class="fixnear-card">
+                <h2 class="h5">Điều chỉnh mức phí</h2>
+                <form id="platformForm">
+                    <label for="platformAmount" class="form-label">Mức phí mới (đồng)</label>
+                    <input id="platformAmount" class="form-control" type="number" min="0" max="10000000" step="1" required disabled />
+                    <p class="small mt-2">Từ 0 đến 10.000.000 đ. Nhập 0 nếu miễn phí nền tảng.</p>
+                    <button class="btn btn-fixnear" id="platformSave" disabled>Lưu mức phí</button>
+                    <button type="button" class="btn btn-secondary-fixnear" id="platformReset" disabled>Khôi phục</button>
+                </form>
+            </section>
+        </div>
+        <aside class="col-lg-4">
+            <section class="fixnear-card management-group">
+                <h2>Phạm vi áp dụng</h2>
+                <p>Áp dụng với yêu cầu sửa chữa tại nhà và tại cửa hàng. Các đơn đã tạo giữ nguyên mức phí đã lưu.</p>
+                <a asp-controller="V8" asp-action="Index" asp-route-id="settlements">Đối soát phí nền tảng <i class="bi bi-chevron-right"></i></a>
+            </section>
+        </aside>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/platform-settings.js" asp-append-version="true"></script>
+}

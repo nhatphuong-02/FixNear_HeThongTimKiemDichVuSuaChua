@@ -1,0 +1,28 @@
+@model int
+@{
+    ViewData["Title"] = "Gửi yêu cầu bảo hành";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/warranty.css" asp-append-version="true" />
+}
+<div class="container workspace warranty-page warranty-claim-page" id="warrantyApp"
+     data-root="@Url.Content("~/")" data-kind="warranties" data-role="1"
+     data-mode="claim" data-id="@Model">
+    @Html.AntiForgeryToken()
+    <a data-breadcrumb-parent-link asp-action="Detail" asp-route-id="@Model" class="back-link d-inline-block mb-3">← Quay lại phiếu bảo hành</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <h1>Gửi yêu cầu bảo hành</h1>
+            <p class="mb-0">Chọn hình thức bảo hành và mô tả vấn đề cần kiểm tra.</p>
+        </div>
+    </div>
+    <div id="warrantyMessage" role="status" aria-live="polite"></div>
+    <div class="warranty-claim-grid">
+        <section id="warrantyContent" aria-label="Thông tin yêu cầu"></section>
+        <aside id="warrantyActions" aria-label="Tóm tắt phiếu bảo hành"></aside>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/warranty.js" asp-append-version="true"></script>
+}

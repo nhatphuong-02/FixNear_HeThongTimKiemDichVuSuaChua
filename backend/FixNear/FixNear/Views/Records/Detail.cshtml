@@ -1,0 +1,282 @@
+@using FixNear.Web.ViewModels
+@model RequestDetail
+@{
+    ViewData["Title"] = "Chi tiết yêu cầu";
+    int role = (int)ViewBag.Role;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace repair-detail-v26">
+    <a data-breadcrumb-parent-link asp-action="Index" class="back-link d-inline-block mb-3">← Tất cả yêu cầu</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">CHI TIẾT YÊU CẦU</div>
+            <h1>@Model.Shop</h1>
+            <p class="mb-0">
+                <span class="detail-status">@RecordLabels.Request(Model.Status)</span>
+            </p>
+        </div>
+    </div>
+    @{ TempData.Remove("RecordMessage"); }
+    @if (TempData["RecordError"] is string recordError) { <div class="alert alert-danger" role="alert">@recordError</div> }
+    @await Html.PartialAsync("~/Views/Shared/_RepairStepper.cshtml", ProgressTimeline.RepairOverview(Model.Status, Model.History.Select(h => h.Status)))
+    @await Html.PartialAsync("~/Views/Shared/_RepairNextAction.cshtml", Model)
+    @if (Model.Status == 10 && role is (1 or 2 or 4))
+    {
+        <div class="d-flex justify-content-end mb-3">
+            <a asp-controller="WarrantyWeb" asp-action="Index" asp-route-requestId="@Model.Id" class="btn btn-outline-fixnear">Xem phiếu bảo hành</a>
+        </div>
+    }
+            @if (Model.Assignments.Count > 0)
+            {
+                <section class="fixnear-card mb-3 assignment-panel" id="assignment-panel">
+                    <h2 class="h5"><i class="bi bi-person-gear me-2"></i>Phân công kỹ thuật viên</h2>
+                    @if (TempData["AssignmentError"] is string assignmentError)
+                    { <div class="alert alert-danger" role="alert">@assignmentError</div> }
+                    @foreach (var a in Model.Assignments)
+                    {
+                        <div class="d-flex flex-wrap align-items-center gap-2 border-bottom py-3">
+                            <strong>@a.Name</strong>
+                            <span class="record-state">@(a.Status switch { 1 => "Chờ nhận việc", 2 => "Đã nhận việc", 3 => "Đã từ chối", 4 => "Đã hủy", _ => "Chưa xác định" })</span>
+                            @if (role == 3)
+                            {
+                                if (a.Status == 1 && Model.Status is not (3 or 10 or 11))
+                                {
+                                    <form asp-controller="TechnicianWork" asp-action="AssignmentResponse" method="post" data-confirm="Xác nhận nhận công việc này?">
+                                        <input type="hidden" name="assignmentId" value="@a.Id" />
+                                        <input type="hidden" name="accept" value="true" />
+                                        <button type="submit" class="btn btn-fixnear">Nhận công việc</button>
+                                    </form>
+                                    <details class="assignment-reject">
+                                        <summary class="btn btn-secondary-fixnear">Từ chối công việc</summary>
+                                        <form asp-controller="TechnicianWork" asp-action="AssignmentResponse" method="post" class="mt-2" data-confirm="Xác nhận từ chối công việc này?">
+                                            <input type="hidden" name="assignmentId" value="@a.Id" />
+                                            <input type="hidden" name="accept" value="false" />
+                                            <label for="reject-assignment-@a.Id" class="form-label">Lý do từ chối</label>
+                                            <textarea id="reject-assignment-@a.Id" name="reason" class="form-control mb-2" required maxlength="500"></textarea>
+                                            <button class="btn btn-outline-danger" type="submit">Xác nhận từ chối</button>
+                                        </form>
+                                    </details>
+                                }
+                                @if (a.Status != 1) { <a asp-controller="Work" asp-action="Operation" asp-route-id="TechnicianAssignment.GetAssignment" asp-route-assignmentId="@a.Id" class="btn btn-secondary-fixnear ms-auto">Chi tiết phân công</a> }
+                            }
+                            
+                        </div>
+                    }
+                </section>
+            }
+    <div class="row g-3 align-items-start">
+        <div class="col-lg-8 record-detail-stack">
+            <details class="fixnear-card repair-fold">
+                <summary><span><i class="bi bi-person-lines-fill"></i>Thông tin yêu cầu</span><i class="bi bi-chevron-down fold-chevron"></i></summary>
+                <div class="repair-fold-body">
+                <dl class="profile-dl">
+                    <dt>Cửa hàng</dt>
+                    <dd>
+                        @if (role == 4)
+                        {
+                            <span>@Model.Shop</span>
+                        }
+                        else
+                        {
+                            <a asp-controller="ShopWeb" asp-action="Detail" asp-route-id="@Model.ShopId" class="text-fixnear-brown">@Model.Shop</a>
+                        }
+                    </dd>
+                    <dt>Khách hàng</dt>
+                    <dd>@Model.Customer</dd>
+                    <dt>Ngày tạo</dt>
+                    <dd>@Model.Created.AddHours(7).ToString("dd/MM/yyyy HH:mm")</dd>
+                    <dt>Trạng thái</dt>
+                    <dd><span class="detail-status">@RecordLabels.Request(Model.Status)</span></dd>
+                </dl>
+                </div>
+            </details>
+            <details class="fixnear-card repair-fold">
+                <summary><span><i class="bi bi-geo-alt"></i>Địa chỉ và hình thức sửa chữa</span><i class="bi bi-chevron-down fold-chevron"></i></summary>
+                <div class="repair-fold-body">
+                <dl class="profile-dl">
+                    <dt>Hình thức</dt>
+                    <dd>@(Model.Method == 1 ? "Tại nhà" : Model.Method == 2 ? "Tại cửa hàng" : "Chưa xác định")</dd>
+                    <dt>Địa chỉ</dt>
+                    <dd>@(Model.Address ?? "Chưa có thông tin địa chỉ được phép xem")</dd>
+                </dl>
+                </div>
+            </details>
+            <details class="fixnear-card repair-fold">
+                <summary><span><i class="bi bi-tools"></i>Dịch vụ và tình trạng thiết bị</span><i class="bi bi-chevron-down fold-chevron"></i></summary>
+                <div class="repair-fold-body">
+                @if (Model.Services.Count > 0)
+                {
+                    <ul class="list-unstyled d-flex flex-wrap gap-2 mb-3">
+                        @foreach (var service in Model.Services)
+                        {
+                            <li class="record-state">@service</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p>Chưa có dịch vụ.</p>
+                }
+                <p class="record-description mb-0">@(Model.Description ?? "Chưa có mô tả")</p>
+                </div>
+            </details>
+            <details class="fixnear-card repair-fold">
+                <summary><span><i class="bi bi-images"></i>Hình ảnh thiết bị</span><i class="bi bi-chevron-down fold-chevron"></i></summary>
+                <div class="repair-fold-body">
+                @if (Model.Images.Count == 0)
+                {
+                    <p class="mb-0">Chưa có hình ảnh đính kèm.</p>
+                }
+                else
+                {
+                    <div class="record-detail-gallery">
+                        @foreach (var image in Model.Images)
+                        {
+                            if ((Uri.TryCreate(image.Url, UriKind.Absolute, out var imageUri) && (imageUri.Scheme == "https" || imageUri.Scheme == "http")) || (image.Url.StartsWith("/") && !image.Url.StartsWith("//") && !image.Url.Contains('\\')))
+                            {
+                                <figure>
+                                    <a href="@image.Url" target="_blank" rel="noopener noreferrer">
+                                        <img src="@image.Url" alt="@(image.Caption ?? "Ảnh thiết bị")" loading="lazy" />
+                                    </a>
+                                    @if (!string.IsNullOrWhiteSpace(image.Caption))
+                                    {
+                                        <figcaption>@image.Caption</figcaption>
+                                    }
+                                </figure>
+                            }
+                        }
+                    </div>
+                }
+                </div>
+            </details>
+            <details class="fixnear-card repair-fold">
+                <summary><span><i class="bi bi-calendar-event"></i>Thời gian mong muốn</span><i class="bi bi-chevron-down fold-chevron"></i></summary>
+                <div class="repair-fold-body">
+                <dl class="profile-dl">
+                    <dt>Ngày mong muốn</dt>
+                    <dd>@(Model.Date?.ToString("dd/MM/yyyy") ?? "Chưa chọn")</dd>
+                    <dt>Khung giờ</dt>
+                    <dd>@(Model.From?.ToString("HH:mm") ?? "—") – @(Model.To?.ToString("HH:mm") ?? "—")</dd>
+                </dl>
+                </div>
+            </details>
+
+            <details id="current-schedule" class="fixnear-card repair-fold" open="@(Model.Schedules.Any(s => !s.CustomerConfirmedAt.HasValue) && (role is 1 or 2))">
+                <summary><span><i class="bi bi-calendar-check"></i>Lịch hẹn sửa chữa hiện tại</span><i class="bi bi-chevron-down fold-chevron"></i></summary>
+                <div class="repair-fold-body">
+                @if (Model.Schedules.Count == 0)
+                {
+                    <p>Chưa có lịch hiện hành từ cửa hàng.</p>
+                }
+                @foreach (var sch in Model.Schedules)
+                {
+                    <div class="border-bottom pb-3 mb-3">
+                        <p>@sch.From.AddHours(7).ToString("dd/MM/yyyy HH:mm") – @sch.To.AddHours(7).ToString("dd/MM/yyyy HH:mm") · @sch.Technician</p>
+                        @if (sch.CustomerConfirmedAt.HasValue)
+                        {
+                            <p class="text-success">Đã xác nhận lịch chính thức.</p>
+                        }
+                        else
+                        {
+                            <p class="text-warning-emphasis">Đang chờ khách hàng xác nhận.</p>
+                            @if (role == 1 && Model.Status == 4)
+                            {
+                                <form asp-action="RespondSchedule" method="post" class="mb-2" data-confirm="Bạn có muốn xác nhận thao tác lịch hẹn này?">
+                                    <input type="hidden" name="id" value="@Model.Id" />
+                                    <input type="hidden" name="scheduleId" value="@sch.Id" />
+                                    <button name="accept" value="true" class="btn btn-fixnear" type="submit" disabled="@(sch.From <= DateTime.UtcNow)">Xác nhận lịch</button>
+                                </form>
+                                <form asp-action="RespondSchedule" method="post" data-confirm="Bạn có muốn xác nhận thao tác lịch hẹn này?">
+                                    <input type="hidden" name="id" value="@Model.Id" />
+                                    <input type="hidden" name="scheduleId" value="@sch.Id" />
+                                    <label class="form-label" for="reject-@sch.Id">Lý do cần đổi lịch</label>
+                                    <input id="reject-@sch.Id" name="reason" class="form-control mb-2" maxlength="500" required />
+                                    <button name="accept" value="false" class="btn btn-outline-danger" type="submit">Từ chối lịch</button>
+                                </form>
+                            }
+                        }
+                        @if (role == 2 && Model.Status == 4)
+                        {
+                            <form asp-action="CancelSchedule" method="post" class="mt-3" data-confirm="Bạn có muốn xác nhận thao tác lịch hẹn này?">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="shopId" value="@Model.ShopId" />
+                                <input type="hidden" name="scheduleId" value="@sch.Id" />
+                                <label class="form-label" for="cancel-@sch.Id">Lý do hủy / đổi lịch</label>
+                                <input id="cancel-@sch.Id" name="reason" class="form-control mb-2" maxlength="500" required />
+                                <button type="submit" class="btn btn-outline-danger">Hủy lịch hiện tại</button>
+                            </form>
+                        }
+                    </div>
+                }
+                </div>
+            </details>
+            <details class="fixnear-card repair-fold">
+                <summary><span><i class="bi bi-calendar2-week"></i>Lịch sử lịch hẹn</span><i class="bi bi-chevron-down fold-chevron"></i></summary>
+                <div class="repair-fold-body">
+                @if (Model.ScheduleHistory.Count == 0)
+                {
+                    <p class="mb-0">Chưa có lịch hẹn trước đó.</p>
+                }
+                <div class="record-detail-timeline">
+                    @foreach (var sch in Model.ScheduleHistory)
+                    {
+                        <div class="record-detail-event @(sch.Status is 2 or 3 ? "done" : sch.Status == 1 ? "current" : "stopped")">
+                            <strong>@(sch.Status switch { 1 => sch.CustomerConfirmedAt.HasValue ? "Đã xác nhận" : "Đã đề xuất", 2 => "Đã đổi lịch", 3 => "Đã hoàn thành", 4 => "Đã hủy", _ => "Chưa xác định" })</strong>
+                            <time>@sch.From.AddHours(7).ToString("dd/MM/yyyy HH:mm") – @sch.To.AddHours(7).ToString("dd/MM/yyyy HH:mm")</time>
+                            <p class="mb-1">@sch.Technician</p>
+                            @if (!string.IsNullOrWhiteSpace(sch.CancelReason))
+                            {
+                                <p class="mb-0">Lý do: @FixNear.Helpers.WebDisplay.HistoryText(sch.CancelReason)</p>
+                            }
+                        </div>
+                    }
+                </div>
+                </div>
+            </details>
+        </div>
+        <div class="col-lg-4 record-detail-actions">
+            <details class="fixnear-card repair-fold">
+                <summary><span>Hồ sơ và thao tác khác</span><i class="bi bi-chevron-down fold-chevron"></i></summary>
+                <div class="repair-fold-body">
+                <div class="d-grid gap-2">
+                    <a asp-action="Quotes" asp-route-requestId="@Model.Id" class="btn btn-secondary-fixnear">Báo giá của yêu cầu</a>
+                    @if (role == 2 && Model.Status == 1)
+                    {
+                        <a asp-controller="Work" asp-action="Operation" asp-route-id="Manager.RejectRepairRequest" asp-route-repairRequestId="@Model.Id" asp-route-shopId="@Model.ShopId" class="btn btn-secondary-fixnear">Từ chối yêu cầu</a>
+                    }
+                    @if (role == 3 && Model.Assignments.Any(a => a.Status == 2))
+                    {
+                        if (Model.Status >= 5 && Model.Status <= 10)
+                        {
+                            <a asp-controller="TechnicianWork" asp-action="Index" asp-route-operation="survey" asp-route-repairRequestId="@Model.Id" class="btn btn-secondary-fixnear">Xem báo cáo khảo sát</a>
+                        }
+                        if (Model.Status == 8 && ViewBag.HasOpenQuote != true)
+                        {
+                            <a asp-controller="Work" asp-action="Operation" asp-route-id="Quote.CreateQuote" asp-route-repairRequestId="@Model.Id" class="btn btn-secondary-fixnear">Lập báo giá phát sinh</a>
+                        }
+                        if (Model.Status is 9 or 10)
+                        {
+                            <a asp-controller="TechnicianWork" asp-action="Index" asp-route-operation="complete" asp-route-repairRequestId="@Model.Id" class="btn btn-secondary-fixnear">Xem báo cáo hoàn thành</a>
+                        }
+                    }
+                    <a asp-controller="Ledger" asp-action="Index" asp-route-kind="invoices" asp-route-requestId="@Model.Id" class="btn btn-secondary-fixnear">Hóa đơn</a>
+                    <a asp-controller="Ledger" asp-action="Index" asp-route-kind="payments" asp-route-requestId="@Model.Id" class="btn btn-secondary-fixnear">Thanh toán</a>
+                    <a asp-controller="Ledger" asp-action="Index" asp-route-kind="completions" asp-route-requestId="@Model.Id" class="btn btn-secondary-fixnear">Nghiệm thu</a>
+                    @if (role == 1)
+                    {
+                        <a asp-controller="V8" asp-action="Index" asp-route-id="complaints" asp-route-requestId="@Model.Id" asp-route-create="true" class="btn btn-secondary-fixnear">Gửi khiếu nại</a>
+                        <a asp-controller="Ledger" asp-action="Index" asp-route-kind="eligible" asp-route-requestId="@Model.Id" class="btn btn-secondary-fixnear">Đánh giá dịch vụ</a>
+                    }
+                    @if (role != 3 && Model.Status != 10)
+                    {
+                        <a asp-controller="WarrantyWeb" asp-action="Index" asp-route-requestId="@Model.Id" class="btn btn-secondary-fixnear">Phiếu bảo hành liên quan</a>
+                    }
+
+                </div>
+                </div>
+            </details>
+        </div>
+    </div>
+</div>

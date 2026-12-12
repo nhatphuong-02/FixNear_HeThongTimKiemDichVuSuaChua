@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Customers;
+using FixNear.Domain.Models.Customers;
 using FixNear.Domain.Models.Repairs;
 using FixNear.Domain.Models.Shops;
 using FixNear.Domain.Models.Warranties;
@@ -18,6 +18,9 @@ public partial class Invoice
     public int ShopId { get; set; }
 
     public decimal TotalAmount { get; set; }
+
+    public decimal TravelFee { get; set; }
+    public decimal PlatformFee { get; set; }
 
     public int Status { get; set; }
 

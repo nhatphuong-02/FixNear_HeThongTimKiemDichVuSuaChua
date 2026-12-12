@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Billing;
+using FixNear.Domain.Models.Billing;
 using FixNear.Domain.Models.Repairs;
 using System;
 using System.Collections.Generic;
@@ -12,6 +12,8 @@ public partial class Warranty
     public int RepairRequestId { get; set; }
 
     public int? InvoiceId { get; set; }
+
+    public int? QuoteDetailId { get; set; }
 
     public string WarrantyCode { get; set; } = null!;
 

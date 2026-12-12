@@ -1,0 +1,52 @@
+@model FixNear.Features.Auth.DTOs.LoginRequestDto
+@{
+    ViewData["Title"] = "Đăng nhập";
+    var byPhone = !string.IsNullOrWhiteSpace(Model?.Phone);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container auth-shell">
+    <div class="auth-card fixnear-card">
+        <div class="web-kicker">CHÀO MỪNG TRỞ LẠI</div>
+        <h1>Đăng nhập FixNear</h1>
+        <p>Chọn phương thức đăng nhập để tiếp tục.</p>
+        @if (TempData["ActivationMessage"] is string activationMessage)
+        {
+            <div class="alert alert-success" role="status">@activationMessage</div>
+        }
+        <form asp-action="Login" method="post" id="loginForm">
+            <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <fieldset class="login-method mb-3">
+                <legend class="form-label">Đăng nhập bằng</legend>
+                <label>
+                    <input type="radio" name="loginMethod" value="email" checked="@(!byPhone)" />
+                    <i class="bi bi-envelope" aria-hidden="true"></i> Email
+                </label>
+                <label>
+                    <input type="radio" name="loginMethod" value="phone" checked="@byPhone" />
+                    <i class="bi bi-phone" aria-hidden="true"></i> Số điện thoại
+                </label>
+            </fieldset>
+            <div id="loginEmail" hidden="@byPhone">
+                <label class="form-label" asp-for="Email">Email</label>
+                <input asp-for="Email" type="email" class="form-control mb-3" autocomplete="email" required="@(!byPhone)" disabled="@byPhone" />
+            </div>
+            <div id="loginPhone" hidden="@(!byPhone)">
+                <label class="form-label" asp-for="Phone">Số điện thoại</label>
+                <input asp-for="Phone" type="tel" class="form-control mb-3" autocomplete="tel" required="@byPhone" disabled="@(!byPhone)" />
+            </div>
+            <label class="form-label" asp-for="Password">Mật khẩu</label>
+            <input asp-for="Password" type="password" class="form-control mb-4" required autocomplete="current-password" />
+            <button class="btn btn-fixnear w-100" type="submit">Đăng nhập</button>
+        </form>
+        <div class="auth-links">
+            <p class="mb-2">Chưa có tài khoản? <a asp-action="Register" class="fw-bold">Đăng ký ngay</a>
+            </p>
+            <a asp-action="Verify" class="auth-link">
+                <i class="bi bi-envelope-check"></i> Xác thực email <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+        </div>
+    </div>
+</div>

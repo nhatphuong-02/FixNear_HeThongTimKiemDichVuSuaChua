@@ -1,0 +1,35 @@
+@model FixNear.Web.ViewModels.RepairNavigationModel
+@{
+    var links = new[]
+    {
+        (Key: "requests", Label: "Yêu cầu sửa chữa", Controller: "Records", Action: "Index"),
+        (Key: "quotes", Label: "Báo giá", Controller: "Records", Action: "Quotes"),
+        (Key: "quote-history", Label: "Lịch sử báo giá", Controller: "Records", Action: "Quotes"),
+        (Key: "invoices", Label: "Hóa đơn", Controller: "Ledger", Action: "Index"),
+        (Key: "payments", Label: "Thanh toán", Controller: "Ledger", Action: "Index"),
+        (Key: "completions", Label: "Nghiệm thu", Controller: "Ledger", Action: "Index"),
+        (Key: "reviews", Label: Model.Role == 1 ? "Đánh giá của tôi" : "Đánh giá", Controller: "Ledger", Action: "Index"),
+        (Key: "eligible", Label: "Dịch vụ chờ đánh giá", Controller: "Ledger", Action: "Index")
+    };
+}
+@if (Model.Role != 4)
+{
+    <nav class="repair-navigation mb-4" aria-label="Nghiệp vụ sửa chữa">
+        @foreach (var item in links)
+        {
+            if (item.Key == "eligible" && Model.Role != 1)
+            {
+                continue;
+            }
+            <a asp-area=""
+               asp-controller="@item.Controller"
+               asp-action="@item.Action"
+               asp-route-kind="@(item.Controller == "Ledger" ? item.Key : null)"
+               asp-route-history="@(item.Key == "quote-history" ? "true" : null)"
+               class="btn @(Model.Active == item.Key ? "btn-fixnear" : "btn-outline-fixnear")"
+               aria-current="@(Model.Active == item.Key ? "page" : null)">
+                @item.Label
+            </a>
+        }
+    </nav>
+}

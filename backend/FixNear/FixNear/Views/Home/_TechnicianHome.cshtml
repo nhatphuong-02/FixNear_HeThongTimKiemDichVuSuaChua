@@ -1,0 +1,45 @@
+@using FixNear.Web.ViewModels
+@model RoleHomePage
+@{
+    var incoming = Model.Jobs.Where(j => j.AssignmentStatus == 1 && j.Status is not (3 or 9 or 10 or 11)).ToList();
+    var active = Model.Jobs.Where(j => j.AssignmentStatus == 2 && j.Status is not (3 or 10 or 11)).ToList();
+    var finished = Model.Jobs.Where(j => j.AssignmentStatus == 2 && j.Status == 10).ToList();
+    var groups = new[] { (Key: "pending", Label: "Chờ nhận việc", Count: Model.PendingCount, Jobs: incoming), (Key: "active", Label: "Đang thực hiện", Count: Model.ActiveCount, Jobs: active), (Key: "completed", Label: "Hoàn thành", Count: Model.FinishedCount, Jobs: finished) };
+    var tab = Context.Request.Query["tab"].ToString();
+    if (!groups.Any(g => g.Key == tab)) { tab = Model.PendingCount > 0 ? "pending" : "active"; }
+    string ActionText(RoleHomeJob j) => j.Status switch { 4 => "Kiểm tra lịch / khảo sát", 5 => "Khảo sát / báo giá", 6 => "Theo dõi báo giá", 7 => "Bắt đầu sửa chữa", 8 => "Tiếp tục sửa chữa", 9 => "Theo dõi nghiệm thu", _ => "Xem công việc" };
+}
+<div class="container technician-home-v31">
+    <header class="tech-home-header mb-4">
+        <div><h1>Công việc của tôi</h1><p class="mb-0">@User.Identity?.Name · @Model.ShopCount cửa hàng hợp tác</p></div>
+        <a asp-controller="MyShops" asp-action="Shifts" class="btn btn-outline-fixnear"><i class="bi bi-calendar-event me-1"></i>Lịch làm việc</a>
+    </header>
+    <section class="fixnear-card fn-tech-board mb-3">
+        <nav class="fn-tech-tabs" aria-label="Nhóm công việc">
+            @foreach (var group in groups)
+            {
+                <a asp-controller="Home" asp-action="Index" asp-route-tab="@group.Key" class="fn-tech-tab @(tab == group.Key ? "selected" : "")" aria-current="@(tab == group.Key ? "page" : null)"><strong>@group.Count.ToString("D2")</strong><span>@group.Label</span></a>
+            }
+        </nav>
+        @{ var current = groups.Single(g => g.Key == tab); }
+        @if (current.Jobs.Count == 0) { <p class="fn-tech-empty">Chưa có công việc trong nhóm này.</p> }
+        @foreach (var job in current.Jobs)
+        {
+            <article class="fn-tech-job">
+                <div class="d-flex justify-content-between gap-2 flex-wrap"><span class="fn-job-meta">#@job.Id · @job.Shop</span><span class="record-state">@(tab == "pending" ? "Chờ nhận việc" : RecordLabels.Request(job.Status))</span></div>
+                <h2 class="h6 mb-0">@job.Description</h2>
+                <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap"><span class="fn-job-meta">@job.Customer</span><a asp-controller="Records" asp-action="Detail" asp-route-id="@job.Id" class="btn @(tab == "completed" ? "btn-secondary-fixnear" : "btn-fixnear") btn-sm">@(tab == "pending" ? "Xem và nhận việc" : tab == "completed" ? "Xem chi tiết" : ActionText(job)) <i class="bi bi-arrow-right"></i></a></div>
+            </article>
+        }
+        <div class="text-end mt-3"><a asp-controller="Records" asp-action="Index" class="btn btn-secondary-fixnear btn-sm">Xem tất cả công việc</a></div>
+    </section>
+    <div class="fn-tech-extra mb-3">
+        <a asp-controller="MyShops" asp-action="Index"><strong>Cửa hàng hợp tác</strong><span>@Model.ShopCount cửa hàng <i class="bi bi-chevron-right"></i></span></a>
+        <a asp-controller="WarrantyWeb" asp-action="Requests"><strong>Công việc bảo hành</strong><span>Xem yêu cầu <i class="bi bi-chevron-right"></i></span></a>
+    </div>
+    <nav class="fn-tech-footer fn-tech-tools-v33" aria-label="Công cụ kỹ thuật viên">
+        <a asp-controller="MyShops" asp-action="Invitations"><strong>Lời mời hợp tác</strong><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a asp-controller="Profile" asp-action="Specializations"><strong>Chuyên môn</strong><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a asp-controller="Workflow" asp-action="Index" asp-route-section="verification"><strong>Xác minh hồ sơ</strong><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+    </nav>
+</div>

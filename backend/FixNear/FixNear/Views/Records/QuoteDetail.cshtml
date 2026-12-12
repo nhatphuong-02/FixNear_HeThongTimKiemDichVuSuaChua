@@ -1,0 +1,158 @@
+@using FixNear.Web.ViewModels
+@model QuotePage
+@{
+    var q = Model.Quote;
+    ViewData["Title"] = "Chi tiết báo giá";
+    var lineInfo = Model.Lines.ToDictionary(x => x.QuoteDetailId);
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    var isDraft = q.Status == 1;
+    var expired = (q.Status is 1 or 2) && q.ValidUntil.HasValue && q.ValidUntil.Value <= DateTime.UtcNow;
+    var superseded = ViewBag.SupersededQuote == true;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <a data-breadcrumb-parent-link asp-action="Quotes" class="d-inline-block mb-3">← Tất cả báo giá</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">CHI TIẾT BÁO GIÁ</div>
+            <h1>@q.QuoteNumber</h1>
+            <p class="mb-0">@Model.Shop · <span class="detail-status">@RecordLabels.Quote(expired ? 5 : q.Status)</span>
+            </p>
+        </div>
+    </div>
+    @if(TempData["RecordMessage"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+    @if (TempData["RecordError"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+    <section class="fixnear-card repair-stepper mb-3" aria-label="Tiến trình báo giá">
+        <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">Tiến trình báo giá</h2><a asp-controller="V8" asp-action="Index" asp-route-id="quote-versions" asp-route-recordId="@q.QuoteId" class="btn btn-secondary-fixnear btn-sm">Các phiên bản báo giá</a></div>
+        <div class="repair-step-scroll"><ol class="repair-step-track compact-step-track">
+            @for (int i = 1; i <= 3; i++) {
+                var tone = expired && i == q.Status ? "stopped" : q.Status == 4 && i == 3 ? "stopped" : q.Status > i || q.Status == 3 ? "done" : q.Status == i ? "current" : "future";
+                <li class="repair-step @tone"><span class="repair-step-number">@(tone == "done" ? "✓" : tone == "stopped" ? "×" : i.ToString())</span><strong>@(i == 1 ? "Lập báo giá" : i == 2 ? "Chờ phản hồi" : q.Status == 4 ? "Đã từ chối" : "Chấp nhận báo giá")</strong></li>
+            }
+        </ol></div>
+    </section>
+        <section class="fixnear-card next-action-v29 mb-3">
+            <div class="next-action-copy">
+                <div class="next-action-label">Báo giá</div>
+                <h2 class="h5">@(expired ? "Báo giá đã hết hiệu lực" : Model.Role == 1 && q.Status == 2 ? "Kiểm tra và phản hồi báo giá" : Model.Role == 2 && q.Status == 1 ? "Kiểm tra và gửi báo giá" : q.Status == 1 ? "Chờ cửa hàng gửi báo giá" : q.Status == 2 ? "Chờ khách hàng phản hồi" : q.Status == 3 ? "Báo giá đã được chấp nhận" : "Báo giá đã bị từ chối")</h2>
+                <p class="mb-0">@(expired ? "Báo giá không còn hiệu lực phản hồi. Kỹ thuật viên có thể lập báo giá mới nếu công việc còn đủ điều kiện." : q.Status == 3 ? "Quay lại yêu cầu để theo dõi tiến độ sửa chữa." : "Xem các hạng mục và tổng chi phí bên dưới trước khi xác nhận.")</p>
+            </div>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    @if(Model.Role==1 && q.Status==2 && (!q.ValidUntil.HasValue || q.ValidUntil.Value>DateTime.UtcNow))
+                    {
+                        <form asp-action="Respond" method="post" class="d-flex flex-wrap justify-content-end gap-2" data-confirm="Xác nhận phản hồi báo giá này?">
+                            <input type="hidden" name="id" value="@q.QuoteId" />
+                            <button name="accept" value="false" class="btn btn-outline-danger">Từ chối báo giá</button>
+                            <button name="accept" value="true" class="btn btn-fixnear">Chấp nhận báo giá</button>
+                        </form>
+                    }
+                    @if(Model.Role==2 && q.Status==1 && !superseded)
+                    {
+                        <a asp-controller="V8" asp-action="Index" asp-route-id="quote-edit" asp-route-recordId="@q.QuoteId" class="btn btn-secondary-fixnear">Chỉnh sửa báo giá nháp</a>
+                        @if (!q.ValidUntil.HasValue || q.ValidUntil.Value > DateTime.UtcNow)
+                        {
+                            <form asp-action="SendQuote" asp-route-id="@q.QuoteId" method="post"
+                                  data-confirm="Bạn có muốn gửi báo giá này cho khách hàng? Chính sách bảo hành sẽ được chốt khi gửi.">
+                                <button type="submit" class="btn btn-fixnear">Gửi báo giá</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-fixnear" disabled>Báo giá hết hiệu lực</button>
+                        }
+                    }
+                    <a asp-action="Detail" asp-route-id="@q.RepairRequestId" class="btn btn-outline-fixnear">Tiếp tục theo dõi yêu cầu</a>
+                </div>
+        </section>
+    @if (q.Status == 1 && (Model.Role is 2 or 3))
+    {
+        <div class="fixnear-card mb-3">
+            <h2 class="h5">Chính sách bảo hành</h2>
+            <p class="mb-2">Bảo hành dự kiến được lấy theo từng dịch vụ, hạng mục và linh kiện của chính cửa hàng này. Khi gửi báo giá, thời hạn và điều khoản sẽ được chốt; phiếu bảo hành chỉ được cấp sau thanh toán cho các mục được chấp nhận và có thời hạn bảo hành.</p>
+            @if (Model.Role == 2) { <a asp-controller="WarrantyWeb" asp-action="Policies" asp-route-shopId="@Model.ShopId" class="btn btn-secondary-fixnear">Thiết lập thời hạn bảo hành</a> }
+        </div>
+    }
+    <div class="row g-4 align-items-start">
+        <div class="col-12 record-detail-stack">
+            <section class="fixnear-card">
+                <h2 class="h5">Thông tin báo giá</h2>
+                <p>Ngày tạo: @q.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm") · @(q.IsSupplemental?"Báo giá phát sinh":"Báo giá ban đầu")</p>
+                <p>Hiệu lực đến: @(q.ValidUntil?.AddHours(7).ToString("dd/MM/yyyy HH:mm")??"Không giới hạn")</p>
+            </section>
+            <section class="fixnear-card">
+                <h2 class="h5">Các hạng mục báo giá</h2>
+                <div class="table-responsive">
+                    <table class="table records-table">
+                        <thead>
+                            <tr>
+                                <th>Hạng mục</th>
+                                <th class="text-end">Số lượng</th>
+                                <th class="text-end">Đơn giá</th>
+                                <th class="text-end">Thành tiền</th>
+                                <th>@(isDraft ? "Bảo hành dự kiến" : "Bảo hành đã chốt")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in q.Details)
+                            {
+                                var info = lineInfo.GetValueOrDefault(d.QuoteDetailId);
+                                var type = d.ItemType switch { 1 => "Dịch vụ", 2 => "Hạng mục sửa chữa", 3 => "Linh kiện", _ => "Hạng mục" };
+                                var days = info?.WarrantyDays;
+                                var terms = info?.WarrantyTerms;
+                                <tr>
+                                    <td>
+                                        <small class="text-fixnear-brown d-block">@type</small>
+                                        <strong>@(info?.Name ?? "Tên hạng mục không còn khả dụng")</strong>
+                                        @if (!string.IsNullOrWhiteSpace(d.Description))
+                                        {
+                                            <div class="small mt-1">@d.Description</div>
+                                        }
+                                    </td>
+                                    <td class="text-end">@d.Quantity.ToString("0.##", culture)</td>
+                                    <td class="text-end text-nowrap">@d.UnitPrice.ToString("#,0.##", culture) đ</td>
+                                    <td class="text-end text-nowrap fw-bold">@d.Amount.ToString("#,0.##", culture) đ</td>
+                                    <td style="min-width: 180px; max-width: 340px; overflow-wrap: anywhere; white-space: normal;">
+                                        @if (days > 0)
+                                        {
+                                            <strong class="text-success">@days ngày</strong>
+                                            @if (!string.IsNullOrWhiteSpace(terms))
+                                            {
+                                                <div class="small mt-1">@terms</div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">@(days.HasValue ? "Không áp dụng bảo hành" : "Chưa cấu hình chính sách")</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            @if (q.Details.Count == 0)
+                            {
+                                <tr><td colspan="5" class="text-center">Chưa có hạng mục báo giá.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="fixnear-card">
+                <h2 class="h5">Tổng hợp chi phí</h2>
+                <p class="text-end">Tiền sửa chữa: @q.TotalAmount.ToString("#,0.##", culture) đ · Di chuyển: @q.TravelFee.ToString("#,0.##", culture) đ · Nền tảng: @q.PlatformFee.ToString("#,0.##", culture) đ</p>
+                <h3 class="detail-total h4 text-end">Tổng tiền: @q.TotalWithFees.ToString("#,0.##", culture) đ</h3>
+            </section>
+
+        </div>
+
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/records.js" asp-append-version="true"></script>
+}

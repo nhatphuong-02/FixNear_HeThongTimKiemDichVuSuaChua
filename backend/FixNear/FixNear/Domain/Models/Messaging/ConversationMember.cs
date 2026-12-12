@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Identity;
+using FixNear.Domain.Models.Identity;
 using System;
 using System.Collections.Generic;
 

@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Locations;
+using FixNear.Domain.Models.Locations;
 using FixNear.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 

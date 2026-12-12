@@ -1,0 +1,105 @@
+@model FixNear.Web.ViewModels.ShopManagementPage
+@{
+    var kind = (string)ViewBag.Kind;
+    ViewData["Title"] = kind == "services" ? "Dịch vụ và bảng giá" : "Hạng mục và linh kiện";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="shopCatalog" data-root="@Url.Content("~/")" data-kind="@kind" data-shop="@(Model.Selected?.Id)">
+    @Html.AntiForgeryToken()
+    <nav data-local-breadcrumb>
+        <a asp-controller="Work" asp-action="Index">Quản lý</a>
+        @if (Model.Selected is not null)
+        {
+            <a asp-action="Manage" asp-route-id="@Model.Selected.Id">@Model.Selected.Name</a>
+        }
+    </nav>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">QUẢN LÝ CỬA HÀNG</div>
+            <h1>@ViewData["Title"]</h1>
+            <p class="mb-0">Chọn cửa hàng, tìm bản ghi và thực hiện thao tác trên từng dòng.</p>
+        </div>
+    </div>
+    @if (Model.Selected is null)
+    {
+        <section class="fixnear-card">Bạn chưa có cửa hàng trong phạm vi quản lý.</section>
+    }
+    else
+    {
+        <form method="get" asp-action="Catalog" class="fixnear-card mb-3">
+            <input type="hidden" name="kind" value="@kind" />
+            <label for="catalogShop" class="form-label">Cửa hàng</label>
+            <div class="d-flex flex-wrap gap-2">
+                <select id="catalogShop" name="shopId" class="form-select flex-grow-1" style="width:auto">
+                    @foreach (var shop in Model.Shops)
+                    {
+                        <option value="@shop.Id" selected="@(shop.Id == Model.Selected.Id)">@shop.Name</option>
+                    }
+                </select>
+                <button class="btn btn-fixnear">Chọn cửa hàng</button>
+            </div>
+        </form>
+        @if (kind == "services")
+        {
+            <div class="fixnear-card mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div><strong>Thiết lập dịch vụ để kỹ thuật viên lập báo giá</strong><p class="small mb-0">Thêm dịch vụ cửa hàng, sau đó tạo đơn giá tại tab Bảng giá dịch vụ. Chỉ dịch vụ hoạt động và giá đang hiệu lực xuất hiện trong báo giá.</p></div>
+                <a asp-action="Catalog" asp-route-kind="services" asp-route-shopId="@Model.Selected.Id" asp-route-tab="prices" class="btn btn-fixnear">Mở bảng giá</a>
+            </div>
+        }
+        <section class="fixnear-card mb-3" id="catalogList">
+            <div id="catalogTabs" class="d-flex flex-wrap gap-2 mb-3">
+            </div>
+            <form id="catalogSearchForm" class="d-flex flex-wrap gap-2 mb-3">
+                <input id="catalogSearch" class="form-control flex-grow-1" style="width:auto" placeholder="Tìm theo tên" aria-label="Tìm theo tên" />
+                <select id="catalogState" class="form-select w-auto" aria-label="Trạng thái">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="true">Đang hoạt động</option>
+                    <option value="false">Ngừng hoạt động</option>
+                </select>
+                <button class="btn btn-secondary-fixnear">Tìm kiếm</button>
+                <button type="button" id="catalogAdd" class="btn btn-fixnear"><i class="bi bi-plus-lg me-1"></i>Thêm mới</button>
+            </form>
+            <div id="catalogStatus" role="status">
+            </div>
+            <div class="table-responsive">
+                <table class="table management-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Tên</th>
+                            <th>Thông tin</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="catalogRows">
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex gap-2 justify-content-end align-items-center">
+                <button type="button" id="catalogPrev" class="btn btn-secondary-fixnear">Trang trước</button>
+                <span id="catalogPage">
+                </span>
+                <button type="button" id="catalogNext" class="btn btn-secondary-fixnear">Trang sau</button>
+            </div>
+        </section>
+        <section class="fixnear-card" id="catalogEditor" hidden>
+            <h2 id="catalogEditorTitle" class="h5 mb-3">
+            </h2>
+            <form id="catalogEditForm">
+                <div id="catalogFields" class="row g-3">
+                </div>
+                <div id="catalogEditStatus" role="status" class="mt-3">
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <button class="btn btn-fixnear" id="catalogSave">Lưu thay đổi</button>
+                    <button type="button" id="catalogCancel" class="btn btn-secondary-fixnear">Về danh sách</button>
+                </div>
+            </form>
+        </section>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/shop-catalog.js" asp-append-version="true"></script>
+}

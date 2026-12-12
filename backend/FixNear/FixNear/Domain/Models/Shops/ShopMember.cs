@@ -1,5 +1,5 @@
-﻿using FixNear.Domain.Models.Managers;
-using FixNear.Enums;
+using FixNear.Domain.Models.Managers;
+using FixNear.Domain.Enums;
 
 namespace FixNear.Domain.Models.Shops
 {

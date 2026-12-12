@@ -1,0 +1,123 @@
+@{
+    ViewData["Title"] = "Giới thiệu";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<div class="container home-page">
+    <section class="home-hero">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="hero-label">VỀ FIXNEAR</span>
+                <h1 class="hero-title">Sửa chữa gần bạn – <span>An tâm mỗi ngày.</span>
+                </h1>
+                <p class="hero-description" style="max-width: 100%">
+                    FixNear là nền tảng trực tuyến kết nối khách hàng với các cửa hàng và kỹ thuật viên sửa chữa trong khu vực, giúp việc tìm kiếm và sử dụng dịch vụ trở nên đơn giản, nhanh chóng và thuận tiện hơn.
+                </p>
+                <p class="hero-description" style="max-width: 100%">
+                    Khám phá dịch vụ, lựa chọn cửa hàng phù hợp, gửi yêu cầu và theo dõi quá trình sửa chữa ngay trên một nền tảng.
+                </p>
+                <div class="hero-actions">
+                    @if (!User.IsInRole("3"))
+                    {
+                        <a asp-area="" asp-controller="ServiceWeb" asp-action="Index" class="btn btn-fixnear">Khám phá dịch vụ</a>
+                        <a asp-area="" asp-controller="ShopWeb" asp-action="Index" class="btn btn-outline-fixnear">Tìm cửa hàng</a>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="hero-visual">
+                    <div class="hero-logo-wrapper">
+                        <img src="~/images/logo.png" asp-append-version="true" alt="FixNear" class="hero-logo" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-section">
+        <div class="section-heading text-center">
+            <span class="section-label">GIÁ TRỊ CỦA CHÚNG TÔI</span>
+            <h2 class="section-title">Sứ mệnh và tầm nhìn</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon">
+                        <i class="bi bi-bullseye" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="category-name">Sứ mệnh</h3>
+                    <p class="category-description">Xây dựng cầu nối giữa khách hàng và các đơn vị sửa chữa, giúp tiết kiệm thời gian, nâng cao tính minh bạch và đơn giản hóa trải nghiệm sử dụng dịch vụ. Đồng thời, hỗ trợ cửa hàng và kỹ thuật viên tiếp cận khách hàng và quản lý công việc hiệu quả hơn.</p>
+                </article>
+            </div>
+            <div class="col-md-6">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="category-name">Tầm nhìn</h3>
+                    <p class="category-description">Trở thành nền tảng kết nối dịch vụ sửa chữa đáng tin cậy, xây dựng cộng đồng khách hàng, cửa hàng và kỹ thuật viên chuyên nghiệp, góp phần nâng cao chất lượng dịch vụ trong cuộc sống hiện đại.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-section">
+        <div class="section-heading text-center">
+            <span class="section-label">TRẢI NGHIỆM CÙNG FIXNEAR</span>
+            <h2 class="section-title">Tại sao nên lựa chọn FixNear?</h2>
+            <p class="section-description">Một nền tảng, nhiều tiện ích cho nhu cầu sửa chữa hằng ngày.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon">
+                        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="category-name">Tìm kiếm thuận tiện</h3>
+                    <p class="category-description">Khám phá các dịch vụ và cửa hàng sửa chữa phù hợp trong khu vực.</p>
+                </article>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon">
+                        <i class="bi bi-receipt" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="category-name">Thông tin minh bạch</h3>
+                    <p class="category-description">Tham khảo thông tin dịch vụ, báo giá và đánh giá để lựa chọn phù hợp.</p>
+                </article>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon">
+                        <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="category-name">Kết nối dễ dàng</h3>
+                    <p class="category-description">Gửi yêu cầu và trao đổi với đơn vị cung cấp dịch vụ sửa chữa.</p>
+                </article>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <article class="fixnear-card category-card">
+                    <div class="category-icon">
+                        <i class="bi bi-clock-history" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="category-name">Theo dõi thuận tiện</h3>
+                    <p class="category-description">Theo dõi tiến độ sửa chữa, báo giá và thông tin thanh toán trên nền tảng.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-section">
+        <div class="home-hero text-center">
+            <span class="section-label">FIXNEAR – ĐỒNG HÀNH CÙNG BẠN</span>
+            <h2 class="section-title">Gần bạn hơn, sửa chữa dễ dàng hơn.</h2>
+            <p class="section-description">Tìm kiếm giải pháp sửa chữa phù hợp với nhu cầu của bạn ngay hôm nay.</p>
+            <div class="hero-actions justify-content-center">
+                <a asp-area="" asp-controller="ServiceWeb" asp-action="Index" class="btn btn-fixnear">Bắt đầu khám phá</a>
+            </div>
+        </div>
+    </section>
+</div>
