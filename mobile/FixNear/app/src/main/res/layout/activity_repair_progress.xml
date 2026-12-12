@@ -159,6 +159,17 @@
                         android:layout_height="52dp"
                         android:layout_marginTop="16dp"
                         android:enabled="false" />
+                    <TextView
+                        android:id="@+id/tvApprovedPartInfo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:padding="12dp"
+                        android:background="@drawable/bg_profile_menu_item"
+                        android:text="Chưa tải thông tin linh kiện."
+                        android:textSize="14sp"
+                        android:lineSpacingExtra="5dp"
+                        android:textColor="@color/text_primary_card" />
 
                     <EditText
                         android:id="@+id/edtRepairPartQuantity"
@@ -200,7 +211,88 @@
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
+            <!-- LICH SU LINH KIEN -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                app:cardBackgroundColor="@color/card_cream"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/border_card"
+                app:strokeWidth="1dp">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Lịch sử linh kiện"
+                        android:textColor="@color/text_primary_card"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Các linh kiện đã được ghi nhận trong yêu cầu sửa chữa."
+                        android:textColor="@color/text_secondary_card"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvPartHistoryTotal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="Tổng giá trị linh kiện: --"
+                        android:textColor="@color/accent_brown"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnRefreshPartHistory"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="12dp"
+                        android:text="Tải lại linh kiện"
+                        android:textAllCaps="false"
+                        android:backgroundTint="@color/accent_gold"
+                        android:textColor="@color/button_primary_text" />
+
+                    <ProgressBar
+                        android:id="@+id/progressPartHistory"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="16dp"
+                        android:indeterminateTint="@color/accent_gold"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvPartHistoryState"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center"
+                        android:text="Chưa tải lịch sử linh kiện."
+                        android:textColor="@color/text_secondary_card"
+                        android:textSize="14sp" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutPartHistoryItems"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
             <!-- HOAN TAT SUA CHUA -->
             <com.google.android.material.card.MaterialCardView
                 xmlns:app="http://schemas.android.com/apk/res-auto"

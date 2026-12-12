@@ -162,7 +162,11 @@ interface TechnicianApi {
         @Path("rid") rid: Int,
         @Body body: SurveyRequest
     ): Response<ActionResponse>
-
+    // Doc lai bao cao khao sat da luu
+    @GET("api/technician/repairs/{rid}/survey")
+    suspend fun getSurveyReport(
+        @Path("rid") rid: Int
+    ): Response<TechnicianSurveyResponse>
     @POST("api/technician/repairs/{rid}/start-repair")
     suspend fun startRepair(
         @Path("rid") rid: Int
@@ -173,7 +177,11 @@ interface TechnicianApi {
         @Path("rid") rid: Int,
         @Body body: PartUsageRequest
     ): Response<ActionResponse>
-
+    // Lay lich su linh kien da su dung
+    @GET("api/technician/repairs/{rid}/parts")
+    suspend fun getPartUsages(
+        @Path("rid") repairRequestId: Int
+    ): Response<TechnicianPartUsageResponse>
     @POST("api/technician/repairs/{rid}/complete")
     suspend fun complete(
         @Path("rid") rid: Int,
@@ -219,4 +227,9 @@ interface TechnicianApi {
     suspend fun getQuote(
         @Path("id") id: Int
     ): Response<ApiResponse<QuoteResponse>>
+    // Lay danh sach bao gia theo yeu cau sua chua
+    @GET("api/technician/repairs/{rid}/quotes")
+    suspend fun getRepairQuotes(
+        @Path("rid") repairRequestId: Int
+    ): Response<TechnicianQuoteListResponse>
 }

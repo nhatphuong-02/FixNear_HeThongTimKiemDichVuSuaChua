@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.fixnear.R
 import com.example.fixnear.ui.assignment.TechnicianNotification
 import com.google.android.material.card.MaterialCardView
+import com.example.fixnear.ui.home.ChatUi
 
 class TechnicianNotificationAdapter(
     private val onItemClick: (TechnicianNotification) -> Unit
@@ -171,21 +172,6 @@ class TechnicianNotificationAdapter(
 
         if (value.isNullOrBlank()) return "--"
 
-        val parts = value.take(10).split("-")
-
-        if (parts.size != 3) return value
-
-        val date =
-            "${parts[2]}/${parts[1]}/${parts[0]}"
-
-        val time = value
-            .substringAfter("T", "")
-            .take(5)
-
-        return if (time.isNotBlank()) {
-            "$date $time"
-        } else {
-            date
-        }
+        return ChatUi.readableDate(value)
     }
 }

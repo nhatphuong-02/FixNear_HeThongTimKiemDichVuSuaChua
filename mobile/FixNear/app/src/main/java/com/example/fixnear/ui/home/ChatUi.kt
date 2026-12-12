@@ -8,6 +8,9 @@ import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.example.fixnear.data.local.SessionManager
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 internal object ChatUi {
     const val GOLD = "#D8975B"
@@ -24,5 +27,58 @@ internal object ChatUi {
     }
     fun row(context:Context)=LinearLayout(context).apply {orientation=LinearLayout.VERTICAL; setPadding(dp(context,14),dp(context,12),dp(context,14),dp(context,12)); background=card(context)}
     fun margin(context:Context):LinearLayout.LayoutParams=LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(context,10)}
-    fun readableDate(value:String?):String = value?.replace("T"," ")?.take(16) ?: ""
+    fun readableDate(value: String?): String {
+
+        if (value.isNullOrBlank()) return ""
+
+        return try {
+
+            val match = Regex(
+                """^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})?$"""
+            ).matchEntire(value.trim())
+                ?: return value.replace("T", " ").take(16)
+
+            val datePart = match.groupValues[1]
+
+            val offset = match.groupValues[2]
+
+            val pattern = if (offset.isNotEmpty()) {
+                "yyyy-MM-dd'T'HH:mm:ssXXX"
+            } else {
+                "yyyy-MM-dd'T'HH:mm:ss"
+            }
+
+            val input = SimpleDateFormat(
+                pattern,
+                Locale.US
+            ).apply {
+
+                timeZone = TimeZone.getTimeZone("UTC")
+
+                isLenient = false
+            }
+
+            val output = SimpleDateFormat(
+                "HH:mm - dd/MM/yyyy",
+                Locale("vi", "VN")
+            ).apply {
+
+                timeZone = TimeZone.getTimeZone(
+                    "Asia/Ho_Chi_Minh"
+                )
+            }
+
+            val date = input.parse(datePart + offset)
+
+            if (date != null) {
+                output.format(date)
+            } else {
+                value
+            }
+
+        } catch (_: Exception) {
+
+            value.replace("T", " ").take(16)
+        }
+    }
 }

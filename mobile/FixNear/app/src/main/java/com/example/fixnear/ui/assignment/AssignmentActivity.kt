@@ -29,7 +29,7 @@ import com.example.fixnear.data.model.technician.TechnicianAssignment
 import com.example.fixnear.data.remote.RetrofitClient
 import com.example.fixnear.databinding.ActivityAssignmentBinding
 import com.example.fixnear.ui.review.TechnicianReviewsActivity
-import com.example.fixnear.ui.review.TechnicianFeedbackActivity
+import com.example.fixnear.ui.account.TechnicianScheduleActivity
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -166,9 +166,8 @@ class AssignmentActivity : AppCompatActivity() {
                         )
 
                         2 -> navigateTo(
-                            TechnicianFeedbackActivity::class.java
+                            TechnicianScheduleActivity::class.java
                         )
-
                         3 -> navigateTo(
                             TechnicianAccountActivity::class.java
                         )
@@ -185,15 +184,23 @@ class AssignmentActivity : AppCompatActivity() {
             }
         )
     }
+    @Suppress("DEPRECATION")
     private fun navigateTo(activity: Class<*>) {
 
+        if (this::class.java == activity || isFinishing) return
+
         val intent = Intent(this, activity).apply {
+
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_NO_ANIMATION
         }
 
         startActivity(intent)
+
         finish()
+
+        overridePendingTransition(0, 0)
     }
 
 

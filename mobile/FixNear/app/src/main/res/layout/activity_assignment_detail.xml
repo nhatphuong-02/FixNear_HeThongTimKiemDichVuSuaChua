@@ -428,6 +428,18 @@
                 android:backgroundTint="@color/accent_gold"
                 android:stateListAnimator="@null"
                 android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnViewRepairQuotes"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:text="Xem báo giá đã lập"
+                android:textAllCaps="false"
+                android:textStyle="bold"
+                android:textColor="@color/button_primary_text"
+                android:visibility="gone"
+                app:backgroundTint="@color/accent_gold"
+                app:cornerRadius="12dp" />
 
             <!-- REPAIR PROGRESS -->
             <Button

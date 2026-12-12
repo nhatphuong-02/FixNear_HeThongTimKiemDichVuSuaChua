@@ -18,15 +18,18 @@
         android:paddingHorizontal="20dp"
         android:background="@color/background_dark">
 
+        <!-- FIXNEAR BRAND -->
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Công việc được giao"
-            android:textSize="20sp"
+            android:text="FixNear"
+            android:textSize="28sp"
             android:textStyle="bold"
-            android:textColor="@color/text_primary_dark" />
+            android:fontFamily="sans-serif-black"
+            android:textColor="@color/accent_gold" />
 
+        <!-- NOTIFICATION -->
         <FrameLayout
             android:layout_width="48dp"
             android:layout_height="48dp">
@@ -427,6 +430,7 @@
         app:tabIndicatorFullWidth="true"
         app:tabIndicatorGravity="top"
         app:tabIndicatorHeight="3dp"
+        app:tabIndicatorAnimationDuration="0"
         app:tabPaddingStart="0dp"
         app:tabPaddingEnd="0dp"
         app:tabInlineLabel="false"
@@ -449,14 +453,14 @@
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:icon="@drawable/ic_tech_feedback"
-            android:text="Phản hồi" />
+            android:icon="@drawable/ic_profile_calendar"
+            android:text="Lịch làm việc" />
 
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:icon="@drawable/ic_tech_account"
-            android:text="Tài khoản" />
+            android:text="Hồ sơ" />
 
     </com.google.android.material.tabs.TabLayout>
 
