@@ -150,8 +150,11 @@ object RetrofitClient {
     // ==============================
     // TECHNICIAN
     // ==============================
-
     val technicianApi: TechnicianApi by lazy {
         authed(TechnicianApi::class.java)
+    }
+
+    val accountSecurityApi: AccountSecurityApi by lazy {
+        authed(AccountSecurityApi::class.java)
     }
 }

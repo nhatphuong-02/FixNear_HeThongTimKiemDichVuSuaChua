@@ -1,4 +1,3 @@
-
 package com.example.fixnear.ui.review
 
 import android.os.Bundle
@@ -15,6 +14,10 @@ import com.example.fixnear.data.remote.RetrofitClient
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import android.content.Intent
+import com.example.fixnear.ui.assignment.AssignmentActivity
+import com.example.fixnear.ui.account.TechnicianAccountActivity
+import com.google.android.material.tabs.TabLayout
 
 class TechnicianFeedbackActivity : AppCompatActivity() {
 
@@ -42,6 +45,10 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
         private const val PAGE_SIZE = 10
     }
 
+    // =====================================
+    // KHOI TAO ACTIVITY
+    // =====================================
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -50,34 +57,129 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
         setupViews()
         setupRecyclerView()
         setupEvents()
+        setupNavigation()
 
         loadFeedback(1)
     }
 
-    private fun setupViews() {
-        rvFeedback = findViewById(R.id.rvTechnicianFeedback)
-        layoutState = findViewById(R.id.layoutFeedbackState)
+    override fun onResume() {
+        super.onResume()
 
-        tvStateTitle =
-            findViewById(R.id.tvFeedbackStateTitle)
-
-        tvStateMessage =
-            findViewById(R.id.tvFeedbackStateMessage)
-
-        tvFeedbackCount =
-            findViewById(R.id.tvFeedbackCount)
-
-        btnRetry = findViewById(R.id.btnRetryFeedback)
-        btnLoadMore = findViewById(R.id.btnLoadMoreFeedback)
-
-        progressFeedback =
-            findViewById(R.id.progressFeedback)
-
-        progressMore =
-            findViewById(R.id.progressMoreFeedback)
     }
 
+    // =====================================
+    // THANH DIEU HUONG
+    // =====================================
+
+    private fun setupNavigation() {
+
+        val tabLayout = findViewById<TabLayout>(
+            R.id.tabFeedbackSection
+        )
+
+        tabLayout.getTabAt(2)?.select()
+
+        tabLayout.addOnTabSelectedListener(
+            object : TabLayout.OnTabSelectedListener {
+
+                override fun onTabSelected(tab: TabLayout.Tab) {
+                    when (tab.position) {
+
+                        0 -> navigateTo(
+                            AssignmentActivity::class.java
+                        )
+
+                        1 -> navigateTo(
+                            TechnicianReviewsActivity::class.java
+                        )
+
+                        2 -> Unit
+
+                        3 -> navigateTo(
+                            TechnicianAccountActivity::class.java
+                        )
+                    }
+                }
+
+                override fun onTabUnselected(
+                    tab: TabLayout.Tab
+                ) = Unit
+
+                override fun onTabReselected(
+                    tab: TabLayout.Tab
+                ) = Unit
+            }
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    private fun navigateTo(activity: Class<*>) {
+
+        if (this::class.java == activity || isFinishing) return
+
+        val intent = Intent(this, activity).apply {
+
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_NO_ANIMATION
+        }
+
+        startActivity(intent)
+
+        finish()
+
+        overridePendingTransition(0, 0)
+    }
+
+    // =====================================
+    // ANH XA GIAO DIEN
+    // =====================================
+
+    private fun setupViews() {
+
+        rvFeedback = findViewById(
+            R.id.rvTechnicianFeedback
+        )
+
+        layoutState = findViewById(
+            R.id.layoutFeedbackState
+        )
+
+        tvStateTitle = findViewById(
+            R.id.tvFeedbackStateTitle
+        )
+
+        tvStateMessage = findViewById(
+            R.id.tvFeedbackStateMessage
+        )
+
+        tvFeedbackCount = findViewById(
+            R.id.tvFeedbackCount
+        )
+
+        btnRetry = findViewById(
+            R.id.btnRetryFeedback
+        )
+
+        btnLoadMore = findViewById(
+            R.id.btnLoadMoreFeedback
+        )
+
+        progressFeedback = findViewById(
+            R.id.progressFeedback
+        )
+
+        progressMore = findViewById(
+            R.id.progressMoreFeedback
+        )
+    }
+
+    // =====================================
+    // RECYCLERVIEW
+    // =====================================
+
     private fun setupRecyclerView() {
+
         adapter = TechnicianReviewAdapter()
 
         rvFeedback.layoutManager =
@@ -86,31 +188,48 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
         rvFeedback.adapter = adapter
     }
 
-    private fun setupEvents() {
-        findViewById<TextView>(
-            R.id.btnBackFeedback
-        ).setOnClickListener {
-            finish()
-        }
+    // =====================================
+    // CAC SU KIEN GIAO DIEN
+    // =====================================
 
+    private fun setupEvents() {
+
+
+
+
+        // Thu lai khi tai du lieu that bai
         btnRetry.setOnClickListener {
             loadFeedback(1)
         }
 
+        // Tai them nhan xet
         btnLoadMore.setOnClickListener {
             loadFeedback(currentPage + 1)
         }
     }
 
+    // =====================================
+    // DEM THONG BAO CHUA DOC
+    // =====================================
+
+
+
+    // =====================================
+    // TAI DANH SACH PHAN HOI
+    // =====================================
+
     private fun loadFeedback(page: Int) {
 
         if (isLoading) return
 
-        if (page > 1 && (!hasMore || currentPage == 0)) {
+        if (page > 1 &&
+            (!hasMore || currentPage == 0)
+        ) {
             return
         }
 
         if (page == 1) {
+
             currentPage = 0
             totalReviews = 0
             loadedReviews = 0
@@ -119,10 +238,12 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
 
             adapter.submitReviews(emptyList())
 
-            tvFeedbackCount.text = "Số nhận xét: --"
+            tvFeedbackCount.text =
+                "Số nhận xét: --"
         }
 
         isLoading = true
+
         showLoading(page)
 
         lifecycleScope.launch {
@@ -137,17 +258,20 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
                             .getMyReviewProfile()
 
                     if (!profileResponse.isSuccessful) {
+
                         throw IllegalStateException(
                             "Không thể tải hồ sơ kỹ thuật viên " +
                                     "(HTTP ${profileResponse.code()})."
                         )
                     }
 
-                    val profile = profileResponse.body()?.data
+                    val profile =
+                        profileResponse.body()?.data
 
                     if (profile == null ||
                         profile.technicianId <= 0
                     ) {
+
                         throw IllegalStateException(
                             "Không tìm thấy hồ sơ kỹ thuật viên."
                         )
@@ -157,6 +281,7 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
                 }
 
                 if (technicianId <= 0) {
+
                     throw IllegalStateException(
                         "Mã kỹ thuật viên không hợp lệ."
                     )
@@ -172,6 +297,7 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
                         )
 
                 if (!response.isSuccessful) {
+
                     throw IllegalStateException(
                         "Không thể tải nhận xét " +
                                 "(HTTP ${response.code()})."
@@ -194,6 +320,7 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
                 )
 
                 currentPage = result.page
+
                 totalReviews = result.totalCount
 
                 // Dem tong review da doc, ke ca review chi co sao
@@ -212,6 +339,7 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
                 updateContentState()
 
             } catch (e: CancellationException) {
+
                 throw e
 
             } catch (e: Exception) {
@@ -242,28 +370,45 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
 
                 isLoading = false
 
-                progressFeedback.visibility = View.GONE
-                progressMore.visibility = View.GONE
+                progressFeedback.visibility =
+                    View.GONE
+
+                progressMore.visibility =
+                    View.GONE
 
                 btnLoadMore.visibility =
-                    if (hasMore) View.VISIBLE else View.GONE
+                    if (hasMore) {
+                        View.VISIBLE
+                    } else {
+                        View.GONE
+                    }
             }
         }
     }
+
+    // =====================================
+    // CAP NHAT TRANG THAI NOI DUNG
+    // =====================================
 
     private fun updateContentState() {
 
         if (displayedComments > 0) {
 
-            rvFeedback.visibility = View.VISIBLE
-            layoutState.visibility = View.GONE
+            rvFeedback.visibility =
+                View.VISIBLE
+
+            layoutState.visibility =
+                View.GONE
 
         } else {
 
             val message = if (hasMore) {
+
                 "Chưa tìm thấy nhận xét trong các đánh giá " +
                         "đã tải. Nhấn Xem thêm để tiếp tục."
+
             } else {
+
                 "Khách hàng chưa để lại nhận xét bằng chữ."
             }
 
@@ -275,23 +420,35 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
         }
     }
 
+    // =====================================
+    // TRANG THAI DANG TAI
+    // =====================================
+
     private fun showLoading(page: Int) {
 
         btnRetry.visibility = View.GONE
+
         btnLoadMore.visibility = View.GONE
 
         if (page == 1) {
 
             rvFeedback.visibility = View.GONE
+
             layoutState.visibility = View.GONE
 
-            progressFeedback.visibility = View.VISIBLE
+            progressFeedback.visibility =
+                View.VISIBLE
 
         } else {
 
-            progressMore.visibility = View.VISIBLE
+            progressMore.visibility =
+                View.VISIBLE
         }
     }
+
+    // =====================================
+    // TRANG THAI RONG VA LOI
+    // =====================================
 
     private fun showState(
         title: String,
@@ -300,12 +457,18 @@ class TechnicianFeedbackActivity : AppCompatActivity() {
     ) {
 
         rvFeedback.visibility = View.GONE
+
         layoutState.visibility = View.VISIBLE
 
         tvStateTitle.text = title
+
         tvStateMessage.text = message
 
         btnRetry.visibility =
-            if (showRetry) View.VISIBLE else View.GONE
+            if (showRetry) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
     }
 }

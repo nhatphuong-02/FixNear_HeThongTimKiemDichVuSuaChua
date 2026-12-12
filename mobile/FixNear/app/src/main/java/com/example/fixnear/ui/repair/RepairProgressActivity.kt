@@ -10,7 +10,8 @@ import androidx.appcompat.app.AlertDialog
 import java.math.BigDecimal
 import android.widget.ArrayAdapter
 import android.widget.Spinner
-import com.example.fixnear.data.model.technician.ShopRepairPart
+import com.example.fixnear.data.model.technician.TechnicianApprovedPart
+import com.example.fixnear.data.model.technician.TechnicianPartUsage
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -18,8 +19,14 @@ import com.example.fixnear.data.remote.RetrofitClient
 import com.example.fixnear.data.model.technician.AssignStatus
 import com.example.fixnear.data.model.technician.RepairStatus
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import android.view.View
 import com.example.fixnear.R
+import android.widget.LinearLayout
+import android.widget.AdapterView
+import java.text.NumberFormat
+import java.util.Locale
+import com.example.fixnear.ui.home.ChatUi
 
 class RepairProgressActivity : AppCompatActivity() {
     private var isStartingRepair = false
@@ -29,7 +36,10 @@ class RepairProgressActivity : AppCompatActivity() {
     private var isCompletingRepair = false
     private var canCompleteRepair = false
     private var canRecordPart = false
-    private var repairParts: List<ShopRepairPart> = emptyList()
+    private var repairParts:
+            List<TechnicianApprovedPart> = emptyList()
+
+    private var isPartHistoryLoading = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -110,6 +120,41 @@ class RepairProgressActivity : AppCompatActivity() {
                     .show()
             }
         }
+        findViewById<Button>(
+            R.id.btnRefreshPartHistory
+        ).setOnClickListener {
+
+            if (
+                repairRequestId > 0 &&
+                !isStartingRepair &&
+                !isRecordingPart &&
+                !isCompletingRepair &&
+                !isPartHistoryLoading
+            ) {
+                loadRepairStatus(repairRequestId)
+            }
+        }
+
+        findViewById<Spinner>(
+            R.id.spinnerRepairPart
+        ).onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    showSelectedPartInfo()
+                }
+
+                override fun onNothingSelected(
+                    parent: AdapterView<*>?
+                ) {
+                    showSelectedPartInfo()
+                }
+            }
         if (repairRequestId <= 0) {
             tvRequestId.text = "Mã yêu cầu: --"
             tvStatus.text = "Trạng thái: Không xác định"
@@ -175,8 +220,10 @@ class RepairProgressActivity : AppCompatActivity() {
                         else -> "Không thể bắt đầu sửa chữa (${response.code()})"
                     }
                 }
-
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+
                 tvMessage.text =
                     "Không xác nhận được kết quả. " +
                             "Hãy kiểm tra trạng thái trước khi thử lại."
@@ -194,7 +241,13 @@ class RepairProgressActivity : AppCompatActivity() {
 
     private fun recordRepairPart(repairRequestId: Int) {
 
-        if (isRecordingPart || !canRecordPart) return
+        if (
+            repairRequestId <= 0 ||
+            isRecordingPart ||
+            isStartingRepair ||
+            isCompletingRepair ||
+            !canRecordPart
+        ) return
 
         val spinner = findViewById<Spinner>(
             R.id.spinnerRepairPart
@@ -245,7 +298,22 @@ class RepairProgressActivity : AppCompatActivity() {
             edtQuantity.requestFocus()
             return
         }
+        if (isPartHistoryLoading) return
 
+        val remainingQuantity =
+            BigDecimal.valueOf(part.remainingQuantity)
+
+        if (quantity > remainingQuantity) {
+
+            edtQuantity.error =
+                "Chỉ còn được sử dụng " +
+                        formatPartNumber(part.remainingQuantity) +
+                        " ${part.unit.orEmpty()}"
+
+            edtQuantity.requestFocus()
+
+            return
+        }
         val note = edtNote.text.toString().trim()
 
         if (note.length > 500) {
@@ -274,6 +342,7 @@ class RepairProgressActivity : AppCompatActivity() {
         lifecycleScope.launch {
 
             var resultUncertain = false
+            var shouldReloadParts = false
 
             try {
                 val response = RetrofitClient.technicianApi
@@ -293,9 +362,10 @@ class RepairProgressActivity : AppCompatActivity() {
 
                     edtQuantity.text.clear()
                     edtNote.text.clear()
+                    shouldReloadParts = true
 
                 } else {
-
+                    shouldReloadParts = true
                     message.text = when (response.code()) {
                         400 -> "Số lượng hoặc ghi chú không hợp lệ"
                         401 -> "Phiên đăng nhập đã hết hạn"
@@ -305,8 +375,10 @@ class RepairProgressActivity : AppCompatActivity() {
                         else -> "Ghi nhận thất bại (${response.code()})"
                     }
                 }
-
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+
                 resultUncertain = true
 
                 message.text =
@@ -314,31 +386,40 @@ class RepairProgressActivity : AppCompatActivity() {
                             "Hãy kiểm tra trước khi thử ghi nhận lại."
 
             } finally {
+
                 isRecordingPart = false
+
                 progress.visibility = View.GONE
 
                 if (!isFinishing && !isDestroyed) {
-                    setPartInputsEnabled(
-                        canRecordPart &&
-                                repairParts.isNotEmpty() &&
-                                !resultUncertain &&
-                                !isCompletingRepair &&
-                                !isStartingRepair
-                    )
-                    findViewById<Button>(
-                        R.id.btnCompleteRepair
-                    ).isEnabled =
-                        canCompleteRepair &&
-                                !isCompletingRepair &&
-                                !isStartingRepair &&
-                                !resultUncertain
-                    spinner.isEnabled =
-                        canRecordPart && repairParts.isNotEmpty()
 
-                    btnRecord.isEnabled =
-                        canRecordPart &&
-                                repairParts.isNotEmpty() &&
-                                !resultUncertain
+                    if (shouldReloadParts || resultUncertain) {
+
+                        // Khong dung so luong cu de ghi nhan tiep
+                        loadRepairStatus(repairRequestId)
+
+                    } else {
+
+                        val enabled =
+                            canRecordPart &&
+                                    repairParts.isNotEmpty() &&
+                                    !isPartHistoryLoading &&
+                                    !isCompletingRepair &&
+                                    !isStartingRepair
+
+                        setPartInputsEnabled(enabled)
+
+                        spinner.isEnabled = enabled
+
+                        btnRecord.isEnabled = enabled
+
+                        findViewById<Button>(
+                            R.id.btnCompleteRepair
+                        ).isEnabled =
+                            canCompleteRepair &&
+                                    !isCompletingRepair &&
+                                    !isStartingRepair
+                    }
                 }
             }
         }
@@ -429,7 +510,7 @@ class RepairProgressActivity : AppCompatActivity() {
         lifecycleScope.launch {
 
             var allowRetry = false
-
+            var completedSuccessfully = false
             try {
                 val response = RetrofitClient.technicianApi
                     .complete(repairRequestId, request)
@@ -456,6 +537,7 @@ class RepairProgressActivity : AppCompatActivity() {
 
                     // Chỉ cập nhật trạng thái sau khi API thành công
                     setResult(RESULT_OK)
+                    completedSuccessfully = true
 
                 } else {
 
@@ -474,8 +556,10 @@ class RepairProgressActivity : AppCompatActivity() {
                     // Chỉ cho thử lại trực tiếp nếu Backend báo lỗi dữ liệu
                     allowRetry = response.code() == 400
                 }
-
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+
 
                 message.text =
                     "Chưa xác nhận được kết quả. " +
@@ -510,6 +594,9 @@ class RepairProgressActivity : AppCompatActivity() {
                         canRecordPart &&
                                 allowRetry &&
                                 repairParts.isNotEmpty()
+                    if (completedSuccessfully) {
+                        loadRepairStatus(repairRequestId)
+                    }
                 }
             }
         }
@@ -526,95 +613,160 @@ class RepairProgressActivity : AppCompatActivity() {
         ).isEnabled = enabled
     }
 
-    private fun loadRepairParts(shopId: Int) {
-        val currentPartsRequest = ++partsLoadVersion
+    private fun loadPartUsage(
+        repairRequestId: Int
+    ) {
+
+        val requestVersion = ++partsLoadVersion
 
         val spinner = findViewById<Spinner>(
             R.id.spinnerRepairPart
         )
 
-        val message = findViewById<TextView>(
-            R.id.tvRepairMessage
+        val btnRecord = findViewById<Button>(
+            R.id.btnRecordRepairPart
         )
 
-        spinner.isEnabled = false
-        setPartInputsEnabled(false)
-        findViewById<Button>(
-            R.id.btnRecordRepairPart
-        ).isEnabled = false
+        val btnRefresh = findViewById<Button>(
+            R.id.btnRefreshPartHistory
+        )
+
+        val progress = findViewById<View>(
+            R.id.progressPartHistory
+        )
+
+        val tvState = findViewById<TextView>(
+            R.id.tvPartHistoryState
+        )
+
+        val tvInfo = findViewById<TextView>(
+            R.id.tvApprovedPartInfo
+        )
+
+        val tvTotal = findViewById<TextView>(
+            R.id.tvPartHistoryTotal
+        )
+
+        val container = findViewById<LinearLayout>(
+            R.id.layoutPartHistoryItems
+        )
+
+        isPartHistoryLoading = true
+
         repairParts = emptyList()
 
-        if (shopId <= 0) {
-            message.text = "Mã cửa hàng không hợp lệ"
-            return
-        }
+        spinner.adapter = null
+        spinner.isEnabled = false
+
+        btnRecord.isEnabled = false
+        btnRefresh.isEnabled = false
+
+        setPartInputsEnabled(false)
+
+        container.removeAllViews()
+
+        tvTotal.text =
+            "Tổng giá trị linh kiện: --"
+
+        tvInfo.text =
+            "Đang tải linh kiện được duyệt..."
+
+        tvState.visibility = View.VISIBLE
+
+        tvState.text =
+            "Đang tải lịch sử linh kiện..."
+
+        progress.visibility = View.VISIBLE
 
         lifecycleScope.launch {
+
             try {
-                val allParts = mutableListOf<ShopRepairPart>()
 
-                var page = 1
-                var totalPages: Int
+                val response =
+                    RetrofitClient.technicianApi
+                        .getPartUsages(repairRequestId)
 
-                do {
-                    val response = RetrofitClient.technicianApi
-                        .getRepairParts(
-                            shopId = shopId,
-                            page = page,
-                            pageSize = 50
-                        )
-
-                    if (
-                        currentPartsRequest != partsLoadVersion ||
-                        !canRecordPart ||
-                        isRecordingPart ||
-                        isCompletingRepair ||
-                        isStartingRepair
-                    ) {
-                        return@launch
-                    }
-
-
-                    if (!response.isSuccessful) {
-                        message.text =
-                            "Không tải được linh kiện (${response.code()})"
-                        return@launch
-                    }
-
-                    val result = response.body()
-
-                    if (result == null) {
-                        message.text = "Dữ liệu linh kiện trống"
-                        return@launch
-                    }
-
-                    allParts.addAll(
-                        result.data.filter { it.isActive }
-                    )
-
-                    totalPages = result.totalPages
-                    page++
-
-                } while (page <= totalPages)
-                if (
-                    currentPartsRequest != partsLoadVersion ||
-                    !canRecordPart ||
-                    isRecordingPart ||
-                    isCompletingRepair ||
-                    isStartingRepair
-                ) {
+                if (requestVersion != partsLoadVersion) {
                     return@launch
                 }
-                repairParts = allParts
+
+                if (!response.isSuccessful) {
+
+                    tvState.text =
+                        "Không tải được linh kiện " +
+                                "(HTTP ${response.code()})."
+
+                    tvInfo.text =
+                        "Chưa xác minh được linh kiện."
+
+                    return@launch
+                }
+
+                val result = response.body()
+
+                if (result == null) {
+
+                    tvState.text =
+                        "Dữ liệu linh kiện không hợp lệ."
+
+                    tvInfo.text =
+                        "Không xác định được linh kiện."
+
+                    return@launch
+                }
+
+                // HIEN THI LICH SU
+
+                renderPartHistory(result.data)
+
+                tvTotal.text =
+                    "Tổng giá trị linh kiện: " +
+                            "${formatPartNumber(result.totalUsedAmount)} đ"
+
+                tvState.visibility =
+                    if (result.data.isEmpty()) {
+                        View.VISIBLE
+                    } else {
+                        View.GONE
+                    }
+
+                tvState.text =
+                    "Chưa ghi nhận linh kiện nào."
+
+                // CHI LAY LINH KIEN DU DIEU KIEN
+
+                repairParts = result.approvedParts
+                    .filter {
+                        it.canRecord &&
+                                it.isActive &&
+                                !it.hasPriceConflict &&
+                                it.remainingQuantity > 0
+                    }
+                    .distinctBy {
+                        it.repairPartId
+                    }
+
+                if (!canRecordPart) {
+
+                    tvInfo.text =
+                        "Chỉ được ghi nhận khi đang sửa chữa."
+
+                    return@launch
+                }
 
                 if (repairParts.isEmpty()) {
-                    message.text =
-                        "Cửa hàng chưa có linh kiện đang hoạt động"
+
+                    tvInfo.text =
+                        "Không còn linh kiện đủ điều kiện ghi nhận."
+
                     return@launch
                 }
 
                 val names = repairParts.map {
-                    "${it.partName} (${it.partCode})"
+
+                    "${it.partName} • Còn " +
+                            formatPartNumber(it.remainingQuantity) +
+                            " ${it.unit.orEmpty()}"
                 }
 
                 val adapter = ArrayAdapter(
@@ -622,47 +774,186 @@ class RepairProgressActivity : AppCompatActivity() {
                     android.R.layout.simple_spinner_item,
                     names
                 ).apply {
+
                     setDropDownViewResource(
                         android.R.layout.simple_spinner_dropdown_item
                     )
                 }
 
                 spinner.adapter = adapter
-                setPartInputsEnabled(
-                    canRecordPart &&
-                            repairParts.isNotEmpty() &&
-                            !isRecordingPart &&
-                            !isCompletingRepair &&
-                            !isStartingRepair
-                )
-                spinner.isEnabled =
-                    canRecordPart &&
-                            !isRecordingPart &&
-                            !isCompletingRepair &&
-                            !isStartingRepair
-                findViewById<Button>(
-                    R.id.btnRecordRepairPart
-                ).isEnabled =
-                    canRecordPart &&
-                            !isRecordingPart &&
-                            !isCompletingRepair &&
-                            !isStartingRepair
 
-            } catch (e: Exception) {
-                if (
-                    currentPartsRequest == partsLoadVersion &&
-                    canRecordPart &&
-                    !isRecordingPart &&
-                    !isCompletingRepair &&
-                    !isStartingRepair
-                ) {
-                    message.text =
-                        "Không thể tải linh kiện. Kiểm tra kết nối."
+                isPartHistoryLoading = false
+
+                showSelectedPartInfo()
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (_: Exception) {
+
+                if (requestVersion == partsLoadVersion) {
+
+                    tvState.text =
+                        "Không thể tải lịch sử. Vui lòng thử lại."
+
+                    tvInfo.text =
+                        "Chưa xác minh được linh kiện."
+                }
+
+            } finally {
+
+                if (requestVersion == partsLoadVersion) {
+
+                    isPartHistoryLoading = false
+
+                    progress.visibility = View.GONE
+
+                    btnRefresh.isEnabled = true
+
+                    val enabled =
+                        canRecordPart &&
+                                repairParts.isNotEmpty() &&
+                                !isRecordingPart &&
+                                !isCompletingRepair &&
+                                !isStartingRepair
+
+                    spinner.isEnabled = enabled
+
+                    btnRecord.isEnabled = enabled
+
+                    setPartInputsEnabled(enabled)
                 }
             }
         }
     }
+    private fun showSelectedPartInfo() {
 
+        val spinner = findViewById<Spinner>(
+            R.id.spinnerRepairPart
+        )
+
+        val tvInfo = findViewById<TextView>(
+            R.id.tvApprovedPartInfo
+        )
+
+        if (isPartHistoryLoading ||
+            !canRecordPart
+        ) return
+
+        val part = repairParts.getOrNull(
+            spinner.selectedItemPosition
+        ) ?: return
+
+        val unit = part.unit.orEmpty()
+
+        val price = part.unitPrice?.let {
+
+            "${formatPartNumber(it)} đ"
+
+        } ?: "Không xác định"
+
+        tvInfo.text = buildString {
+
+            append("Được duyệt: ")
+            append(formatPartNumber(part.approvedQuantity))
+            append(" $unit\n")
+
+            append("Đã sử dụng: ")
+            append(formatPartNumber(part.usedQuantity))
+            append(" $unit\n")
+
+            append("Còn lại: ")
+            append(formatPartNumber(part.remainingQuantity))
+            append(" $unit\n")
+
+            append("Đơn giá: $price")
+        }
+    }
+
+    private fun renderPartHistory(
+        usages: List<TechnicianPartUsage>
+    ) {
+
+        val container = findViewById<LinearLayout>(
+            R.id.layoutPartHistoryItems
+        )
+
+        container.removeAllViews()
+
+        usages.distinctBy {
+            it.repairPartUsageId
+        }.forEach { item ->
+
+            val view = layoutInflater.inflate(
+                R.layout.item_technician_part_usage,
+                container,
+                false
+            )
+
+            view.findViewById<TextView>(
+                R.id.tvUsagePartName
+            ).text = item.partName
+
+            view.findViewById<TextView>(
+                R.id.tvUsagePartCode
+            ).text = "Mã linh kiện: ${item.partCode}"
+
+            view.findViewById<TextView>(
+                R.id.tvUsageQuantity
+            ).text =
+                "Số lượng: " +
+                        formatPartNumber(item.quantity) +
+                        " ${item.unit.orEmpty()}"
+
+            view.findViewById<TextView>(
+                R.id.tvUsageUnitPrice
+            ).text =
+                "Đơn giá: " +
+                        "${formatPartNumber(item.unitPriceAtUsage)} đ"
+
+            view.findViewById<TextView>(
+                R.id.tvUsageAmount
+            ).text =
+                "Thành tiền: " +
+                        "${formatPartNumber(item.amount)} đ"
+
+            view.findViewById<TextView>(
+                R.id.tvUsageNote
+            ).apply {
+
+                text = "Ghi chú: ${item.note.orEmpty()}"
+
+                visibility =
+                    if (item.note.isNullOrBlank()) {
+                        View.GONE
+                    } else {
+                        View.VISIBLE
+                    }
+            }
+
+            view.findViewById<TextView>(
+                R.id.tvUsageDate
+            ).text =
+                "Ghi nhận: " +
+                        ChatUi.readableDate(item.createdAt)
+
+            container.addView(view)
+        }
+    }
+
+    private fun formatPartNumber(
+        value: Double
+    ): String {
+
+        return NumberFormat.getNumberInstance(
+            Locale("vi", "VN")
+        ).apply {
+
+            maximumFractionDigits = 2
+
+        }.format(value)
+    }
     private fun setCompletionFieldsEnabled(enabled: Boolean) {
 
         findViewById<EditText>(
@@ -698,8 +989,55 @@ class RepairProgressActivity : AppCompatActivity() {
     }
 
     private fun loadRepairStatus(repairRequestId: Int) {
+        if (isStartingRepair ||
+            isRecordingPart ||
+            isCompletingRepair
+        ) return
+
         val requestVersion = ++statusLoadVersion
         partsLoadVersion++
+        isPartHistoryLoading = false
+
+        findViewById<View>(
+            R.id.progressPartHistory
+        ).visibility = View.GONE
+
+        findViewById<Button>(
+            R.id.btnRefreshPartHistory
+        ).isEnabled = true
+
+        findViewById<LinearLayout>(
+            R.id.layoutPartHistoryItems
+        ).removeAllViews()
+
+        findViewById<TextView>(
+            R.id.tvPartHistoryTotal
+        ).text = "Tổng giá trị linh kiện: --"
+
+        findViewById<TextView>(
+            R.id.tvPartHistoryState
+        ).apply {
+
+            visibility = View.VISIBLE
+
+            text = "Chưa xác minh được trạng thái công việc."
+        }
+
+        canRecordPart = false
+        canCompleteRepair = false
+
+        repairParts = emptyList()
+        findViewById<TextView>(
+            R.id.tvApprovedPartInfo
+        ).text = "Đang xác minh thông tin linh kiện..."
+
+        findViewById<Spinner>(
+            R.id.spinnerRepairPart
+        ).adapter = null
+
+        findViewById<Button>(
+            R.id.btnRecordRepairPart
+        ).isEnabled = false
 
         findViewById<Spinner>(
             R.id.spinnerRepairPart
@@ -776,20 +1114,11 @@ class RepairProgressActivity : AppCompatActivity() {
                     else ->
                         "Chỉ có thể hoàn tất khi đang sửa chữa"
                 }
-                canRecordPart = status == RepairStatus.REPAIRING
-                if (status == RepairStatus.REPAIRING) {
-                    loadRepairParts(assignment.shopId)
-                } else {
-                    repairParts = emptyList()
+                canRecordPart =
+                    status == RepairStatus.REPAIRING
 
-                    findViewById<Spinner>(
-                        R.id.spinnerRepairPart
-                    ).isEnabled = false
-
-                    findViewById<Button>(
-                        R.id.btnRecordRepairPart
-                    ).isEnabled = false
-                }
+// Doc lich su o moi trang thai cong viec
+                loadPartUsage(repairRequestId)
 
                 val statusText = when (status) {
                     4 -> "Đã phân công"
@@ -821,6 +1150,8 @@ class RepairProgressActivity : AppCompatActivity() {
                         "Chưa đủ điều kiện bắt đầu sửa chữa"
                 }
 
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 if (requestVersion != statusLoadVersion) {
                     return@launch

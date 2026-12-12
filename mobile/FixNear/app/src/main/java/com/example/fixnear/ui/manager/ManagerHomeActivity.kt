@@ -1,5 +1,7 @@
-
 package com.example.fixnear.ui.manager
+
+import android.view.WindowManager
+import androidx.recyclerview.widget.RecyclerView
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -17,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.fixnear.data.local.SessionManager
 import com.example.fixnear.data.model.ShopListResponse
 import com.example.fixnear.data.remote.RetrofitClient
+import com.example.fixnear.R
 import com.example.fixnear.databinding.ActivityManagerHomeBinding
 import com.example.fixnear.ui.auth.LoginActivity
 import com.google.gson.JsonElement
@@ -27,6 +30,7 @@ import android.text.TextWatcher
 import android.widget.EditText
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.fixnear.data.model.ManagerRepairItem
+import android.content.res.ColorStateList
 
 class ManagerHomeActivity : AppCompatActivity() {
 
@@ -94,6 +98,9 @@ class ManagerHomeActivity : AppCompatActivity() {
 
         showTab(TAB_HOME)
 
+        // Nhận tab cần mở khi quay về từ Lịch phân công
+        openRequestedTab(intent)
+
         // Chưa có dữ liệu thật thì không hiện số giả.
         updateNotificationBadge(0)
 
@@ -113,6 +120,15 @@ class ManagerHomeActivity : AppCompatActivity() {
         )
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+
+        if (::binding.isInitialized) {
+            openRequestedTab(intent)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
 
@@ -130,164 +146,33 @@ class ManagerHomeActivity : AppCompatActivity() {
     }
 
     private fun setupSearchPage() {
-
-        val page = binding.pageSearch as ViewGroup
-        page.removeAllViews()
-
-        fun dp(value: Int): Int =
-            (value * resources.displayMetrics.density).toInt()
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(24), dp(20), dp(12))
-            setBackgroundColor(Color.parseColor("#151210"))
-        }
-
-        root.addView(
-            TextView(this).apply {
-                text = "Tìm kiếm"
-                textSize = 25f
-                setTextColor(Color.parseColor("#FFF4EA"))
-                setTypeface(null, Typeface.BOLD)
-            }
+        searchInput = findViewById(R.id.edtManagerSearch)
+        searchState = findViewById(R.id.tvManagerSearchState)
+        val clearSearch = findViewById<TextView>(R.id.btnClearManagerSearch)
+        val refresh = findViewById<TextView>(R.id.btnRefreshManagerSearch)
+        val recyclerView = findViewById<RecyclerView>(
+            R.id.rvManagerSearchResults
         )
-
-        root.addView(
-            TextView(this).apply {
-                text = "Tìm yêu cầu sửa chữa của cửa hàng"
-                textSize = 13f
-                setTextColor(Color.parseColor("#C7B9AF"))
-            },
-            LinearLayout.LayoutParams(-1, -2).apply {
-                topMargin = dp(8)
-            }
-        )
-
-        searchInput = EditText(this).apply {
-            hint = "Mã yêu cầu, tên khách hoặc mô tả..."
-            textSize = 14f
-            isSingleLine = true
-
-            setTextColor(Color.parseColor("#FFF4EA"))
-            setHintTextColor(Color.parseColor("#B9A79B"))
-
-            setPadding(dp(14), 0, dp(14), 0)
-
-            background = GradientDrawable().apply {
-                setColor(Color.parseColor("#302925"))
-                cornerRadius = dp(13).toFloat()
-                setStroke(
-                    dp(1),
-                    Color.parseColor("#D8975B")
-                )
-            }
-        }
-
-        root.addView(
-            searchInput,
-            LinearLayout.LayoutParams(-1, dp(54)).apply {
-                topMargin = dp(22)
-            }
-        )
-
-        val toolbar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-        }
-
-        toolbar.addView(
-            TextView(this).apply {
-                text = "Kết quả tìm kiếm"
-                textSize = 17f
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor("#FFF4EA"))
-            },
-            LinearLayout.LayoutParams(0, -2, 1f)
-        )
-
-        val refresh = TextView(this).apply {
-            text = "Làm mới"
-            textSize = 13f
-            setTextColor(Color.parseColor("#D8975B"))
-            setPadding(dp(8), dp(12), dp(8), dp(12))
-            isClickable = true
-            isFocusable = true
-
-            setOnClickListener {
-                if (loadedShopId > 0) {
-                    loadRepairSummary(loadedShopId)
-                }
-            }
-        }
-
-        toolbar.addView(refresh)
-
-        root.addView(
-            toolbar,
-            LinearLayout.LayoutParams(-1, -2).apply {
-                topMargin = dp(24)
-            }
-        )
-
-        searchState = TextView(this).apply {
-            text = "Đang chờ dữ liệu từ cửa hàng..."
-            textSize = 13f
-            setTextColor(Color.parseColor("#C7B9AF"))
-            setPadding(0, dp(12), 0, dp(12))
-        }
-
-        root.addView(searchState)
 
         searchAdapter = ManagerRepairAdapter { item ->
             openRepairDetail(item.repairRequestId)
         }
+        recyclerView.layoutManager = LinearLayoutManager(this)
+        recyclerView.adapter = searchAdapter
 
-        val recyclerView = androidx.recyclerview.widget.RecyclerView(this).apply {
-            layoutManager = LinearLayoutManager(
-                this@ManagerHomeActivity
-            )
-
-            adapter = searchAdapter
-            clipToPadding = false
-            setPadding(0, dp(8), 0, dp(12))
+        refresh.setOnClickListener {
+            if (loadedShopId > 0) loadRepairSummary(loadedShopId)
         }
+        clearSearch.setOnClickListener { searchInput.text?.clear() }
 
-        root.addView(
-            recyclerView,
-            LinearLayout.LayoutParams(-1, 0, 1f)
-        )
-
-        page.addView(
-            root,
-            ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
-        )
-
-        searchInput.addTextChangedListener(
-            object : TextWatcher {
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) = Unit
-
-                override fun onTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    before: Int,
-                    count: Int
-                ) {
-                    applySearchFilter()
-                }
-
-                override fun afterTextChanged(
-                    s: Editable?
-                ) = Unit
+        searchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                clearSearch.visibility = if (s.isNullOrEmpty()) View.GONE else View.VISIBLE
+                applySearchFilter()
             }
-        )
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
     }
 
     private fun applySearchFilter() {
@@ -407,7 +292,7 @@ class ManagerHomeActivity : AppCompatActivity() {
             ?: "Quản lý"
 
         binding.tvGreeting.text = "Xin chào, $name!"
-        binding.tvProfileName.text = name
+        findViewById<TextView>(R.id.tvProfileName).text = name
     }
 
     private fun setupNavigation() {
@@ -438,10 +323,10 @@ class ManagerHomeActivity : AppCompatActivity() {
         // Lịch phân công mở bằng Activity riêng.
         binding.pageSchedule.visibility = View.GONE
 
-        binding.pageSearch.visibility =
+        findViewById<View>(R.id.pageSearch).visibility =
             if (tab == TAB_SEARCH) View.VISIBLE else View.GONE
 
-        binding.pageProfile.visibility =
+        findViewById<View>(R.id.pageProfile).visibility =
             if (tab == TAB_PROFILE) View.VISIBLE else View.GONE
 
         setTabColor(
@@ -469,6 +354,20 @@ class ManagerHomeActivity : AppCompatActivity() {
         )
     }
 
+    private fun openRequestedTab(targetIntent: Intent?) {
+        val targetTab = targetIntent?.getIntExtra(
+            "MANAGER_TARGET_TAB",
+            TAB_HOME
+        ) ?: TAB_HOME
+
+        when (targetTab) {
+            TAB_SEARCH -> showTab(TAB_SEARCH)
+            TAB_PROFILE -> showTab(TAB_PROFILE)
+            else -> showTab(TAB_HOME)
+        }
+    }
+
+
     private fun setTabColor(
         icon: TextView,
         label: TextView,
@@ -478,6 +377,12 @@ class ManagerHomeActivity : AppCompatActivity() {
 
         icon.setTextColor(color)
         label.setTextColor(color)
+
+// Icon Hồ sơ dùng vector làm background
+        if (icon === binding.iconProfile) {
+            icon.backgroundTintList =
+                ColorStateList.valueOf(color)
+        }
 
         label.setTypeface(
             null,
@@ -491,7 +396,7 @@ class ManagerHomeActivity : AppCompatActivity() {
             openShopProfile()
         }
 
-        binding.btnOpenShopProfile.setOnClickListener {
+        findViewById<View>(R.id.btnOpenShopProfile).setOnClickListener {
             openShopProfile()
         }
 
@@ -511,15 +416,15 @@ class ManagerHomeActivity : AppCompatActivity() {
             openRepairRequests("all")
         }
 
-        binding.btnManageMembers.setOnClickListener {
+        findViewById<View>(R.id.btnManageMembers).setOnClickListener {
             openShopMembers()
         }
 
-        binding.btnManageServices.setOnClickListener {
+        findViewById<View>(R.id.btnManageServices).setOnClickListener {
             openShopServices()
         }
 
-        binding.rowCustomerChats.setOnClickListener {
+        findViewById<View>(R.id.rowCustomerChats).setOnClickListener {
 
             val shop = shops.firstOrNull()
 
@@ -540,7 +445,7 @@ class ManagerHomeActivity : AppCompatActivity() {
         }
 
 
-        binding.btnLogout.setOnClickListener {
+        findViewById<View>(R.id.btnLogout).setOnClickListener {
             sessionManager.clearSession()
             goToLogin()
         }
@@ -712,7 +617,7 @@ class ManagerHomeActivity : AppCompatActivity() {
 
                 setLayout(
                     (resources.displayMetrics.widthPixels * 0.9f).toInt(),
-                    android.view.WindowManager.LayoutParams.WRAP_CONTENT
+                    WindowManager.LayoutParams.WRAP_CONTENT
                 )
             }
 
@@ -804,7 +709,7 @@ class ManagerHomeActivity : AppCompatActivity() {
                     binding.tvShopStatus.text =
                         "Tài khoản chưa có Shop khả dụng"
 
-                    binding.tvProfileShop.text =
+                    findViewById<TextView>(R.id.tvProfileShop).text =
                         "Cửa hàng: Chưa có"
 
                     return@launch
@@ -819,7 +724,7 @@ class ManagerHomeActivity : AppCompatActivity() {
                         "Chưa xác minh"
                     }
 
-                binding.tvProfileShop.text =
+                findViewById<TextView>(R.id.tvProfileShop).text =
                     "Cửa hàng: ${shop.shopName}"
 
                 loadedShopId = shop.shopId
@@ -1227,6 +1132,7 @@ class ManagerHomeActivity : AppCompatActivity() {
                 putExtra("SHOP_ROLE", shop.currentUserRole)
             }
         )
+        overridePendingTransition(0, 0)
     }
 
     private fun openShopProfile() {

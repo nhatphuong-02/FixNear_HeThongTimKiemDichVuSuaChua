@@ -13,6 +13,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.roundToInt
+import android.content.Intent
+import com.example.fixnear.ui.assignment.AssignmentActivity
+import com.example.fixnear.ui.account.TechnicianAccountActivity
+import com.google.android.material.tabs.TabLayout
+import com.example.fixnear.ui.account.TechnicianScheduleActivity
 
 class TechnicianReviewsActivity : AppCompatActivity() {
 
@@ -30,6 +35,7 @@ class TechnicianReviewsActivity : AppCompatActivity() {
         private const val PAGE_SIZE = 10
     }
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -40,8 +46,62 @@ class TechnicianReviewsActivity : AppCompatActivity() {
 
         setupRecyclerView()
         setupEvents()
+        setupNavigation()
 
         loadReviews(1)
+    }
+
+    private fun setupNavigation() {
+
+        binding.tabReviewsSection.getTabAt(1)?.select()
+
+        binding.tabReviewsSection.addOnTabSelectedListener(
+            object : TabLayout.OnTabSelectedListener {
+
+                override fun onTabSelected(tab: TabLayout.Tab) {
+                    when (tab.position) {
+
+                        0 -> navigateTo(
+                            AssignmentActivity::class.java
+                        )
+
+                        1 -> Unit
+
+                        2 -> navigateTo(
+                            TechnicianScheduleActivity::class.java
+                        )
+
+                        3 -> navigateTo(
+                            TechnicianAccountActivity::class.java
+                        )
+                    }
+                }
+
+                override fun onTabUnselected(
+                    tab: TabLayout.Tab
+                ) = Unit
+
+                override fun onTabReselected(
+                    tab: TabLayout.Tab
+                ) = Unit
+            }
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    private fun navigateTo(activity: Class<*>) {
+
+        if (this::class.java == activity || isFinishing) return
+
+        val intent = Intent(this, activity).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_NO_ANIMATION
+        }
+
+        startActivity(intent)
+        finish()
+        overridePendingTransition(0, 0)
     }
 
     private fun setupRecyclerView() {
@@ -52,12 +112,7 @@ class TechnicianReviewsActivity : AppCompatActivity() {
 
         binding.rvTechnicianReviews.adapter = reviewAdapter
     }
-
     private fun setupEvents() {
-
-        binding.btnBackReviews.setOnClickListener {
-            finish()
-        }
 
         binding.btnRetryReviews.setOnClickListener {
             loadReviews(1)

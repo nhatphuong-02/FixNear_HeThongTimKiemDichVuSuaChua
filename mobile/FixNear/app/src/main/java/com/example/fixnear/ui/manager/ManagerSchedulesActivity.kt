@@ -1,6 +1,6 @@
 package com.example.fixnear.ui.manager
-
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -24,8 +24,13 @@ class ManagerSchedulesActivity : AppCompatActivity() {
     private var includeHistory = false
     private var loading = false
 
-    private val caramel = 0xFFD8975B.toInt()
-    private val inactive = 0xFFC7B9AF.toInt()
+    private val caramel = Color.parseColor("#D8975B")
+    private val inactive = Color.parseColor("#C7B9AF")
+    private val dark = Color.parseColor("#151210")
+
+    private fun dp(value: Int): Int {
+        return (value * resources.displayMetrics.density).toInt()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,7 +38,25 @@ class ManagerSchedulesActivity : AppCompatActivity() {
         binding = ActivityManagerSchedulesBinding.inflate(
             layoutInflater
         )
+
         setContentView(binding.root)
+
+        binding.navHome.setOnClickListener {
+            openManagerTab(0)
+        }
+
+        binding.navSchedule.setOnClickListener {
+            // Đang ở màn Lịch phân công.
+        }
+
+        binding.navSearch.setOnClickListener {
+            openManagerTab(2)
+        }
+
+        binding.navProfile.setOnClickListener {
+            openManagerTab(3)
+        }
+
 
         shopId = intent.getIntExtra("SHOP_ID", -1)
 
@@ -70,10 +93,6 @@ class ManagerSchedulesActivity : AppCompatActivity() {
             adapter = scheduleAdapter
         }
 
-        binding.btnBack.setOnClickListener {
-            finish()
-        }
-
         binding.tabCurrent.setOnClickListener {
             includeHistory = false
             updateTabs()
@@ -94,6 +113,25 @@ class ManagerSchedulesActivity : AppCompatActivity() {
         loadSchedules()
     }
 
+
+    private fun openManagerTab(tab: Int) {
+        startActivity(
+            Intent(this, ManagerHomeActivity::class.java).apply {
+                putExtra("MANAGER_TARGET_TAB", tab)
+                addFlags(
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP
+                )
+            }
+        )
+
+        overridePendingTransition(0, 0)
+        finish()
+    }
+    // ===================================================
+    // JWT
+    // ===================================================
+
     private fun getToken(): String? {
         val raw = SessionManager(this)
             .getToken()
@@ -108,6 +146,10 @@ class ManagerSchedulesActivity : AppCompatActivity() {
         }
     }
 
+    // ===================================================
+    // TABS LỊCH HIỆN TẠI / LỊCH SỬ
+    // ===================================================
+
     private fun updateTabs() {
         binding.tabCurrent.setTextColor(
             if (!includeHistory) caramel else inactive
@@ -117,6 +159,10 @@ class ManagerSchedulesActivity : AppCompatActivity() {
             if (includeHistory) caramel else inactive
         )
     }
+
+    // ===================================================
+    // ĐỌC JSON BACKEND
+    // ===================================================
 
     private fun JsonObject.field(
         vararg names: String
@@ -128,7 +174,8 @@ class ManagerSchedulesActivity : AppCompatActivity() {
                 }
                 ?.value
 
-            if (value != null &&
+            if (
+                value != null &&
                 !value.isJsonNull &&
                 value.isJsonPrimitive
             ) {
@@ -142,6 +189,7 @@ class ManagerSchedulesActivity : AppCompatActivity() {
     private fun extractItems(
         root: JsonElement?
     ): List<JsonObject>? {
+
         if (root == null || root.isJsonNull) {
             return null
         }
@@ -161,9 +209,11 @@ class ManagerSchedulesActivity : AppCompatActivity() {
 
             data.isJsonObject -> {
                 val nested = data.asJsonObject
-                val items = nested.get("items")
-                    ?: nested.get("schedules")
-                    ?: nested.get("results")
+
+                val items =
+                    nested.get("items")
+                        ?: nested.get("schedules")
+                        ?: nested.get("results")
 
                 if (items?.isJsonArray == true) {
                     items.asJsonArray
@@ -176,8 +226,11 @@ class ManagerSchedulesActivity : AppCompatActivity() {
         }
 
         return array.mapNotNull {
-            if (it.isJsonObject) it.asJsonObject
-            else null
+            if (it.isJsonObject) {
+                it.asJsonObject
+            } else {
+                null
+            }
         }
     }
 
@@ -226,7 +279,12 @@ class ManagerSchedulesActivity : AppCompatActivity() {
         )
     }
 
+    // ===================================================
+    // API LỊCH PHÂN CÔNG - GIỮ NGUYÊN
+    // ===================================================
+
     private fun loadSchedules() {
+
         if (loading) return
 
         if (shopId <= 0) {
@@ -250,6 +308,7 @@ class ManagerSchedulesActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
+
                 val response =
                     RetrofitClient.managerRepairApi
                         .getRepairSchedules(
@@ -271,7 +330,9 @@ class ManagerSchedulesActivity : AppCompatActivity() {
                     return@launch
                 }
 
-                val rawItems = extractItems(response.body())
+                val rawItems = extractItems(
+                    response.body()
+                )
 
                 if (rawItems == null) {
                     showError(
@@ -312,6 +373,7 @@ class ManagerSchedulesActivity : AppCompatActivity() {
     }
 
     private fun showError(message: String) {
+
         if (::scheduleAdapter.isInitialized) {
             scheduleAdapter.submitItems(emptyList())
         }

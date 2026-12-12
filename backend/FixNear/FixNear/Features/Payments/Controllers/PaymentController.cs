@@ -162,6 +162,25 @@ namespace FixNear.Features.Payments.Controllers
                 })
             };
         }
+        // ============================================
+        // TECHNICIAN - XEM THANH TOAN THEO CONG VIEC
+        // ============================================
+
+        [HttpGet("~/api/technician/repairs/{repairRequestId:int}/payment")]
+        [Authorize(Roles = "3")]
+        public async Task<IActionResult> GetTechnicianPayment(
+            int repairRequestId)
+        {
+            var userIdText = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdText, out int userId))
+            {
+                return Unauthorized(new
+                {
+                    message = "Tài khoản không hợp lệ"
+                });
+            }
 
         [HttpPatch("{paymentId:int}/confirm-bank-transfer"), Authorize(Roles = "2")]
         public Task<IActionResult> Confirm(int paymentId, [FromBody] ConfirmBankTransferDto dto) =>

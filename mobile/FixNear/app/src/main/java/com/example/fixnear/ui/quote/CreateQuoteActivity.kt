@@ -109,8 +109,19 @@ class CreateQuoteActivity : AppCompatActivity() {
     // =====================================
 
     private fun setupToolbar() {
+
         binding.btnBack.setOnClickListener {
-            finish()
+
+            if (isSavingQuote) {
+
+                showMessage(
+                    "Đang lưu báo giá. Vui lòng không thoát."
+                )
+
+            } else {
+
+                finish()
+            }
         }
     }
 
@@ -629,10 +640,6 @@ class CreateQuoteActivity : AppCompatActivity() {
                     }
 
 
-                    // Quay ve man hinh chi tiet cong viec
-                    setResult(RESULT_OK)
-                    finish()
-
                 } else {
 
                     val message = when (response.code()) {
@@ -658,6 +665,10 @@ class CreateQuoteActivity : AppCompatActivity() {
 
                     showMessage(message)
                 }
+
+            } catch (e: CancellationException) {
+
+                throw e
 
             } catch (e: Exception) {
 
