@@ -1,9 +1,8 @@
-﻿using FixNear.Domain.Enums;
+using FixNear.Domain.Enums;
 using FixNear.Domain.Models.Customers;
 using FixNear.Domain.Models.Locations;
 using FixNear.Domain.Models.Notifications;
 using FixNear.Domain.Models.Repairs;
-using FixNear.Enums;
 using FixNear.Features.Customers.DTOs;
 using FixNear.Features.Customers.Interfaces;
 using FixNear.Infrastructure.Geocoding;
@@ -88,7 +87,7 @@ namespace FixNear.Features.Customers.Services
                 ? request.Gender.Value == Gender.Male
                 : null;
 
-            customer.User.AvatarUrl = request.AvatarUrl;
+            // Avatar is managed by /api/profile/avatar; profile edits must not overwrite it.
 
             await _context.SaveChangesAsync();
         }
@@ -383,7 +382,7 @@ namespace FixNear.Features.Customers.Services
                 .AsNoTracking()
                 .FirstOrDefaultAsync(s =>
                     s.ShopId == request.ShopId &&
-                    s.Status == (int)ShopStatus.Active);
+                    s.IsVerified && s.Status == (int)ShopStatus.Active);
 
             if (shop == null)
                 throw new KeyNotFoundException(
@@ -503,10 +502,17 @@ namespace FixNear.Features.Customers.Services
 
             // Transaction lưu yêu cầu + dịch vụ + thông báo
             await using var transaction =
-                await _context.Database.BeginTransactionAsync();
+                await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
 
             try
             {
+                if (!await _context.Shop.AnyAsync(s => s.ShopId == shop.ShopId && s.IsVerified && s.Status == (int)ShopStatus.Active))
+                    throw new InvalidOperationException("Cửa hàng không còn nhận đơn mới.");
+                var configuredTravel = await _context.Shop.Where(s=>s.ShopId==shop.ShopId).Select(s=>s.TravelFee).SingleAsync();
+                var travelFee = request.RepairMethod == 1 ? configuredTravel : 0m;
+                var platformFee = await _context.PlatformFeeSettings.Where(f=>f.Id==1).Select(f=>(decimal?)f.Amount).SingleOrDefaultAsync() ?? 0m;
+                if ((request.ExpectedTravelFee ?? 0m) != travelFee || (request.ExpectedPlatformFee ?? 0m) != platformFee)
+                    throw new ArgumentException("Mức phí đã thay đổi hoặc chưa được xác nhận. Vui lòng xem lại phí trước khi đặt dịch vụ.");
                 // Gắn UserId vào phiên SQL để trigger ghi lịch sử
                 await _context.Database.ExecuteSqlInterpolatedAsync(
                     $"EXEC sys.sp_set_session_context @key=N'UserId', @value={userId}");
@@ -520,6 +526,7 @@ namespace FixNear.Features.Customers.Services
                     ShopId = shop.ShopId,
                     AddressId = addressId,
                     RepairMethod = request.RepairMethod,
+                    TravelFee = travelFee, PlatformFee = platformFee,
                     Description = description,
 
                     PreferredDate = date,

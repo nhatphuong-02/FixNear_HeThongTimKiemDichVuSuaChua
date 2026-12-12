@@ -1,0 +1,85 @@
+@model FixNear.Web.ViewModels.ReviewForm
+@{ViewData["Title"]="Đánh giá dịch vụ đã sử dụng";}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <a data-breadcrumb-parent-link asp-action="Index" asp-route-kind="eligible" class="d-inline-block mb-3">← Dịch vụ chờ đánh giá</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">TRẢI NGHIỆM SỬA CHỮA</div>
+            <h1>@Model.Shop</h1>
+            <p>@Model.Services</p>
+        </div>
+    </div>
+    @if(TempData["LedgerMessage"] is string message)
+    {
+        <div class="alert alert-info">@message</div>
+    }
+    <form asp-action="CreateReview" method="post" enctype="multipart/form-data" class="fixnear-card profile-form" id="reviewForm" data-confirm="Bạn có muốn gửi đánh giá này?">
+        <input type="hidden" name="id" value="@Model.RequestId"/>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <label for="reviewType" class="form-label">Đối tượng đánh giá</label>
+                <select name="reviewType" id="reviewType" required class="form-select">
+                    <option value="">Chọn đối tượng</option>
+                    @if(Model.ShopAvailable)
+                    {
+                        <option value="1">Cửa hàng – dịch vụ đã sử dụng</option>
+                    }
+                    @if(Model.TechnicianAvailable)
+                    {
+                        <option value="2">Kỹ thuật viên</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6" id="reviewTechnician" hidden>
+                <label for="technicianId" class="form-label">Kỹ thuật viên đã thực hiện</label>
+                <select id="technicianId" name="technicianId" class="form-select" disabled>
+                    <option value="">Chọn kỹ thuật viên</option>
+                    @foreach(var tech in Model.Technicians)
+                    {
+                        <option value="@tech.Id">@tech.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12">
+                <fieldset>
+                    <legend class="h5">Mức độ hài lòng</legend>
+                    <div class="rating-options">
+                        @for(int star=1;star<=5;star++)
+                        {
+                            <label>
+                                <input type="radio" name="rating" value="@star" required/>
+                                <span>
+                                    <i class="bi bi-star" aria-hidden="true"></i>
+                                    <small>@star sao</small>
+                                </span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            </div>
+            <div class="col-12">
+                <label for="comment" class="form-label">Chia sẻ trải nghiệm</label>
+                <textarea name="comment" id="comment" class="form-control" rows="5" maxlength="2000" placeholder="Chất lượng sửa chữa, thái độ phục vụ, thời gian hoàn thành..."></textarea>
+            </div>
+            <div class="col-12">
+                <section class="review-upload border rounded p-3">
+                    <h2 class="h6">Ảnh đánh giá (không bắt buộc)</h2>
+                    <label for="reviewImages" class="form-label mt-2">Chọn ảnh từ thiết bị</label>
+                    <input type="file" name="images" id="reviewImages" class="form-control"
+                           accept="image/jpeg,image/png,image/webp" multiple />
+                    <div class="form-text">Tối đa 10 ảnh JPEG, PNG hoặc WebP, mỗi ảnh không quá 3 MiB, tổng tối đa 25 MiB.</div>
+                    <div id="reviewImageError" class="text-danger mt-2" role="alert"></div>
+                    <p id="reviewImageCount" class="small mt-2 mb-0" aria-live="polite">Chưa chọn ảnh.</p>
+                    <div id="reviewImagePreview" class="d-flex flex-wrap gap-2 mt-3"></div>
+                </section>
+            </div>
+        </div>
+        <button class="btn btn-fixnear mt-4">Gửi đánh giá</button>
+    </form>
+</div>
+@section Scripts {
+    <script src="~/js/ledger.js" asp-append-version="true"></script>
+}

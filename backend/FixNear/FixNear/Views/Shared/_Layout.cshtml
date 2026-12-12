@@ -1,50 +1,284 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using Microsoft.AspNetCore.Authentication
+@using System.Security.Claims
+@using FixNear.Web.Security
+@using FixNear.Web.Services
+@inject WebOperationCatalog OperationCatalog
+@{
+    var webSession = await Context.AuthenticateAsync(WebAuthentication.Scheme);
+    var webUser = webSession.Principal;
+    var roleArea = int.TryParse(webUser?.FindFirstValue(ClaimTypes.Role), out var webRole) ? FixNear.Controllers.AccountController.RoleArea(webRole) : "";
+    var signedIn = webSession.Succeeded && webUser?.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(roleArea);
+    var fullName = webUser?.Identity?.Name ?? "Tài khoản";
+    var nameParts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var shortName = string.Join(" ", nameParts.TakeLast(2));
+    IReadOnlyList<WorkSection> sections = signedIn ? WorkSections.Build(OperationCatalog.ForUser(webUser!)) : Array.Empty<WorkSection>();
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - FixNear</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/FixNear.styles.css" asp-append-version="true" />
-</head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">FixNear</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - FixNear - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - FixNear</title>
+
+    <!-- Favicon -->
+
+    <link rel="icon"
+          type="image/png"
+          href="~/images/favicon.png"
+          asp-append-version="true" />
+
+    <!-- Bootstrap CSS -->
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <!-- FixNear CSS -->
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/ux.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/function-search.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/navigation-v17.css" asp-append-version="true" />
+    @if (signedIn && (webRole is 1 or 2 or 3 or 4))
+    {
+        <link rel="stylesheet" href="~/css/assistant-widget.css" asp-append-version="true" />
+    }
+    <link rel="stylesheet" href="~/css/record-detail.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/management.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/management-v23.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workflow-v26.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workflow-v29.css" asp-append-version="true" />
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+
+    <header class="fixnear-header">
+
+        <nav class="navbar navbar-expand-xxl navbar-dark">
+
+            <div class="container-fluid fixnear-nav-shell">
+
+                <!-- Logo -->
+
+                <a class="navbar-brand fixnear-logo"
+                   asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    <img src="~/images/logo.png"
+                         asp-append-version="true"
+                         class="fixnear-logo-img"
+                         alt="FixNear" />
+
+                    <span>FixNear</span>
+
+                </a>
+
+                <!-- Menu responsive -->
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar"
+                        aria-expanded="false"
+                        aria-label="Mở menu">
+
+                    <span class="navbar-toggler-icon"></span>
+
+                </button>
+
+                <!-- Navigation -->
+
+                <div class="collapse navbar-collapse"
+                     id="mainNavbar">
+
+                    @await Html.PartialAsync("~/Views/Shared/_RoleNavigation.cshtml", signedIn ? webRole : 0)
+                    @await Html.PartialAsync("~/Views/Shared/_FunctionSearch.cshtml")
+
+                    <div class="fixnear-nav-tools">
+                    @if (signedIn)
+                    {
+                        <div class="signed-in-tools" id="signedInTools" data-root="@Url.Content("~/")" data-chat="@(webRole is 1 or 2 or 3 ? "true" : "false")">
+                            @Html.AntiForgeryToken()
+                            <div class="dropdown workspace-dropdown">
+                                <button type="button" class="header-icon" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="@(webRole == 2 ? "Quản lý" : "Chức năng nghiệp vụ")" title="@(webRole == 2 ? "Quản lý" : "Chức năng nghiệp vụ")">
+                                    <i class="bi bi-grid" aria-hidden="true"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end account-dropdown workspace-menu">
+                                    @await Html.PartialAsync("~/Views/Work/_FunctionMenu.cshtml", sections)
+                                </div>
+                            </div>
+                            <a asp-area="" asp-controller="Notifications" asp-action="Index" class="header-icon" aria-label="Thông báo" title="Thông báo">
+                                <i class="bi bi-bell"></i>
+                                <span id="headerNotificationCount" class="header-count" hidden></span>
+                            </a>
+                            @if (webRole is 1 or 2 or 3)
+                            {
+                                <a asp-area="" asp-controller="Chat" asp-action="Index" class="header-icon" aria-label="Tin nhắn" title="Tin nhắn">
+                                    <i class="bi bi-chat-dots"></i>
+                                    <span id="headerChatCount" class="header-count" hidden></span>
+                                </a>
+                            }
+                            <div class="dropdown">
+                                <button type="button" class="header-account dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản" title="@fullName">
+                                    <span class="header-avatar" id="headerAvatar">
+                                        <i class="bi bi-person-fill" aria-hidden="true"></i>
+                                    </span>
+                                    <span class="header-user-name" id="headerUserName">@shortName</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end account-dropdown">
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index">
+                                            <i class="bi bi-person-circle me-2"></i>Trang cá nhân</a>
+                                    </li>
+                                    @if (webRole == 1) {
+                                        <li>
+                                            <a class="dropdown-item" asp-area="" asp-controller="Addresses" asp-action="Index">Địa chỉ của tôi</a>
+                                        </li>
+                                    }
+                                    <li>
+                                        <hr class="dropdown-divider" />
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Security" asp-route-id="password">Đổi mật khẩu</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Security" asp-route-id="email">Đổi email</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Security" asp-route-id="phone">Đổi số điện thoại</a>
+                                    </li>
+                                    <li>
+                                        <hr class="dropdown-divider" />
+                                    </li>
+                                    <li>
+                                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex gap-2">
+                            <a asp-area="" asp-controller="Account" asp-action="Login" class="btn btn-outline-fixnear">Đăng nhập</a>
+                            <a asp-area="" asp-controller="Account" asp-action="Register" class="btn btn-fixnear">Đăng ký</a>
+                        </div>
+                    }
+                    </div>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main-content">
+
+        @await Html.PartialAsync("~/Views/Shared/_Breadcrumb.cshtml")
+        @RenderBody()
+
+    </main>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer class="fixnear-footer">
+
+        <div class="container py-4">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-6">
+
+                    <div class="footer-logo">
+
+                        <img src="~/images/logo.png"
+                             asp-append-version="true"
+                             class="footer-logo-img"
+                             alt="FixNear" />
+
+                        <span>FixNear</span>
+
+                    </div>
+
+                    <p class="mb-0">
+
+                        Kết nối dịch vụ sửa chữa gần bạn.
+
+                    </p>
+                    <a asp-area="" asp-controller="Home" asp-action="Index" class="small">Khám phá FixNear</a>
+
+                </div>
+
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+
+                    &copy; @DateTime.Now.Year FixNear.
+                    Bảo lưu mọi quyền.
+
+                </div>
+
+            </div>
+
         </div>
+
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+
+    @if (signedIn && (webRole is 1 or 2 or 3 or 4))
+    {
+        @await Html.PartialAsync("~/Views/Shared/_AssistantWidget.cshtml", webRole)
+    }
+
+    @await Html.PartialAsync("~/Views/Shared/_ConfirmDialog.cshtml")
+
+    <!-- ================= SCRIPTS ================= -->
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    <script src="~/js/header.js" asp-append-version="true"></script>
+    <script src="~/js/password-visibility.js" asp-append-version="true"></script>
+    <script src="~/js/display-format.js" asp-append-version="true"></script>
+    <script src="~/js/progress-timeline.js" asp-append-version="true"></script>
+    <script src="~/js/confirm-dialog.js" asp-append-version="true"></script>
+    <script src="~/js/breadcrumb.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/ux.js" asp-append-version="true"></script>
+    <script src="~/js/service-search.js" asp-append-version="true"></script>
+    <script src="~/js/function-search.js" asp-append-version="true"></script>
+
+    @if (signedIn && (webRole is 1 or 2 or 3 or 4))
+    {
+        <script src="~/js/assistant-widget.js" asp-append-version="true"></script>
+    }
 </body>
+
 </html>

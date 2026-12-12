@@ -1,9 +1,8 @@
-﻿
+
 using FixNear.Domain.Enums;
 using FixNear.Domain.Models.Notifications;
 using FixNear.Domain.Models.ServiceCatalog;
 using FixNear.Domain.Models.Technicians;
-using FixNear.Enums;
 using FixNear.Features.Shops.DTOs;
 using FixNear.Features.Shops.Interfaces;
 using FixNear.Infrastructure.Persistence;
@@ -46,12 +45,12 @@ public class ShopService : IShopService
 
     // Đồng bộ thành viên Manager của các hội thoại thuộc Shop.
     // Phải gọi trong cùng transaction với thay đổi ShopMember.
-    private async Task SyncConversationManagersAsync(int shopId, DateTime now)
+    internal async Task SyncConversationManagersAsync(int shopId, DateTime now)
     {
         var validUserIds = await _context.ShopMember
             .AsNoTracking()
             .Where(m => m.ShopId == shopId &&
-                m.Status == ShopMemberStatus.Active && m.LeftAt == null &&
+                m.Status == ShopMemberStatus.Active && m.LeftAt == null && m.Manager.User.Status == 1 &&
                 (m.ShopRole == ShopRole.Owner || m.ShopRole == ShopRole.Manager))
             .Select(m => m.Manager.UserId)
             .Distinct()
@@ -242,10 +241,13 @@ public class ShopService : IShopService
         if (shop == null)
             throw new KeyNotFoundException("Không tìm thấy cửa hàng.");
 
+        if (shop.Status == (int)ShopStatus.Closed || await _context.PartnerRequests.AnyAsync(r => r.ShopId == shopId && r.IsOpen && r.State == FixNear.Domain.Enums.RequestState.PendingAdmin))
+            throw new InvalidOperationException("Cửa hàng đã đóng hoặc hồ sơ đang được xét duyệt.");
         shop.ShopName = request.ShopName.Trim();
         shop.Description = request.Description?.Trim();
-        shop.LogoUrl = request.LogoUrl?.Trim();
-        shop.TaxCode = request.TaxCode?.Trim();
+        // Logo updates use the multipart media API only.
+        if (shop.TaxCode != request.TaxCode?.Trim())
+            throw new InvalidOperationException("Mã số thuế thuộc hồ sơ xác minh, không được sửa trực tiếp.");
         shop.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
@@ -380,8 +382,7 @@ public class ShopService : IShopService
         var currentRole = await GetAuthorizedShopMemberAsync(
             userId,
             shopId,
-            ShopRole.Owner,
-            ShopRole.Manager);
+            ShopRole.Owner);
 
         var targetMember = await _context.ShopMember
             .FirstOrDefaultAsync(sm =>
@@ -410,6 +411,8 @@ public class ShopService : IShopService
         var now = DateTime.UtcNow;
         targetMember.Status = ShopMemberStatus.Inactive;
         targetMember.LeftAt = now;
+        var activation = await _context.ManagerActivations.FirstOrDefaultAsync(a => a.ShopId == shopId && a.UsedAt == null && _context.ManagerProfile.Any(p => p.ManagerId == targetMember.ManagerId && p.UserId == a.UserId));
+        if(activation != null) activation.UsedAt = now;
         await _context.SaveChangesAsync();
         await SyncConversationManagersAsync(shopId, now);
         await _context.SaveChangesAsync();
@@ -505,6 +508,7 @@ public class ShopService : IShopService
         int shopId,
         int technicianShopId)
     {
+        await using var tx = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         await GetAuthorizedShopMemberAsync(
             userId,
             shopId,
@@ -523,12 +527,17 @@ public class ShopService : IShopService
                 "Không tìm thấy kỹ thuật viên đang hợp tác với Shop.");
 
         var now = DateTime.UtcNow;
+        if (await _context.WorkShifts.AnyAsync(s=>s.ShopId==shopId && s.TechnicianId==technicianShop.TechnicianId && !s.IsCancelled && s.EndUtc>now))
+            throw new InvalidOperationException("Hãy xử lý các ca làm việc đang mở trước khi gỡ kỹ thuật viên.");
 
+        if (await _context.WarrantyRequest.AnyAsync(w=>w.TechnicianId==technicianShop.TechnicianId&&w.Warranty.RepairRequest.ShopId==shopId&&w.Status>=2&&w.Status<=3))
+            throw new InvalidOperationException("Còn bảo hành đang được giao cho kỹ thuật viên.");
         technicianShop.Status = TechnicianShopStatus.Inactive;
         technicianShop.LeftAt = now;
         technicianShop.IsPrimary = false;
 
         await _context.SaveChangesAsync();
+        await tx.CommitAsync();
     }
 
     // =========================================================
@@ -564,6 +573,8 @@ public class ShopService : IShopService
                 sm.ShopRole == currentRole);
 
         // Chỉ mời tài khoản đã tồn tại
+        if (!await _context.Shop.AnyAsync(s=>s.ShopId==shopId && s.IsVerified && s.Status==1))
+            throw new InvalidOperationException("Cửa hàng chưa đủ điều kiện mời kỹ thuật viên.");
         var existingUser = await _context.User
             .FirstOrDefaultAsync(u =>
                 u.Email != null &&
@@ -580,9 +591,8 @@ public class ShopService : IShopService
         var technician = await _context.TechnicianProfile
             .FirstOrDefaultAsync(t => t.UserId == existingUser.UserId);
 
-        if (technician == null)
-            throw new InvalidOperationException(
-                "Không tìm thấy hồ sơ kỹ thuật viên.");
+        if (technician == null || !technician.IsVerified || existingUser.Status != (int)UserStatus.Active)
+            throw new InvalidOperationException("Kỹ thuật viên chưa được xác minh hoặc không hoạt động.");
 
         // Kiểm tra Technician đã hợp tác với Shop nào chưa
         var existingRelationship = await _context.TechnicianShop
@@ -790,13 +800,13 @@ public class ShopService : IShopService
             int serviceId,
             NearbyShopRequestDto request)
     {
-        if (request == null)
-            throw new ArgumentNullException(nameof(request));
+        // Kiểm tra tọa độ và bán kính trước khi truy vấn.
+        ValidateNearbyShopRequest(request);
 
         var serviceExists = await _context.Service
             .AnyAsync(s =>
                 s.ServiceId == serviceId &&
-                s.IsActive);
+                s.IsActive && s.Category.IsActive);
 
         if (!serviceExists)
             throw new KeyNotFoundException(
@@ -806,8 +816,8 @@ public class ShopService : IShopService
             .AsNoTracking()
             .Where(ss =>
                 ss.ServiceId == serviceId &&
-                ss.IsActive &&
-                ss.Shop.Status == (int)ShopStatus.Active &&
+                ss.IsActive && ss.Service.IsActive && ss.Service.Category.IsActive &&
+                ss.Shop.IsVerified && ss.Shop.Status == (int)ShopStatus.Active &&
                 ss.Shop.Address.Location != null)
             .Select(ss => new
             {
@@ -853,26 +863,14 @@ public class ShopService : IShopService
     public async Task<List<NearbyShopResponseDto>>
         GetAllNearbyShopsAsync(NearbyShopRequestDto request)
     {
-        if (request == null)
-            throw new ArgumentNullException(nameof(request));
-
-        if (!double.IsFinite(request.Latitude) ||
-            !double.IsFinite(request.Longitude) ||
-            request.Latitude < -90 || request.Latitude > 90 ||
-            request.Longitude < -180 || request.Longitude > 180)
-            throw new ArgumentException(
-                "Tọa độ GPS không hợp lệ.");
-
-        if (!double.IsFinite(request.RadiusKm) ||
-            request.RadiusKm <= 0 ||
-            request.RadiusKm > 10)
-            throw new ArgumentException(
-                "Bán kính tìm kiếm phải lớn hơn 0 và không quá 10 km.");
+        // Tìm tất cả cửa hàng đang hoạt động
+        // trong phạm vi bán kính khách hàng lựa chọn.
+        ValidateNearbyShopRequest(request);
 
         var shops = await _context.Shop
             .AsNoTracking()
             .Where(s =>
-                s.Status == (int)ShopStatus.Active &&
+                s.IsVerified && s.Status == (int)ShopStatus.Active &&
                 s.Address.Location != null)
             .Select(s => new
             {
@@ -916,5 +914,34 @@ public class ShopService : IShopService
             .ToList();
     }
 
-}
+    // Kiểm tra dữ liệu đầu vào khi tìm kiếm cửa hàng.
+    // Dùng chung cho tìm kiếm tổng hợp và tìm theo dịch vụ.
+    private static void ValidateNearbyShopRequest(
+        NearbyShopRequestDto request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
 
+        // Kiểm tra tọa độ GPS.
+        if (!double.IsFinite(request.Latitude) ||
+            !double.IsFinite(request.Longitude) ||
+            request.Latitude < -90 ||
+            request.Latitude > 90 ||
+            request.Longitude < -180 ||
+            request.Longitude > 180)
+        {
+            throw new ArgumentException(
+                "Tọa độ GPS không hợp lệ.");
+        }
+
+        // Kiểm tra phạm vi bán kính tìm kiếm.
+        if (!double.IsFinite(request.RadiusKm) ||
+            request.RadiusKm < NearbyShopRequestDto.MinRadiusKm ||
+            request.RadiusKm > NearbyShopRequestDto.MaxRadiusKm)
+        {
+            throw new ArgumentException(
+                $"Bán kính tìm kiếm phải từ " +
+                $"{NearbyShopRequestDto.MinRadiusKm} đến " +
+                $"{NearbyShopRequestDto.MaxRadiusKm} km.");
+        }
+    }
+}

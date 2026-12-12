@@ -1,0 +1,51 @@
+@model FixNear.Web.ViewModels.ServiceDiagnosisViewModel
+
+@{
+    ViewData["Title"] = "Chẩn đoán";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/service.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/diagnosis.css" asp-append-version="true" />
+}
+
+<div class="container service-page diagnosis-page">
+    <section class="category-banner mb-4">
+        <div class="service-label">TRỢ LÝ SỬA CHỮA FIXNEAR</div>
+        <h1 class="category-banner-title">Chẩn đoán thiết bị</h1>
+        <p class="category-banner-description">
+            Mô tả triệu chứng để nhận gợi ý kiểm tra và dịch vụ sửa chữa phù hợp.
+        </p>
+    </section>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-12 col-lg-8">
+            @await Html.PartialAsync("_SuggestionPanel", Model)
+        </div>
+
+        <aside class="col-12 col-lg-4">
+            <section class="fixnear-card diagnosis-guide">
+                <h2 class="h5 mb-3">
+                    <i class="bi bi-lightbulb me-2" aria-hidden="true"></i>
+                    Mô tả như thế nào?
+                </h2>
+                <p>Nêu loại thiết bị, triệu chứng và thời điểm xảy ra sự cố.</p>
+                <ul class="diagnosis-examples">
+                    <li>Điện thoại sạc không vào pin, máy nóng khi sạc.</li>
+                    <li>Đèn trong phòng chập chờn, đôi khi tự tắt.</li>
+                    <li>Vòi nước bị rò rỉ ngay cả khi đã khóa.</li>
+                </ul>
+                <div class="diagnosis-note">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    Gợi ý chỉ mang tính tham khảo. Kỹ thuật viên cần kiểm tra thực tế để xác định lỗi.
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    @if (Model.Result is { } result)
+    {
+        @await Html.PartialAsync("_DiagnosisResults", result)
+    }
+</div>

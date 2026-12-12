@@ -1,0 +1,95 @@
+@using System.Security.Claims
+@{
+    var name = User.Identity?.Name ?? "Quản trị viên";
+    var shortName = string.Join(" ", name.Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(2));
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - FixNear Admin</title>
+    <link rel="icon" href="~/images/favicon.png" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/ux.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/function-search.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/navigation-v17.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/record-detail.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/management.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/management-v23.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/assistant-widget.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-v24.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workflow-v26.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workflow-v29.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Điều hướng quản trị">
+        <a class="admin-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+            <img src="~/images/logo.png" alt="FixNear" asp-append-version="true" />
+            <span><strong>FixNear</strong><small>QUẢN TRỊ HỆ THỐNG</small></span>
+        </a>
+        @await Html.PartialAsync("~/Views/Shared/_AdminNavigation.cshtml")
+        <div class="admin-sidebar-footer">FixNear · Khu vực quản trị</div>
+    </aside>
+    <button class="admin-overlay" id="adminOverlay" type="button" aria-label="Đóng menu" hidden></button>
+    <div class="admin-frame">
+        <header class="admin-topbar">
+            <button type="button" id="adminMenuToggle" class="header-icon" aria-label="Mở menu quản trị" aria-controls="adminSidebar" aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
+            <span class="admin-topbar-title">Trung tâm quản trị</span>
+            @await Html.PartialAsync("~/Views/Shared/_FunctionSearch.cshtml")
+            <div class="signed-in-tools" id="signedInTools" data-root="@Url.Content("~/")" data-chat="false">
+                @Html.AntiForgeryToken()
+                <a asp-area="" asp-controller="Notifications" asp-action="Index" class="header-icon" aria-label="Thông báo" title="Thông báo">
+                    <i class="bi bi-bell"></i>
+                    <span id="headerNotificationCount" class="header-count" hidden></span>
+                </a>
+                <div class="dropdown">
+                    <button type="button" class="header-account dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="@name">
+                        <span class="header-avatar" id="headerAvatar"><i class="bi bi-person-fill"></i></span>
+                        <span id="headerUserName" class="header-user-name">@shortName</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end account-dropdown">
+                        <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index">Trang cá nhân</a></li>
+                        <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Security" asp-route-id="password">Đổi mật khẩu</a></li>
+                        <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Security" asp-route-id="email">Đổi email</a></li>
+                        <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Security" asp-route-id="phone">Đổi số điện thoại</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+        <main class="main-content admin-content">
+            @await Html.PartialAsync("~/Views/Shared/_Breadcrumb.cshtml")
+            @RenderBody()
+        </main>
+        <footer class="admin-footer">© @DateTime.Now.Year FixNear · Quản trị hệ thống</footer>
+    </div>
+    @await Html.PartialAsync("~/Views/Shared/_AssistantWidget.cshtml", 4)
+    @await Html.PartialAsync("~/Views/Shared/_ConfirmDialog.cshtml")
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/header.js" asp-append-version="true"></script>
+    <script src="~/js/password-visibility.js" asp-append-version="true"></script>
+    <script src="~/js/display-format.js" asp-append-version="true"></script>
+    <script src="~/js/progress-timeline.js" asp-append-version="true"></script>
+    <script src="~/js/confirm-dialog.js" asp-append-version="true"></script>
+    <script src="~/js/breadcrumb.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/ux.js" asp-append-version="true"></script>
+    <script src="~/js/function-search.js" asp-append-version="true"></script>
+    <script src="~/js/assistant-widget.js" asp-append-version="true"></script>
+    <script src="~/js/admin-navigation.js" asp-append-version="true"></script>
+</body>
+</html>

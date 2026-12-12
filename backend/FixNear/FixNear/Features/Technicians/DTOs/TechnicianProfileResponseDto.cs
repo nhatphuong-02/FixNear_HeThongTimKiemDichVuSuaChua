@@ -1,10 +1,10 @@
-﻿namespace FixNear.Features.Technicians.DTOs;
+namespace FixNear.Features.Technicians.DTOs;
 
 public class TechnicianProfileResponseDto
 {
     public int TechnicianId { get; set; }
 
-    public int UserId { get; set; }
+    public bool IsVerified { get; set; }
 
     public string FullName { get; set; } = string.Empty;
 

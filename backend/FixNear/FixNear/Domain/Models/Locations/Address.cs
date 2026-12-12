@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Customers;
+using FixNear.Domain.Models.Customers;
 using FixNear.Domain.Models.Repairs;
 using FixNear.Domain.Models.Shops;
 

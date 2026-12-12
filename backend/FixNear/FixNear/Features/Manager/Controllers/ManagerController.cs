@@ -1,4 +1,4 @@
-﻿using FixNear.Features.Manager.DTOs;
+using FixNear.Features.Manager.DTOs;
 using FixNear.Features.Manager.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -769,17 +769,23 @@ public class ManagerController : ControllerBase
     #endregion
 
 
-}
-
-// Converts failed ShopMember authorization to HTTP 403 for older Manager actions.
-public sealed class ManagerShopAuthorizationExceptionFilterAttribute : ExceptionFilterAttribute
-{
-    public override void OnException(ExceptionContext context)
+    // Hủy lịch hiện hành trước khi khảo sát, giữ lại lịch sử và cho phép đề xuất lại.
+    [HttpPost("repair-schedules/{scheduleId:int}/cancel")]
+    public async Task<IActionResult> CancelRepairSchedule(int scheduleId, [FromQuery] int shopId,
+        [FromBody] FixNear.Features.Repairs.DTOs.ScheduleCancelDto dto,
+        [FromServices] FixNear.Features.Repairs.Interfaces.IRepairScheduleService schedules,
+        CancellationToken cancellationToken)
     {
-        if (context.Exception is UnauthorizedAccessException)
+        var userId = GetCurrentUserId();
+        if (!userId.HasValue) return Unauthorized();
+        try
         {
-            context.Result = new ForbidResult();
-            context.ExceptionHandled = true;
+            var result = await schedules.CancelAsync(userId.Value, shopId, scheduleId, dto.Reason, cancellationToken);
+            return StatusCode(result.StatusCode, new { message = result.Message });
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new { message = "Lịch đã thay đổi. Vui lòng tải lại." });
         }
     }
 }

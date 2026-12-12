@@ -1,0 +1,45 @@
+@model FixNear.Web.ViewModels.ShopManagementPage
+@{
+    ViewData["Title"] = "Mời kỹ thuật viên";
+    var shop = Model.Selected!;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="teamInvitation" data-root="@Url.Content("~/")" data-shop="@shop.Id">
+    <nav data-local-breadcrumb>
+        <a asp-action="Index">Cửa hàng của tôi</a>
+        <a asp-action="Team" asp-route-shopId="@shop.Id">Nhân sự</a>
+    </nav>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">@shop.Name</div>
+            <h1>Mời kỹ thuật viên</h1>
+            <p class="mb-0">Gửi lời mời hợp tác tới tài khoản kỹ thuật viên.</p>
+        </div>
+    </div>
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <form id="inviteForm" class="fixnear-card">
+                @Html.AntiForgeryToken()
+                <h2 class="h5 mb-3">Thông tin lời mời</h2>
+                <label for="inviteEmail" class="form-label">Email kỹ thuật viên</label>
+                <input type="email" id="inviteEmail" class="form-control mb-3" maxlength="256" required placeholder="Nhập email tài khoản kỹ thuật viên" />
+                <div id="inviteStatus" role="status">
+                </div>
+                <button type="submit" class="btn btn-fixnear">Gửi lời mời</button>
+                <a asp-action="Team" asp-route-shopId="@shop.Id" class="btn btn-secondary-fixnear">Hủy</a>
+            </form>
+        </div>
+        <div class="col-lg-4">
+            <aside class="fixnear-card">
+                <h2 class="h5">Quy trình hợp tác</h2>
+                <p>Nhập đúng email tài khoản. Kỹ thuật viên nhận lời mời và phản hồi. Backend kiểm tra điều kiện hợp tác trước khi tiếp nhận.</p>
+                <a asp-action="Team" asp-route-shopId="@shop.Id" asp-route-tab="technician-invitations" class="btn btn-secondary-fixnear">Danh sách lời mời</a>
+            </aside>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/shop-person.js" asp-append-version="true"></script>
+}

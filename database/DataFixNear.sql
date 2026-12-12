@@ -1,25 +1,170 @@
 ﻿/*
- FixNear - dữ liệu khởi tạo cho Admin, chạy sau FixNearDB.sql
- GIỮ NGUYÊN danh sách Province/Ward ban đầu do người dùng cung cấp.
- RepairItem/RepairPart là dữ liệu DANH MỤC ĐỀ XUẤT để Admin rà soát,
- giá tham khảo mặc định 0 (CHƯA PHẢI giá bán). Shop tự cấu hình giá.
- Script gốc là SEED MỘT LẦN trên DB trống, không chạy lại lần thứ hai.
+ FixNear V19 - 02: DỮ LIỆU TĨNH (FRESH)
+ Chạy sau FixNearDB_V19.sql, chỉ một lần trên database trắng.
+ Kế thừa nguyên vẹn dữ liệu tĩnh V9 (7 bảng, 3471 dòng).
+ Không tạo tài khoản, cửa hàng hay dữ liệu giao dịch mẫu.
 */
-
-/* ==================================================================
-   FixNearDB - SEED DATA TĨNH (dữ liệu tham chiếu)
-   - Province, Ward : 34 tỉnh/thành, 3.321 phường/xã/đặc khu (sau sáp nhập 01/07/2025)
-   - ServiceCategory, Service : danh mục dịch vụ dùng chung toàn hệ thống
-   - NotificationTemplate : mẫu thông báo
-   Không có dữ liệu mẫu (User, Shop, đơn sửa, hóa đơn, ...).
-   Chạy SAU FixNearDB.sql, chỉ chạy 1 lần trên DB rỗng.
-   ================================================================== */
-
+USE master;
+GO
+SET NOEXEC OFF;
+GO
+IF DB_ID(N'FixNearDB') IS NULL
+BEGIN
+    PRINT N'DỪNG: Chưa có FixNearDB. Hãy chạy FixNearDB_V19.sql trước.';
+    SET NOEXEC ON;
+END;
+GO
 USE FixNearDB;
 GO
-
-BEGIN TRANSACTION SeedStaticData;
+SET XACT_ABORT ON;
+GO
 BEGIN TRY
+BEGIN TRANSACTION SeedStaticData;
+
+-- Chỉ seed trên schema V18 hoàn chỉnh.
+IF (SELECT COUNT(*) FROM sys.tables WHERE is_ms_shipped=0) <> 74
+   OR OBJECT_ID(N'dbo.WarrantySchedule', N'U') IS NULL
+   OR COL_LENGTH(N'dbo.WarrantyRequest', N'CustomerRespondedAt') IS NULL
+   OR COL_LENGTH(N'dbo.ReviewImage', N'Content') IS NULL
+   OR COL_LENGTH(N'dbo.ReviewImage', N'ContentType') IS NULL
+   OR OBJECT_ID(N'dbo.AiConversation', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.AiMessage', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.AiToolExecution', N'U') IS NULL
+    THROW 51013, N'Cần tạo đầy đủ cấu trúc FixNear V18 trước khi seed.', 1;
+
+-- Kiểm tra database trắng trước khi chèn dữ liệu.
+IF EXISTS (SELECT 1 FROM dbo.AiConversation) THROW 51011, N'AiConversation phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.AiMessage) THROW 51011, N'AiMessage phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.AiToolExecution) THROW 51011, N'AiToolExecution phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[PlatformFeeSetting]) THROW 51011, N'Bảng vận hành PlatformFeeSetting phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[PlatformFeeSettlement]) THROW 51011, N'Bảng vận hành PlatformFeeSettlement phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[WarrantySchedule]) THROW 51011, N'Bảng vận hành WarrantySchedule phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[QuoteVersion]) THROW 51011, N'Bảng vận hành QuoteVersion phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Complaint]) THROW 51011, N'Bảng vận hành Complaint phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ComplaintEvent]) THROW 51011, N'Bảng vận hành ComplaintEvent phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[WorkShift]) THROW 51011, N'Bảng vận hành WorkShift phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ShopMedia]) THROW 51011, N'Bảng vận hành ShopMedia phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[RefreshSession]) THROW 51011, N'Bảng vận hành RefreshSession phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[PushDevice]) THROW 51011, N'Bảng vận hành PushDevice phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[PushDelivery]) THROW 51011, N'Bảng vận hành PushDelivery phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ActivityLog]) THROW 51011, N'Bảng vận hành ActivityLog phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[CatalogProposal]) THROW 51011, N'Bảng vận hành CatalogProposal phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[CatalogProposalEvent]) THROW 51011, N'Bảng vận hành CatalogProposalEvent phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[NotificationTemplate])
+    THROW 51012, N'Bảng NotificationTemplate đã có dữ liệu. Chỉ seed một lần trên DB trắng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Province])
+    THROW 51012, N'Bảng Province đã có dữ liệu. Chỉ seed một lần trên DB trắng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[RepairItem])
+    THROW 51012, N'Bảng RepairItem đã có dữ liệu. Chỉ seed một lần trên DB trắng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[RepairPart])
+    THROW 51012, N'Bảng RepairPart đã có dữ liệu. Chỉ seed một lần trên DB trắng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Service])
+    THROW 51012, N'Bảng Service đã có dữ liệu. Chỉ seed một lần trên DB trắng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ServiceCategory])
+    THROW 51012, N'Bảng ServiceCategory đã có dữ liệu. Chỉ seed một lần trên DB trắng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Ward])
+    THROW 51012, N'Bảng Ward đã có dữ liệu. Chỉ seed một lần trên DB trắng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[UserAvatar])
+    THROW 51011, N'Bảng vận hành UserAvatar phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[User])
+    THROW 51011, N'Bảng vận hành User phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[EmailVerification])
+    THROW 51011, N'Bảng vận hành EmailVerification phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[CustomerProfile])
+    THROW 51011, N'Bảng vận hành CustomerProfile phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ManagerProfile])
+    THROW 51011, N'Bảng vận hành ManagerProfile phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[TechnicianProfile])
+    THROW 51011, N'Bảng vận hành TechnicianProfile phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Address])
+    THROW 51011, N'Bảng vận hành Address phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Location])
+    THROW 51011, N'Bảng vận hành Location phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Shop])
+    THROW 51011, N'Bảng vận hành Shop phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ShopMember])
+    THROW 51011, N'Bảng vận hành ShopMember phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ShopImage])
+    THROW 51011, N'Bảng vận hành ShopImage phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ShopService])
+    THROW 51011, N'Bảng vận hành ShopService phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ServicePrice])
+    THROW 51011, N'Bảng vận hành ServicePrice phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[TechnicianSpecialization])
+    THROW 51011, N'Bảng vận hành TechnicianSpecialization phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[TechnicianShop])
+    THROW 51011, N'Bảng vận hành TechnicianShop phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[TechnicianShopInvitation])
+    THROW 51011, N'Bảng vận hành TechnicianShopInvitation phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ShopRepairItem])
+    THROW 51011, N'Bảng vận hành ShopRepairItem phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ShopRepairPart])
+    THROW 51011, N'Bảng vận hành ShopRepairPart phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[RepairRequest])
+    THROW 51011, N'Bảng vận hành RepairRequest phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[RepairRequestImage])
+    THROW 51011, N'Bảng vận hành RepairRequestImage phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[RepairRequestService])
+    THROW 51011, N'Bảng vận hành RepairRequestService phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[RepairRequestStatusHistory])
+    THROW 51011, N'Bảng vận hành RepairRequestStatusHistory phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[RepairAssignment])
+    THROW 51011, N'Bảng vận hành RepairAssignment phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[RepairSchedule])
+    THROW 51011, N'Bảng vận hành RepairSchedule phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Quote])
+    THROW 51011, N'Bảng vận hành Quote phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[QuoteDetail])
+    THROW 51011, N'Bảng vận hành QuoteDetail phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[QuoteHistory])
+    THROW 51011, N'Bảng vận hành QuoteHistory phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[RepairPartUsage])
+    THROW 51011, N'Bảng vận hành RepairPartUsage phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[RepairReport])
+    THROW 51011, N'Bảng vận hành RepairReport phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Invoice])
+    THROW 51011, N'Bảng vận hành Invoice phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[InvoiceDetail])
+    THROW 51011, N'Bảng vận hành InvoiceDetail phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Payment])
+    THROW 51011, N'Bảng vận hành Payment phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[PaymentTransaction])
+    THROW 51011, N'Bảng vận hành PaymentTransaction phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Review])
+    THROW 51011, N'Bảng vận hành Review phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ReviewImage])
+    THROW 51011, N'Bảng vận hành ReviewImage phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ReviewReply])
+    THROW 51011, N'Bảng vận hành ReviewReply phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Notification])
+    THROW 51011, N'Bảng vận hành Notification phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[UserNotification])
+    THROW 51011, N'Bảng vận hành UserNotification phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Warranty])
+    THROW 51011, N'Bảng vận hành Warranty phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[WarrantyRequest])
+    THROW 51011, N'Bảng vận hành WarrantyRequest phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[WarrantyHistory])
+    THROW 51011, N'Bảng vận hành WarrantyHistory phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Conversation])
+    THROW 51011, N'Bảng vận hành Conversation phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ConversationMember])
+    THROW 51011, N'Bảng vận hành ConversationMember phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[Message])
+    THROW 51011, N'Bảng vận hành Message phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[MessageAttachment])
+    THROW 51011, N'Bảng vận hành MessageAttachment phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[PartnerRequest])
+    THROW 51011, N'Bảng vận hành PartnerRequest phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[PartnerDocument])
+    THROW 51011, N'Bảng vận hành PartnerDocument phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[PartnerRequestEvent])
+    THROW 51011, N'Bảng vận hành PartnerRequestEvent phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[ManagerActivation])
+    THROW 51011, N'Bảng vận hành ManagerActivation phải rỗng.', 1;
+IF EXISTS (SELECT 1 FROM dbo.[AdminActionLog])
+    THROW 51011, N'Bảng vận hành AdminActionLog phải rỗng.', 1;
+
 
 PRINT N'1. Tạo Province & Ward (34 tỉnh/thành sau sáp nhập 01/07/2025, sắp xếp A-Z)...';
 -- ProvinceCode / WardCode = mã đơn vị hành chính chính thức (Tổng cục Thống kê), ghi dạng chuỗi có số 0 đứng đầu.
@@ -3677,6 +3822,7 @@ INSERT INTO dbo.NotificationTemplate (TemplateCode, Title, BodyTemplate) VALUES
     (N'ASSIGNMENT_REJECTED', N'Kỹ thuật viên từ chối công việc', N'Kỹ thuật viên {TechnicianName} đã từ chối yêu cầu sửa chữa #{RequestId}. Lý do: {Reason}.'),
     (N'TECHNICIAN_ASSIGNED', N'Đã có kỹ thuật viên nhận việc', N'Kỹ thuật viên {TechnicianName} sẽ xử lý yêu cầu sửa chữa #{RequestId} của bạn.'),
     -- Lịch hẹn
+    (N'SCHEDULE_PROPOSED', N'Cửa hàng đề xuất lịch hẹn', N'Yêu cầu sửa chữa #{RequestId} được đề xuất lúc {StartTime}. Vui lòng mở chi tiết yêu cầu để xác nhận hoặc từ chối.'),
     (N'SCHEDULE_CONFIRMED', N'Lịch sửa chữa đã được xác nhận', N'Yêu cầu sửa chữa #{RequestId} được hẹn vào lúc {StartTime}.'),
     (N'SCHEDULE_CHANGED', N'Lịch sửa chữa đã thay đổi', N'Yêu cầu sửa chữa #{RequestId} có lịch hẹn mới vào lúc {StartTime}.'),
     (N'SCHEDULE_CANCELLED', N'Lịch sửa chữa đã bị hủy', N'Lịch hẹn của yêu cầu sửa chữa #{RequestId} đã bị hủy. Lý do: {Reason}.'),
@@ -3780,8 +3926,32 @@ FROM (VALUES
     (N'WATER-PART-010', N'Băng tan PTFE', N'Vật tư làm kín ren nối nước', N'Cuộn')
 ) AS v(PartCode, PartName, Description, Unit);
 
+-- Kiểm tra số dòng ngay trong transaction; rollback nếu sai.
+IF (SELECT COUNT_BIG(*) FROM dbo.[Province]) <> 34
+    THROW 51010, N'Số dòng seed Province không đúng (34).', 1;
+IF (SELECT COUNT_BIG(*) FROM dbo.[Ward]) <> 3321
+    THROW 51010, N'Số dòng seed Ward không đúng (3321).', 1;
+IF (SELECT COUNT_BIG(*) FROM dbo.[ServiceCategory]) <> 3
+    THROW 51010, N'Số dòng seed ServiceCategory không đúng (3).', 1;
+IF (SELECT COUNT_BIG(*) FROM dbo.[Service]) <> 21
+    THROW 51010, N'Số dòng seed Service không đúng (21).', 1;
+IF (SELECT COUNT_BIG(*) FROM dbo.[NotificationTemplate]) <> 44
+    THROW 51010, N'Số dòng seed NotificationTemplate không đúng (44).', 1;
+IF (SELECT COUNT_BIG(*) FROM dbo.[RepairItem]) <> 22
+    THROW 51010, N'Số dòng seed RepairItem không đúng (22).', 1;
+IF (SELECT COUNT_BIG(*) FROM dbo.[RepairPart]) <> 26
+    THROW 51010, N'Số dòng seed RepairPart không đúng (26).', 1;
+
 COMMIT TRANSACTION SeedStaticData;
 PRINT N'==> TẠO DỮ LIỆU TĨNH THÀNH CÔNG!';
+SELECT N'Province' AS TableName, COUNT_BIG(*) AS RowCount FROM dbo.Province
+UNION ALL SELECT N'Ward', COUNT_BIG(*) FROM dbo.[Ward]
+UNION ALL SELECT N'ServiceCategory', COUNT_BIG(*) FROM dbo.[ServiceCategory]
+UNION ALL SELECT N'Service', COUNT_BIG(*) FROM dbo.[Service]
+UNION ALL SELECT N'NotificationTemplate', COUNT_BIG(*) FROM dbo.[NotificationTemplate]
+UNION ALL SELECT N'RepairItem', COUNT_BIG(*) FROM dbo.[RepairItem]
+UNION ALL SELECT N'RepairPart', COUNT_BIG(*) FROM dbo.[RepairPart];
+PRINT N'Hoàn tất: 74 bảng, 3471 dòng dữ liệu tĩnh; không có tài khoản hay giao dịch mẫu.';
 
 END TRY
 BEGIN CATCH
@@ -3789,4 +3959,6 @@ BEGIN CATCH
     PRINT N'==> LỖI SEED DATA: ' + ERROR_MESSAGE();
     THROW;
 END CATCH
+GO
+SET NOEXEC OFF;
 GO

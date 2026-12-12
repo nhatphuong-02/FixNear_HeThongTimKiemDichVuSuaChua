@@ -1,4 +1,4 @@
-﻿
+
 using System.Security.Claims;
 using FixNear.Domain.Enums;
 using FixNear.Infrastructure.Persistence;

@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using FixNear.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
@@ -42,10 +42,10 @@ public sealed class ChatHub : Hub
                     c.RepairRequest!.Customer.UserId == userId ||
                     c.RepairRequest.Shop.ShopMembers.Any(sm =>
                         sm.Manager.UserId == userId &&
-                        sm.Status == FixNear.Enums.ShopMemberStatus.Active &&
+                        sm.Status == FixNear.Domain.Enums.ShopMemberStatus.Active &&
                         sm.LeftAt == null &&
-                        (sm.ShopRole == FixNear.Enums.ShopRole.Owner ||
-                         sm.ShopRole == FixNear.Enums.ShopRole.Manager)) ||
+                        (sm.ShopRole == FixNear.Domain.Enums.ShopRole.Owner ||
+                         sm.ShopRole == FixNear.Domain.Enums.ShopRole.Manager)) ||
                     c.RepairRequest.RepairAssignment.Any(a =>
                         a.Technician.UserId == userId &&
                         a.AssignmentStatus == 2)

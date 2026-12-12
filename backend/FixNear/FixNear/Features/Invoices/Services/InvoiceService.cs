@@ -1,9 +1,8 @@
-﻿
+
 using System.Data;
 using FixNear.Domain.Models.Billing;
 using FixNear.Domain.Models.Notifications;
 using FixNear.Domain.Enums;
-using FixNear.Enums;
 using FixNear.Features.Invoices.DTOs;
 using FixNear.Features.Invoices.Interfaces;
 using FixNear.Infrastructure.Persistence;
@@ -59,7 +58,7 @@ namespace FixNear.Features.Invoices.Services
                     r.CustomerId,
                     r.ShopId,
                     r.Status,
-                    r.ManagerAcceptedAt
+                    r.ManagerAcceptedAt, r.TravelFee, r.PlatformFee
                 })
                 .FirstOrDefaultAsync();
 
@@ -113,7 +112,8 @@ namespace FixNear.Features.Invoices.Services
             bool pending = await _context.Quote.AnyAsync(q =>
                 q.RepairRequestId == request.RepairRequestId &&
                 q.IsSupplemental &&
-                (q.Status == (int)QuoteStatus.Draft || q.Status == (int)QuoteStatus.Sent));
+                (q.Status == (int)QuoteStatus.Draft || q.Status == (int)QuoteStatus.Sent) &&
+                (!q.ValidUntil.HasValue || q.ValidUntil.Value > DateTime.UtcNow));
             if (pending)
                 return new CreateInvoiceResult { Status = CreateInvoiceStatus.InvalidRequestStatus };
 
@@ -151,7 +151,7 @@ namespace FixNear.Features.Invoices.Services
 
                 // Gia tri ban dau.
                 // Trigger se dong bo sau khi them chi tiet.
-                TotalAmount = 0m,
+                TotalAmount = 0m, TravelFee = request.TravelFee, PlatformFee = request.PlatformFee,
 
                 Status = 1,
                 IssuedAt = now,
@@ -178,6 +178,8 @@ namespace FixNear.Features.Invoices.Services
                 }
             }
 
+            if(request.TravelFee>0) invoice.InvoiceDetail.Add(new InvoiceDetail { Description="Phí di chuyển kỹ thuật viên", Quantity=1, UnitPrice=request.TravelFee, CreatedAt=now });
+            if(request.PlatformFee>0) invoice.InvoiceDetail.Add(new InvoiceDetail { Description="Phí sử dụng nền tảng FixNear", Quantity=1, UnitPrice=request.PlatformFee, CreatedAt=now });
             // 10. Luu hoa don va chi tiet
             _context.Invoice.Add(invoice);
 
@@ -190,7 +192,7 @@ namespace FixNear.Features.Invoices.Services
             await _context.Entry(invoice).ReloadAsync();
 
             // Không phát hành hóa đơn với số tiền không hợp lệ.
-            var expected = quotes.Sum(q => q.QuoteDetail.Sum(d => d.Amount));
+            var expected = quotes.Sum(q => q.QuoteDetail.Sum(d => d.Amount)) + request.TravelFee + request.PlatformFee;
             if (invoice.TotalAmount <= 0 || invoice.TotalAmount != expected)
                 throw new InvalidOperationException("Tổng hóa đơn và báo giá không khớp.");
 
@@ -300,7 +302,7 @@ namespace FixNear.Features.Invoices.Services
                 InvoiceNumber = invoice.InvoiceNumber,
                 CustomerId = invoice.CustomerId,
                 ShopId = invoice.ShopId,
-                TotalAmount = invoice.TotalAmount,
+                TotalAmount = invoice.TotalAmount, TravelFee = invoice.TravelFee, PlatformFee = invoice.PlatformFee,
                 Status = invoice.Status,
                 IssuedAt = invoice.IssuedAt,
                 PaidAt = invoice.PaidAt,

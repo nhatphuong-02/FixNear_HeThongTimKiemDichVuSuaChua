@@ -1,0 +1,120 @@
+@using FixNear.Web.ViewModels
+@model RequestDetail
+@{
+    int role = (int)ViewBag.Role;
+    int? quoteId = ViewBag.NextQuoteId;
+    int? quoteStatus = ViewBag.NextQuoteStatus;
+    int? invoiceId = ViewBag.NextInvoiceId;
+    int? paymentId = ViewBag.NextPaymentId;
+    bool expired = ViewBag.NextQuoteExpired == true;
+    bool accepted = Model.Assignments.Any(a => a.Status == 2);
+    bool offered = Model.Assignments.Any(a => a.Status == 1);
+    var assigned = Model.Assignments.FirstOrDefault(a => a.Status == 2);
+    string title = "Theo dõi yêu cầu", hint = "Trạng thái sẽ cập nhật sau khi công việc được xử lý.", label = "", url = "";
+    string? secondaryLabel = null, secondaryUrl = null;
+    string? Operation(string id) => Url.Action("Operation", "Work", new { id, repairRequestId = Model.Id, shopId = Model.ShopId });
+    string? Ledger(string kind, int id) => Url.Action("Detail", "Ledger", new { kind, id });
+    string? Quote() => Url.Action("QuoteDetail", "Records", new { id = quoteId });
+    if (role == 4) { title = "Giám sát yêu cầu"; hint = "Quản trị viên theo dõi tiến trình; cửa hàng, kỹ thuật viên và khách hàng xử lý công việc."; }
+    else if (Model.Status is 3 or 11) { title = "Yêu cầu đã dừng"; hint = "Yêu cầu đã bị từ chối hoặc hủy, không còn bước xử lý tiếp theo."; }
+    else if (Model.Status == 10) {
+        title = "Đã hoàn tất thanh toán"; hint = "Công việc đã kết thúc.";
+        if (role == 1 && ViewBag.CanReviewPaid == true) { label = "Đánh giá dịch vụ"; url = Url.Action("CreateReview", "Ledger", new { id = Model.Id }) ?? ""; hint = "Bạn có thể đánh giá dịch vụ đã sử dụng."; }
+    }
+    else if (role == 3 && !accepted) { title = "Chờ phân công"; hint = "Cửa hàng sẽ phân công công việc."; }
+    else if (quoteId.HasValue && quoteStatus == 1 && role == 2 && (Model.Status is 5 or 8)) {
+        title = "Báo giá cần gửi khách hàng"; hint = "Kiểm tra các hạng mục và chi phí trước khi gửi."; label = "Kiểm tra và gửi báo giá"; url = Quote() ?? "";
+    }
+    else if (quoteId.HasValue && quoteStatus == 2 && (Model.Status is 5 or 6 or 8)) {
+        title = expired ? "Báo giá đã hết hiệu lực" : role == 1 ? "Bạn có báo giá cần phản hồi" : "Chờ khách hàng phản hồi báo giá";
+        hint = expired ? "Liên hệ cửa hàng để kiểm tra phương án xử lý." : role == 1 ? "Kiểm tra chi phí và chấp nhận hoặc từ chối báo giá." : "Chỉ tiếp tục phần việc liên quan khi khách hàng đã phản hồi.";
+        label = role == 1 ? "Xem báo giá" : "Theo dõi báo giá"; url = Quote() ?? "";
+    }
+    else if (role == 2) {
+        switch (Model.Status) {
+            case 1: title = "Tiếp nhận yêu cầu"; hint = "Kiểm tra nhu cầu của khách hàng và xác nhận cửa hàng có thể hỗ trợ."; label = "Tiếp nhận yêu cầu"; url = Operation("Manager.AcceptRepairRequest") ?? ""; break;
+            case 2: title = offered ? "Chờ kỹ thuật viên nhận việc" : "Phân công kỹ thuật viên"; hint = offered ? "Kỹ thuật viên cần phản hồi phân công trước khi tiếp tục." : "Chọn kỹ thuật viên phù hợp để xử lý yêu cầu."; if (!offered) { label = "Phân công kỹ thuật viên"; url = Operation("Manager.AssignRepairTechnician") ?? ""; } break;
+            case 4: title = "Theo dõi lịch sửa chữa"; hint = "Chờ kỹ thuật viên khảo sát sau khi thống nhất lịch với khách hàng."; if (assigned != null && Model.Schedules.Count == 0) { title = "Đề xuất lịch hẹn"; hint = "Chọn thời gian và gửi lịch để khách hàng xác nhận."; label = "Đề xuất lịch hẹn"; url = Url.Action("Operation", "Work", new { id = "Manager.CreateManagerRepairSchedule", repairRequestId = Model.Id, shopId = Model.ShopId, technicianId = assigned.TechnicianId }) ?? ""; } else if (Model.Schedules.Any(s => !s.CustomerConfirmedAt.HasValue)) { title = "Chờ khách hàng xác nhận lịch"; label = "Xem lịch hẹn"; url = "#current-schedule"; } break;
+            case 5: title = "Chờ kỹ thuật viên khảo sát và lập báo giá"; hint = "Báo giá nháp sẽ xuất hiện khi kỹ thuật viên hoàn tất."; break;
+            case 6: title = "Chờ khách hàng duyệt báo giá"; hint = "Theo dõi phản hồi trước khi sửa chữa."; break;
+            case 7: case 8: title = "Theo dõi công việc sửa chữa"; hint = "Kỹ thuật viên đang phụ trách. Khi hoàn thành, cửa hàng sẽ nghiệm thu."; break;
+            case 9: if (invoiceId.HasValue) { title = paymentId.HasValue ? "Xử lý thanh toán" : "Chờ khách hàng thanh toán"; hint = paymentId.HasValue ? "Kiểm tra giao dịch thực tế trước khi xác nhận đã nhận tiền." : "Hóa đơn đã phát hành. Khách hàng cần chọn phương thức thanh toán."; label = paymentId.HasValue ? "Kiểm tra thanh toán" : "Xem hóa đơn"; url = Ledger(paymentId.HasValue ? "payments" : "invoices", paymentId ?? invoiceId.Value) ?? ""; } else { title = ViewBag.ManagerAccepted == true ? "Phát hành hóa đơn" : "Nghiệm thu sửa chữa"; hint = ViewBag.ManagerAccepted == true ? "Kiểm tra điều kiện và phát hành hóa đơn cho khách hàng." : "Kiểm tra báo cáo kết quả trước khi nghiệm thu."; label = title; url = Ledger("completions", Model.Id) ?? ""; } break;
+        }
+    }
+    else if (role == 3) {
+        switch (Model.Status) {
+            case 4:
+                var surveySchedule = Model.Schedules.FirstOrDefault(s =>
+                    s.CustomerConfirmedAt.HasValue && (s.Status is 1 or 2));
+                var surveyNow = DateTime.UtcNow;
+                if (surveySchedule == null)
+                {
+                    title = ViewBag.HasPendingSchedule == true ? "Chờ khách hàng xác nhận lịch" : "Chờ cửa hàng lên lịch";
+                    hint = "Bạn chỉ có thể bắt đầu khảo sát trong khung giờ hẹn đã được khách hàng xác nhận.";
+                }
+                else if (surveyNow < surveySchedule.From)
+                {
+                    title = "Chưa đến giờ khảo sát";
+                    hint = $"Lịch hẹn bắt đầu lúc {surveySchedule.From.AddHours(7):dd/MM/yyyy HH:mm} (giờ Việt Nam). Tải lại trang khi đến giờ.";
+                }
+                else if (surveyNow >= surveySchedule.To)
+                {
+                    title = "Đã quá giờ khảo sát";
+                    hint = "Liên hệ cửa hàng để hủy lịch cũ và đề xuất lịch mới cho khách hàng xác nhận.";
+                }
+                else
+                {
+                    title = "Bắt đầu khảo sát";
+                    hint = "Kiểm tra thiết bị và ghi nhận tình trạng thực tế.";
+                    label = "Bắt đầu khảo sát";
+                    url = Operation("TechnicianRepair.StartSurvey") ?? "";
+                }
+                break;
+            case 5: if (ViewBag.HasSurvey != true) { title = "Lập báo cáo khảo sát"; hint = "Ghi kết quả chẩn đoán và đề xuất phương án sửa chữa."; label = "Lập báo cáo khảo sát"; url = Operation("TechnicianRepair.CompleteSurvey") ?? ""; } else if (ViewBag.HasOpenQuote != true) { title = "Lập báo giá"; hint = "Chọn các dịch vụ, hạng mục và linh kiện cần thiết."; label = "Lập báo giá"; url = Operation("Quote.CreateQuote") ?? ""; } else { title = "Chờ cửa hàng gửi báo giá"; hint = "Báo giá đã lập, cửa hàng sẽ kiểm tra và gửi khách hàng."; if (quoteId.HasValue) { label = "Xem báo giá"; url = Quote() ?? ""; } } break;
+            case 6:
+                if (ViewBag.HasSurvey == true && ViewBag.HasOpenQuote != true)
+                {
+                    title = "Báo giá cũ đã hết hiệu lực";
+                    hint = "Lập báo giá mới từ kết quả khảo sát đã lưu.";
+                    label = "Lập báo giá mới";
+                    url = Operation("Quote.CreateQuote") ?? "";
+                }
+                else { title = "Chờ khách hàng duyệt báo giá"; hint = "Chỉ bắt đầu sửa chữa khi báo giá được chấp thuận."; }
+                break;
+            case 7: title = "Bắt đầu sửa chữa"; hint = "Khách hàng đã duyệt báo giá. Bạn có thể bắt đầu công việc."; label = "Bắt đầu sửa chữa"; url = Operation("TechnicianRepair.StartRepair") ?? ""; break;
+            case 8: title = ViewBag.HasOpenQuote == true ? "Chờ xử lý báo giá phát sinh" : "Thực hiện sửa chữa"; hint = ViewBag.HasOpenQuote == true ? "Theo dõi báo giá phát sinh trước khi báo cáo hoàn thành." : "Ghi nhận linh kiện nếu đã sử dụng, sau đó báo cáo kết quả sửa chữa."; if (ViewBag.HasOpenQuote != true) { label = "Báo cáo hoàn thành"; url = Operation("TechnicianRepair.CompleteRepair") ?? ""; secondaryLabel = "Ghi nhận linh kiện"; secondaryUrl = Operation("TechnicianRepair.RecordPartUsage"); } else if (quoteId.HasValue) { label = "Xem báo giá phát sinh"; url = Quote() ?? ""; } break;
+            case 9: title = "Chờ cửa hàng nghiệm thu và thanh toán"; hint = "Bạn đã báo cáo hoàn thành. Cửa hàng sẽ kiểm tra kết quả."; label = "Xem báo cáo hoàn thành"; url = Operation("TechnicianRepair.CompleteRepair") ?? ""; break;
+        }
+    }
+    else if (role == 1) {
+        switch (Model.Status) {
+            case 1: title = "Chờ cửa hàng tiếp nhận"; hint = "Yêu cầu đã được gửi. Cửa hàng sẽ kiểm tra và phản hồi."; break;
+            case 2: title = "Chờ cửa hàng phân công"; hint = "Cửa hàng đang tìm kỹ thuật viên phù hợp."; break;
+            case 4: if (Model.Schedules.Any(s => !s.CustomerConfirmedAt.HasValue)) { title = "Xác nhận lịch hẹn"; hint = "Cửa hàng đã đề xuất lịch. Kiểm tra thời gian trước khi phản hồi."; label = "Xem và xác nhận lịch"; url = "#current-schedule"; } else { title = "Chờ kỹ thuật viên khảo sát"; hint = "Theo dõi lịch hẹn và tiến trình sửa chữa tại đây."; } break;
+            case 5: title = "Đang khảo sát thiết bị"; hint = "Kỹ thuật viên sẽ lập báo giá sau khi kiểm tra."; break;
+            case 6: title = "Kiểm tra báo giá"; hint = "Mở báo giá để xem chi phí và phản hồi."; label = "Xem báo giá"; url = Url.Action("Quotes", "Records", new { requestId = Model.Id }) ?? ""; break;
+            case 7: case 8: title = "Chờ hoàn thành sửa chữa"; hint = "Kỹ thuật viên đang thực hiện công việc theo báo giá đã duyệt."; break;
+            case 9: title = invoiceId.HasValue ? "Thanh toán sửa chữa" : "Chờ cửa hàng nghiệm thu và phát hành hóa đơn"; hint = invoiceId.HasValue ? "Kiểm tra hóa đơn và thực hiện thanh toán theo hướng dẫn." : "Bạn sẽ có thể thanh toán sau khi cửa hàng phát hành hóa đơn."; if (invoiceId.HasValue) { label = paymentId.HasValue ? "Tiếp tục thanh toán" : "Xem và thanh toán hóa đơn"; url = Ledger(paymentId.HasValue ? "payments" : "invoices", paymentId ?? invoiceId.Value) ?? ""; } break;
+        }
+    }
+}
+@if (!(role == 3 && offered && !accepted) && (Model.Status is not (3 or 10 or 11) || (Model.Status == 10 && role == 1 && ViewBag.CanReviewPaid == true)))
+{
+<section class="fixnear-card next-action-v29 mb-3" aria-label="Hướng dẫn xử lý yêu cầu">
+    <div class="next-action-copy"><h2 class="h5 mb-1">@title</h2><p class="mb-0">@hint</p></div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        @if (!string.IsNullOrEmpty(url)) { <a href="@url" class="btn btn-fixnear" data-next-action>@label <i class="bi bi-arrow-right"></i></a> }
+        @if (secondaryUrl != null) { <a href="@secondaryUrl" class="btn btn-secondary-fixnear">@secondaryLabel</a> }
+    </div>
+</section>
+}
+@if (Model.Status == 10 && role is 1 or 2)
+{
+    int issued = ViewBag.WarrantyCount ?? 0;
+    int covered = ViewBag.CoveredLineCount ?? 0;
+    <section class="fixnear-card mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div><h2 class="h5 mb-1">Bảo hành sau sửa chữa</h2>
+        <p class="mb-0">@(issued > 0 && issued >= covered ? $"Đã phát hành {issued} phiếu bảo hành." : covered > 0 ? "Có hạng mục được cam kết bảo hành nhưng chưa tìm thấy phiếu. Hãy liên hệ cửa hàng để kiểm tra." : "Báo giá đã duyệt không có hạng mục được cam kết bảo hành.")</p></div>
+        @if (issued > 0) { <a asp-controller="WarrantyWeb" asp-action="Index" asp-route-requestId="@Model.Id" class="btn btn-secondary-fixnear">Xem phiếu bảo hành</a> }
+    </section>
+}

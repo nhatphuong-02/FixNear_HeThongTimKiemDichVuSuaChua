@@ -1,0 +1,51 @@
+@{
+    var isPartner = User.HasClaim("fixnear_partner", "true");
+}
+<div class="workspace-banner mb-4">
+    <div>
+        <h1>@(isPartner ? "Quản trị cửa hàng" : "Điều hành cửa hàng")</h1>
+        <p class="mb-0">@(isPartner ? "Quản lý nhân sự, dịch vụ và hoạt động kinh doanh." : "Xử lý yêu cầu sửa chữa, lịch hẹn, báo giá và thanh toán.")</p>
+    </div>
+    <a asp-area="" asp-controller="MyShops" asp-action="Index" class="btn btn-fixnear">Chọn cửa hàng</a>
+</div>
+<div class="management-groups">
+    <section class="fixnear-card management-group">
+        <h2><i class="bi bi-shop"></i>Cửa hàng và nhân sự</h2>
+        <a asp-area="" asp-controller="MyShops" asp-action="Index">Cửa hàng của tôi <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="MyShops" asp-action="Team">Thành viên và kỹ thuật viên <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="shifts">Ca làm việc <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="media">Logo và ảnh cửa hàng <i class="bi bi-chevron-right"></i></a>
+        @if (isPartner)
+        {
+            <a asp-area="" asp-controller="Workflow" asp-action="Index">Hồ sơ và yêu cầu đối tác <i class="bi bi-chevron-right"></i></a>
+            <a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="managers">Tài khoản quản lý <i class="bi bi-chevron-right"></i></a>
+        }
+    </section>
+    <section class="fixnear-card management-group">
+        <h2><i class="bi bi-clipboard-check"></i>Sửa chữa và khách hàng</h2>
+        <a asp-area="" asp-controller="Records" asp-action="Index">Yêu cầu sửa chữa <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="Records" asp-action="Quotes">Báo giá <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="ScheduleWeb" asp-action="Index">Lịch sửa chữa <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="completions">Nghiệm thu <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="reviews">Đánh giá <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="complaints">Khiếu nại <i class="bi bi-chevron-right"></i></a>
+    </section>
+    <section class="fixnear-card management-group">
+        <h2><i class="bi bi-sliders"></i>Dịch vụ và bảo hành</h2>
+        <a asp-area="" asp-controller="Work" asp-action="Section" asp-route-id="services">Dịch vụ và bảng giá <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="Work" asp-action="Section" asp-route-id="inventory">Hạng mục và linh kiện <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="proposals">Đề xuất danh mục <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="WarrantyWeb" asp-action="Index">Phiếu bảo hành <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="WarrantyWeb" asp-action="Requests">Yêu cầu bảo hành <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="WarrantyWeb" asp-action="Policies">Chính sách bảo hành <i class="bi bi-chevron-right"></i></a>
+    </section>
+    <section class="fixnear-card management-group">
+        <h2><i class="bi bi-bar-chart"></i>Tài chính và báo cáo</h2>
+        <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="invoices">Hóa đơn <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="payments">Thanh toán <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="revenue">Thống kê doanh thu <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="ShopSettings" asp-action="Travel">Phí di chuyển <i class="bi bi-chevron-right"></i></a>
+        <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="settlements">Đối soát phí nền tảng <i class="bi bi-chevron-right"></i></a>
+        @if (isPartner) { <a asp-area="" asp-controller="Work" asp-action="Operation" asp-route-id="BillingWorkflow.UpdateBank">Tài khoản nhận thanh toán <i class="bi bi-chevron-right"></i></a> }
+    </section>
+</div>

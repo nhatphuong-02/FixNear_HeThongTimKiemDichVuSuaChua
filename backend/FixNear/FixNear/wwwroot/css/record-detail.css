@@ -1,0 +1,57 @@
+/* Các khối chi tiết độc lập, giữ cùng hệ thống màu và khoảng cách. */
+.record-detail-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.record-detail-stack .fixnear-card { min-width: 0; overflow-wrap: anywhere; }
+.record-detail-stack h2 { color: #251A14; font-weight: 750; margin-bottom: 16px; }
+.record-detail-stack h2 i { color: #66442F; margin-right: 8px; }
+.record-detail-stack .profile-dl { margin-bottom: 0; }
+.record-detail-stack .profile-dl dd { min-width: 0; }
+.record-detail-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 12px; }
+.record-detail-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 9px; border: 1px solid #EAD7C5; }
+.record-detail-gallery figure { margin: 0; }
+.record-detail-gallery figcaption { font-size: .85rem; color: #66442F; margin-top: 6px; }
+.record-detail-timeline { border-left: 2px solid #EAD7C5; padding-left: 16px; margin-left: 5px; }
+.record-detail-event { position: relative; padding-bottom: 16px; }
+.record-detail-event:last-child { padding-bottom: 0; }
+.record-detail-event::before { content: ''; position: absolute; left: -22px; top: 6px; border-radius: 50%; width: 10px; height: 10px; background: #D8975B; }
+.record-detail-event time { display: block; font-size: .85rem; color: #66442F; }
+.record-detail-actions .btn { white-space: normal; text-align: left; }
+.record-detail-actions .d-grid { gap: 9px !important; }
+.record-detail-actions h2 { font-size: 1.1rem; margin-bottom: 15px; }
+.record-detail-actions h3 { font-size: .9rem; color: #66442F; margin: 12px 0 4px; }
+.record-detail-fees { background: #F0E2D3; padding: 15px; border-radius: 10px; }
+@media (max-width: 575.98px) { .record-detail-stack { gap: 14px; } }
+.v8-detail-groups > .v8-data, .v8-detail-groups > .v8-nested, .v8-detail-groups > .v8-card-grid {
+    background: #FFF8F1;
+    color: #251A14;
+    border: 1px solid #EAD7C5;
+    border-radius: 14px;
+    padding: 20px;
+    margin: 0;
+}
+#v8Actions:not(:empty) { background: #FFF8F1; color: #251A14; padding: 20px; border-radius: 14px; }
+.record-detail-stack[hidden], #v8Actions[hidden] { display: none !important; }
+
+/* Timeline: trạng thái đã ghi nhận, hiện tại và các bước chưa thực hiện. */
+.progress-legend { display:flex; flex-wrap:wrap; gap:12px; font-size:.8rem; color:#66442F; margin:0 0 18px; }
+.progress-legend span { display:inline-flex; align-items:center; gap:6px; }
+.progress-dot { display:inline-block; width:10px; height:10px; border-radius:50%; }
+.progress-dot.done { background:#398451; }
+.progress-dot.current { background:#D8975B; }
+.progress-dot.future { background:#B8B2AC; }
+.progress-timeline { list-style:none; padding:0; margin:0; }
+.progress-step { --step-color:#398451; position:relative; display:flex; gap:12px; align-items:flex-start; padding: 0 0 20px; min-height:48px; color:#251A14; }
+.progress-step.current { --step-color:#B66E32; }
+.progress-step.future { --step-color:#A9A29B; color:#827B75; }
+.progress-step.stopped { --step-color:#B74C43; }
+.progress-step:not(:last-child)::after { content:''; position:absolute; left:13px; top:28px; bottom:0; width:2px; background:var(--step-color); opacity:.36; }
+.progress-step:last-child { padding-bottom:0; }
+.progress-marker { position:relative; z-index:1; flex:0 0 28px; height:28px; border-radius:50%; display:grid; place-items:center; color:#fff; background:var(--step-color); font-size:13px; }
+.progress-step.future .progress-marker { background:#E5E0DB; color:#827B75; }
+.progress-step > div { flex:1; min-width:0; }
+.progress-step strong { display:block; color:var(--step-color); }
+.progress-step time { display:block; font-size:.8rem; color:#66442F; }
+.progress-step p { font-size:.85rem; color:inherit; }
+.progress-current-label { font-size:.75rem; color:#8D4D21; background:#F6E0CB; border-radius:12px; padding:4px 8px; }
+.record-detail-event.done::before { background:#398451; }
+.record-detail-event.current::before { background:#D8975B; }
+.record-detail-event.stopped::before { background:#B74C43; }

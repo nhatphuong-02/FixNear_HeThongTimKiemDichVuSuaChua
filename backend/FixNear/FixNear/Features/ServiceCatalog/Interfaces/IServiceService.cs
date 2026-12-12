@@ -1,4 +1,4 @@
-﻿using FixNear.Features.ServiceCatalog.DTOs;
+using FixNear.Features.ServiceCatalog.DTOs;
 
 namespace FixNear.Features.ServiceCatalog.Interfaces
 {
@@ -7,5 +7,8 @@ namespace FixNear.Features.ServiceCatalog.Interfaces
         Task<List<ServiceResponseDto>> GetServicesAsync();
 
         Task<ServiceDetailDto> GetServiceByIdAsync(int serviceId);
+
+        Task<ServiceSuggestionResponseDto> SuggestAsync(ServiceSuggestionRequestDto request,
+            CancellationToken cancellationToken = default);
     }
 }

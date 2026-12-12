@@ -1,0 +1,15 @@
+@model IReadOnlyList<FixNear.Web.Services.WorkSection>
+@{ ViewData["Title"] = User.IsInRole("2") ? "Quản lý" : "Chức năng nghiệp vụ"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    @if (User.IsInRole("2"))
+    {
+        @await Html.PartialAsync("~/Views/Work/_ManagementDashboard.cshtml")
+    }
+    else
+    {
+        @await Html.PartialAsync("~/Views/Work/_Sections.cshtml", Model)
+    }
+</div>

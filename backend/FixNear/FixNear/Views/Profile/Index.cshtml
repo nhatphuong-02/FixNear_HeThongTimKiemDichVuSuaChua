@@ -1,0 +1,128 @@
+@model FixNear.Web.ViewModels.ProfileViewModel
+@{ ViewData["Title"] = "Trang cá nhân"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <div class="workspace-banner mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <span class="profile-avatar">
+                @if(Model.AvatarUrl?.StartsWith("/api/profile/avatars/",StringComparison.Ordinal)==true)
+                {
+                    <img class="profile-avatar-img" src="@Model.AvatarUrl" alt="Ảnh đại diện" />
+                }
+                else if(Uri.TryCreate(Model.AvatarUrl, UriKind.Absolute, out var avatar) && avatar.Scheme == Uri.UriSchemeHttps)
+                {
+                    <img class="profile-avatar-img" src="@avatar.AbsoluteUri" alt="Ảnh đại diện" referrerpolicy="no-referrer" />
+                }
+                else
+                {
+                    <i class="bi bi-person-fill"></i>
+                }
+            </span>
+            <div>
+                <div class="web-kicker">TRANG CÁ NHÂN</div>
+                <h1>@Model.FullName</h1>
+                <p class="mb-0">@Model.RoleName</p>
+            </div>
+        </div>
+        @if(Model.RoleType is 1 or 2 or 3)
+        {
+            <a asp-action="Edit" class="btn btn-fixnear">
+                <i class="bi bi-pencil-square"></i> Chỉnh sửa hồ sơ</a>
+        }
+    </div>
+    <div id="avatarPanel" class="fixnear-card mb-4" data-root="@Url.Content("~/")">@Html.AntiForgeryToken()<h2 class="h5">Ảnh đại diện</h2>
+        <form id="avatarForm" class="d-flex flex-wrap gap-2">
+            <input type="file" name="file" accept="image/jpeg,image/png" required class="form-control w-auto"/>
+            <button class="btn btn-fixnear">Cập nhật ảnh</button>
+            <button type="button" id="avatarDelete" class="btn btn-outline-danger">Xóa ảnh</button>
+        </form>
+        <p id="avatarMessage" role="status" class="mb-0"></p>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <article class="fixnear-card workspace-panel h-100">
+                <h2>Thông tin cá nhân</h2>
+                <dl class="profile-dl">
+                    <dt>Họ và tên</dt>
+                    <dd>@Model.FullName</dd>
+                    <dt>Email</dt>
+                    <dd>@(Model.Email ?? "Chưa cập nhật")</dd>
+                    <dt>Số điện thoại</dt>
+                    <dd>@(Model.Phone ?? "Chưa cập nhật")</dd>
+                    <dt>Vai trò</dt>
+                    <dd>@Model.RoleName</dd>
+                    <dt>Ngày sinh</dt>
+                    <dd>@(Model.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</dd>
+                    <dt>Giới tính</dt>
+                    <dd>@(Model.Gender is null ? "Chưa cập nhật" : Model.Gender.Value ? "Nam" : "Nữ")</dd>
+                </dl>
+                @if(Model.RoleType == 3)
+                {
+                    <hr/>
+                    <h3 class="h5">Thông tin chuyên môn</h3>
+                    <dl class="profile-dl">
+                        <dt>Kinh nghiệm</dt>
+                        <dd>@(Model.ExperienceYears?.ToString() ?? "Chưa cập nhật")</dd>
+                        <dt>Giới thiệu</dt>
+                        <dd>@(Model.Introduction ?? "Chưa cập nhật")</dd>
+                        <dt>Đánh giá</dt>
+                        <dd data-rating="@(Model.RatingAverage?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")">@Model.RatingAverage</dd>
+                        <dt>Chuyên môn</dt>
+                        <dd>@(string.Join(", ",Model.Services.Where(s=>Model.ServiceIds.Contains(s.Id)).Select(s=>s.Name)))</dd>
+                    </dl>
+                }
+            </article></div>
+        <div class="col-lg-5">
+            <article class="fixnear-card workspace-panel">
+                <h2>Cài đặt tài khoản</h2>
+                <div class="profile-links">
+                    @if (Model.RoleType is 1 or 2 or 3)
+                    {
+                        <a asp-action="Edit">
+                            <i class="bi bi-pencil-square"></i> Chỉnh sửa hồ sơ <i class="bi bi-chevron-right ms-auto"></i>
+                        </a>
+                    }
+                    @if (Model.IsPartner || Model.RoleType == 3)
+                    {
+                        <a asp-controller="Workflow" asp-action="Index" asp-route-section="history">
+                            <i class="bi bi-clock-history"></i> Lịch sử hồ sơ <i class="bi bi-chevron-right ms-auto"></i>
+                        </a>
+                        <a asp-controller="Workflow" asp-action="Index" asp-route-section="verification">
+                            <i class="bi bi-file-earmark-check"></i> Hồ sơ xác minh <i class="bi bi-chevron-right ms-auto"></i>
+                        </a>
+                    }
+                    <a asp-controller="V8" asp-action="Index" asp-route-id="devices">
+                        <i class="bi bi-phone"></i> Thiết bị nhận thông báo <i class="bi bi-chevron-right ms-auto"></i>
+                    </a>
+                    <a asp-action="Security" asp-route-id="password">
+                        <i class="bi bi-lock"></i> Đổi mật khẩu <i class="bi bi-chevron-right ms-auto"></i>
+                    </a>
+                    <a asp-action="Security" asp-route-id="email">
+                        <i class="bi bi-envelope"></i> Đổi email <i class="bi bi-chevron-right ms-auto"></i>
+                    </a>
+                    <a asp-action="Security" asp-route-id="phone">
+                        <i class="bi bi-phone"></i> Đổi số điện thoại <i class="bi bi-chevron-right ms-auto"></i>
+                    </a>
+                    @if(Model.RoleType == 1)
+                    {
+                        <a asp-controller="Addresses" asp-action="Index">
+                            <i class="bi bi-geo-alt"></i> Địa chỉ của tôi <i class="bi bi-chevron-right ms-auto"></i>
+                        </a>
+                    }
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="mt-4">
+                    <button class="btn btn-outline-danger w-100">
+                        <i class="bi bi-box-arrow-right"></i> Đăng xuất</button>
+                </form>
+                <form asp-controller="Account" asp-action="LogoutAll" method="post" class="mt-2">
+                    <button class="btn btn-outline-danger w-100">Đăng xuất tất cả phiên</button>
+                </form>
+            </article>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/avatar.js" asp-append-version="true"></script>
+}

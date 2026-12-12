@@ -1,0 +1,42 @@
+@using System.Security.Claims
+@model int
+@{ ViewData["Title"] = "Cửa hàng"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/service.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container service-page" id="shopDetail" data-root="@Url.Content("~/")" data-id="@Model" data-role="@(User.FindFirstValue(ClaimTypes.Role) ?? "0")">
+    <nav data-local-breadcrumb class="service-breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        <span>/</span>
+        <a asp-action="Index">Cửa hàng</a>
+    </nav>
+    <section class="category-banner">
+        <div class="service-label">CỬA HÀNG FIXNEAR</div>
+        <h1 id="shopName" class="category-banner-title">Đang tải…</h1>
+        <div id="shopInfo" class="category-banner-description"></div>
+    </section>
+    <div id="shopStatus" class="mt-3" role="status"></div>
+    <div id="shopPhotos" class="row g-3 mt-3"></div>
+    <section class="service-section">
+        <div class="service-section-header">
+            <h2>Dịch vụ và mức giá</h2>
+        </div>
+        <form id="publicServiceSearch" class="shop-filter mb-4 d-flex gap-2">
+            <input id="keyword" class="form-control" maxlength="100" placeholder="Tìm dịch vụ tại cửa hàng" aria-label="Từ khóa dịch vụ" />
+            <button class="btn btn-fixnear">Tìm</button>
+        </form>
+        <div id="shopResults" class="row g-4"></div>
+        <div id="shopPager" class="d-flex justify-content-center gap-3 align-items-center mt-4"></div>
+    </section>
+    <section class="service-section">
+        <div class="service-section-header">
+            <h2>Đánh giá cửa hàng</h2>
+        </div>
+        <div id="shopReviews" class="row g-3"></div>
+        <div id="reviewPager" class="d-flex justify-content-center gap-3 align-items-center mt-4"></div>
+    </section>
+</div>
+@section Scripts {
+    <script src="~/js/shops.js" asp-append-version="true"></script>
+}

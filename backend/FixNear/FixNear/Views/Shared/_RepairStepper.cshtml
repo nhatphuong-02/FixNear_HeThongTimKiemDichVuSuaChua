@@ -1,0 +1,24 @@
+@model IReadOnlyList<FixNear.Web.ViewModels.ProgressStep>
+<section class="fixnear-card repair-stepper mb-3" aria-label="Tiến trình sửa chữa">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <h2 class="h5 mb-0"><i class="bi bi-diagram-3 me-2"></i>Tiến trình sửa chữa</h2>
+    </div>
+    <div class="repair-step-scroll" tabindex="0" aria-label="Cuộn ngang để xem các giai đoạn">
+        <ol class="repair-step-track">
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                var step = Model[i];
+                <li class="repair-step @step.Tone" aria-current="@(step.Tone == "current" ? "step" : null)">
+                    <span class="repair-step-number" aria-hidden="true">
+                        @if (step.Tone == "done") { <i class="bi bi-check-lg"></i> }
+                        else if (step.Tone == "stopped") { <i class="bi bi-x-lg"></i> }
+                        else { @(i + 1) }
+                    </span>
+                    <strong>@step.Label</strong>
+                    <small>@(step.Tone == "done" ? "Đã xong" : step.Tone == "current" ? "Hiện tại" : step.Tone == "stopped" ? "Đã dừng" : "Chưa thực hiện")</small>
+                </li>
+            }
+        </ol>
+    </div>
+    <div class="progress-legend mb-0 mt-2"><span><i class="progress-dot done"></i>Đã hoàn thành</span><span><i class="progress-dot current"></i>Hiện tại</span><span><i class="progress-dot future"></i>Chưa thực hiện</span></div>
+</section>

@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Shops;
+using FixNear.Domain.Models.Shops;
 using System;
 using System.Collections.Generic;
 

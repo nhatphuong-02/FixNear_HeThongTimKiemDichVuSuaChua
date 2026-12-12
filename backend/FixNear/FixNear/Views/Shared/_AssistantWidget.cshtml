@@ -1,0 +1,129 @@
+@model int
+@using System.Security.Claims
+@{
+    var customer = Model == 1;
+    var management = Model == 2;
+    var technician = Model == 3;
+    var admin = Model == 4;
+    var partner = management && User.FindFirst("fixnear_partner")?.Value == "true";
+    var roleLabel = customer ? "khách hàng" : partner ? "đối tác" : management ? "quản lý" : technician ? "kỹ thuật viên" : "quản trị viên";
+}
+<div id="fixnearAssistant" class="assistant-widget" data-root="@Url.Content("~/")" data-role="@Model" data-role-label="@roleLabel">
+    @Html.AntiForgeryToken()
+    <button id="assistantToggle" type="button" class="assistant-toggle" aria-controls="assistantPanel" aria-expanded="false" title="Trợ lý FixNear">
+        <i class="bi bi-chat-heart" aria-hidden="true"></i>
+        <span>Trợ lý FixNear</span>
+    </button>
+    <section id="assistantPanel" class="assistant-panel" aria-label="Trợ lý FixNear" hidden>
+        <header class="assistant-header">
+            <div>
+                <h2><i class="bi bi-stars" aria-hidden="true"></i> Trợ lý FixNear</h2>
+                <small>Trợ lý @roleLabel · tra cứu theo quyền</small>
+            </div>
+            <button type="button" id="assistantClose" class="btn btn-sm btn-outline-fixnear" aria-label="Thu nhỏ"><i class="bi bi-dash-lg"></i></button>
+        </header>
+        <div class="assistant-tools">
+            <label for="assistantConversation" class="visually-hidden">Cuộc trò chuyện</label>
+            <select id="assistantConversation" class="form-select form-select-sm"><option value="">Cuộc trò chuyện mới</option></select>
+            <button type="button" id="assistantNew" class="btn btn-sm btn-secondary-fixnear" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới"><i class="bi bi-plus-lg"></i></button>
+            <button type="button" id="assistantRename" class="btn btn-sm btn-secondary-fixnear" title="Đổi tên hội thoại" aria-label="Đổi tên hội thoại" disabled><i class="bi bi-pencil"></i></button>
+            <button type="button" id="assistantDelete" class="btn btn-sm btn-secondary-fixnear" title="Xóa hội thoại" aria-label="Xóa hội thoại" disabled><i class="bi bi-trash"></i></button>
+        </div>
+        <form id="assistantRenameForm" class="assistant-tools" hidden>
+            <input id="assistantTitle" class="form-control form-control-sm" maxlength="100" required aria-label="Tên hội thoại" />
+            <button class="btn btn-sm btn-fixnear">Lưu</button>
+            <button type="button" id="assistantCancelRename" class="btn btn-sm btn-secondary-fixnear">Hủy</button>
+        </form>
+        <div id="assistantStatus" class="assistant-status" role="status" aria-live="polite"></div>
+        <div class="assistant-scroll" id="assistantScroll">
+            <button type="button" id="assistantOlder" class="btn btn-sm btn-secondary-fixnear mx-auto d-block mb-2" hidden>Xem tin nhắn trước</button>
+            <div id="assistantMessages" class="assistant-messages" role="log" aria-live="polite"></div>
+        </div>
+        <form id="assistantForm" class="assistant-composer">
+            <label for="assistantLookup" class="form-label small mb-1">Nội dung hỗ trợ</label>
+            <select id="assistantLookup" class="form-select form-select-sm mb-2">
+                <option value="auto">Tự nhận diện câu hỏi</option>
+                @if (customer || technician)
+                {
+                    <option value="none">@(technician ? "Tư vấn kỹ thuật / mẫu báo cáo" : "Tư vấn thiết bị")</option>
+                }
+                @if (!customer)
+                {
+                    <option value="tasks">Tổng hợp công việc</option>
+                }
+                <option value="repairs">Yêu cầu sửa chữa</option>
+                <option value="schedules">Lịch sửa chữa</option>
+                <option value="quotes">Báo giá</option>
+                @if (!technician)
+                {
+                    <option value="invoices">Hóa đơn</option>
+                    <option value="warranties">Phiếu bảo hành</option>
+                }
+                <option value="warrantyRequests">Yêu cầu bảo hành</option>
+                <option value="warrantySchedules">Lịch bảo hành</option>
+                @if (management || admin)
+                {
+                    <option value="shops">Cửa hàng</option>
+                    <option value="revenue">Doanh thu</option>
+                    <option value="settlements">Phí chưa đối soát</option>
+                    <option value="complaints">Khiếu nại</option>
+                    <option value="proposals">Đề xuất danh mục</option>
+                    <option value="availableTechnicians">Kỹ thuật viên trống lịch</option>
+                    <option value="policies">Chính sách bảo hành</option>
+                    <option value="travelFees">Phí di chuyển</option>
+                    <option value="platformFee">Phí nền tảng</option>
+                }
+                @if (partner || technician || admin)
+                {
+                    <option value="partnerRequests">Hồ sơ xác minh / đối tác</option>
+                }
+                @if (management || technician)
+                {
+                    <option value="shifts">Ca làm việc</option>
+                }
+                @if (technician)
+                {
+                    <option value="assignments">Phân công của tôi</option>
+                    <option value="repairItems">Danh mục hạng mục</option>
+                    <option value="repairParts">Danh mục linh kiện</option>
+                }
+                @if (admin)
+                {
+                    <option value="activity">Thống kê hoạt động API</option>
+                }
+            </select>
+            @if (!customer)
+            {
+                <div class="mb-2">
+                    <label for="assistantShopId" class="form-label small mb-1">Cửa hàng (bắt buộc khi tìm KTV trống lịch)</label>
+                    <div class="d-flex gap-1 mb-1">
+                        <input id="assistantShopSearch" class="form-control form-control-sm" maxlength="100" placeholder="Tìm tên cửa hàng" aria-label="Tìm tên cửa hàng" />
+                        <button type="button" id="assistantShopSearchButton" class="btn btn-sm btn-secondary-fixnear">Tìm</button>
+                    </div>
+                    <select id="assistantShopId" class="form-select form-select-sm">
+                        <option value="">Tất cả trong phạm vi quyền</option>
+                    </select>
+                </div>
+                <div id="assistantPeriod" class="mb-2" hidden>
+                    <label for="assistantFrom" class="form-label small mb-1">Từ (giờ Việt Nam)</label>
+                    <input id="assistantFrom" type="datetime-local" class="form-control form-control-sm mb-1" />
+                    <label for="assistantTo" class="form-label small mb-1">Đến (giờ Việt Nam)</label>
+                    <input id="assistantTo" type="datetime-local" class="form-control form-control-sm" />
+                </div>
+            }
+            <label class="form-check small mb-2" hidden="@(!(customer || technician))"><input class="form-check-input" type="checkbox" id="assistantAi" /> Đồng ý dùng AI để tư vấn</label>
+            <label class="form-check small mb-2" hidden="@(!customer)"><input class="form-check-input" type="checkbox" id="assistantNearby" /> Tìm cửa hàng bằng vị trí hiện tại</label>
+            <div id="assistantRadiusRow" hidden class="mb-2">
+                <label for="assistantRadius" class="form-label small">Bán kính tìm kiếm</label>
+                <select class="form-select form-select-sm" id="assistantRadius">
+                    <option value="5">5 km</option><option value="10">10 km</option><option value="20" selected>20 km</option><option value="50">50 km</option><option value="100">100 km</option>
+                </select>
+            </div>
+            <div class="d-flex gap-2 align-items-end">
+                <textarea id="assistantInput" class="form-control" rows="2" minlength="2" maxlength="1000" required placeholder="Bạn cần hỗ trợ gì?" aria-label="Nội dung tin nhắn"></textarea>
+                <button id="assistantSend" class="btn btn-fixnear" type="submit" aria-label="Gửi tin nhắn"><i class="bi bi-send"></i></button>
+            </div>
+            <small class="assistant-disclaimer">Không nhập mật khẩu, OTP, dữ liệu khách hàng hoặc thông tin nội bộ vào câu hỏi AI. Tra cứu chỉ đọc; dữ liệu vận hành phải tra cứu lại khi mở lịch sử.</small>
+        </form>
+    </section>
+</div>

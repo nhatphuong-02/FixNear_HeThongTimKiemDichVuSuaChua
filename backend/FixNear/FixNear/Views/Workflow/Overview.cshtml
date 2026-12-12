@@ -1,0 +1,27 @@
+@model IReadOnlyList<FixNear.Web.ViewModels.WorkflowPage>
+@{ ViewData["Title"] = "Hồ sơ và yêu cầu"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">FIXNEAR / HỒ SƠ</div>
+            <h1>Hồ sơ và yêu cầu</h1>
+            <p>Chọn chức năng cần thực hiện hoặc tra cứu lịch sử hồ sơ.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        @foreach (var entry in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <a asp-action="Index" asp-route-section="@entry.Key" class="workflow-card-link">
+                    <i class="@("bi bi-" + entry.Icon)" aria-hidden="true"></i>
+                    <h2 class="h5 mt-3">@entry.Title</h2>
+                    <p class="mb-0">@entry.Description</p>
+                    <span class="d-block text-end mt-3">Mở chức năng <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                </a>
+            </div>
+        }
+    </div>
+</div>

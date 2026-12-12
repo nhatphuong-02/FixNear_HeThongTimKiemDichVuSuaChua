@@ -1,6 +1,10 @@
-﻿namespace FixNear.Features.Manager.DTOs;
+namespace FixNear.Features.Manager.DTOs;
 
-public record ManagerActionResult(
-    int StatusCode,
-    string Message,
-    object? Data = null);
+public class ManagerActionResult
+{
+    public int StatusCode { get; set; }
+
+    public string Message { get; set; } = null!;
+
+    public object? Data { get; set; } = null;
+}

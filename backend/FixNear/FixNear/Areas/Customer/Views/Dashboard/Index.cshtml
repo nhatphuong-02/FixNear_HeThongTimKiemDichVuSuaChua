@@ -1,0 +1,9 @@
+@using FixNear.Web.Services
+@model IReadOnlyList<WebOperation>
+@{ ViewData["Title"] = "Khu vực của tôi"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    @await Html.PartialAsync("~/Views/Work/_Sections.cshtml", WorkSections.Build(Model))
+</div>

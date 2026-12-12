@@ -1,0 +1,201 @@
+@using FixNear.Helpers
+@model FixNear.Features.ServiceCatalog.DTOs.ServiceDetailDto
+
+@{
+    ViewData["Title"] = Model.ServiceName;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/service.css"
+          asp-append-version="true" />
+}
+
+<div class="container service-page">
+
+    <!-- ================= BREADCRUMB ================= -->
+
+    <nav data-local-breadcrumb class="service-breadcrumb"
+         aria-label="breadcrumb">
+
+        <a asp-controller="Home"
+           asp-action="Index">
+            Trang chủ
+        </a>
+
+        <span>/</span>
+
+        <a asp-controller="ServiceWeb"
+           asp-action="Category"
+           asp-route-id="@Model.CategoryId">
+
+            @Model.CategoryName
+
+        </a>
+
+        <span>/</span>
+
+        <span class="breadcrumb-current"
+              aria-current="page">
+
+            @Model.ServiceName
+
+        </span>
+
+    </nav>
+
+
+    <!-- ================= SERVICE BANNER ================= -->
+
+    <section class="category-banner">
+
+        <div class="category-banner-content">
+
+            <div class="category-banner-icon">
+
+                <i class="@CategoryIconHelper.GetIcon(Model.CategoryName)"
+                   aria-hidden="true"></i>
+
+            </div>
+
+            <div>
+
+                <span class="service-label">
+                    CHI TIẾT DỊCH VỤ
+                </span>
+
+                <h1 class="category-banner-title">
+
+                    @Model.ServiceName
+
+                </h1>
+
+                <p class="category-banner-description">
+
+                    Danh mục: @Model.CategoryName
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <a data-breadcrumb-parent-link asp-controller="ServiceWeb"
+           asp-action="Category"
+           asp-route-id="@Model.CategoryId"
+           class="back-link">
+
+            <i class="bi bi-arrow-left"
+               aria-hidden="true"></i>
+
+            Quay lại danh sách dịch vụ
+
+        </a>
+
+    </section>
+
+
+    <!-- ================= SERVICE INFORMATION ================= -->
+
+    <section class="service-section">
+
+        <div class="row g-4">
+
+            <!-- Thông tin dịch vụ -->
+
+            <div class="col-12 col-lg-8">
+
+                <article class="service-detail-card">
+
+                    <h2 class="detail-card-title">
+
+                        <i class="bi bi-clipboard-list"
+                           aria-hidden="true"></i>
+
+                        Thông tin dịch vụ
+
+                    </h2>
+
+                    <div class="detail-divider"></div>
+
+                    <h3 class="detail-subtitle">
+                        Mô tả dịch vụ
+                    </h3>
+
+                    <p class="detail-description">
+
+                        @(string.IsNullOrWhiteSpace(Model.Description)
+                            ? "Thông tin dịch vụ đang được cập nhật."
+                            : Model.Description)
+
+                    </p>
+
+                    <div class="detail-information">
+
+                        <span class="detail-information-label">
+                            Danh mục
+                        </span>
+
+                        <span class="detail-information-value">
+                            @Model.CategoryName
+                        </span>
+
+                    </div>
+
+                    <div class="detail-information">
+
+                        <span class="detail-information-label">
+                            Trạng thái
+                        </span>
+
+                        <span class="service-status">
+
+                            <span class="status-dot"></span>
+
+                            Đang hoạt động
+
+                        </span>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- Tìm cửa hàng -->
+
+            <div class="col-12 col-lg-4">
+
+                <aside class="service-detail-card">
+
+                    <h2 class="detail-card-title">
+
+                        <i class="bi bi-shop"
+                           aria-hidden="true"></i>
+
+                        Tìm cửa hàng
+
+                    </h2>
+
+                    <div class="detail-divider"></div>
+
+                    <p class="detail-description">
+
+                        Lựa chọn cửa hàng cung cấp dịch vụ
+                        phù hợp với nhu cầu sửa chữa của bạn.
+
+                    </p>
+
+                    <a asp-controller="ShopWeb" asp-action="Index" asp-route-serviceId="@Model.ServiceId" class="btn btn-fixnear w-100 mt-auto">
+                        <i class="bi bi-geo-alt" aria-hidden="true"></i> Tìm cửa hàng</a>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>

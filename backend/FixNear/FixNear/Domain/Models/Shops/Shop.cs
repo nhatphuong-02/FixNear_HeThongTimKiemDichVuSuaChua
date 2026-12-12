@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Billing;
+using FixNear.Domain.Models.Billing;
 using FixNear.Domain.Models.Locations;
 using FixNear.Domain.Models.Managers;
 using FixNear.Domain.Models.Repairs;
@@ -12,6 +12,8 @@ namespace FixNear.Domain.Models.Shops;
 public partial class Shop
 {
     public int ShopId { get; set; }
+
+    public decimal TravelFee { get; set; }
 
     public int ManagerId { get; set; }
 

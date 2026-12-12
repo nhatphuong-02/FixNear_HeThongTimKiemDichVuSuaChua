@@ -1,4 +1,4 @@
-﻿using FixNear.Features.Technicians.DTOs;
+using FixNear.Features.Technicians.DTOs;
 
 namespace FixNear.Features.Technicians.Interfaces;
 

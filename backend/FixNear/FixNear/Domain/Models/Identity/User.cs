@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Customers;
+using FixNear.Domain.Models.Customers;
 using FixNear.Domain.Models.Managers;
 using FixNear.Domain.Models.Messaging;
 using FixNear.Domain.Models.Notifications;

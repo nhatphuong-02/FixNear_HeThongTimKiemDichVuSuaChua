@@ -1,8 +1,10 @@
+using FixNear.Domain.Enums;
 using System.Security.Claims;
 using FixNear.Features.Reviews.DTOs;
 using FixNear.Features.Reviews.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
 
 namespace FixNear.Features.Reviews.Controllers
 {
@@ -27,6 +29,42 @@ namespace FixNear.Features.Reviews.Controllers
         public async Task<IActionResult> CreateReview(
             [FromBody] CreateReviewDto dto)
         {
+            return await CreateReviewInternal(dto);
+        }
+
+        // POST /api/reviews/upload: gửi thông tin và các tệp cùng một lần.
+        [HttpPost("upload")]
+        [Authorize(Roles = "1")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(27 * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 27 * 1024 * 1024)]
+        public async Task<IActionResult> CreateReviewUpload(
+            [FromForm] CreateReviewUploadDto dto)
+        {
+            return await CreateReviewInternal(dto, dto.Images);
+        }
+
+        // GET /api/reviews/images/{token}: ảnh thuộc đánh giá công khai.
+        [HttpGet("images/{token:guid}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetReviewImage(Guid token)
+        {
+            var image = await _reviewService.GetImageAsync(token);
+            if (image == null)
+            {
+                return NotFound();
+            }
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            Response.Headers["Cache-Control"] = "no-store";
+            return File(image.Content, image.ContentType);
+        }
+
+        // Dùng chung kiểm tra quyền và kết quả HTTP cho JSON và multipart.
+        private async Task<IActionResult> CreateReviewInternal(
+            CreateReviewDto dto,
+            IReadOnlyList<IFormFile>? images = null)
+        {
             // 1. Lay UserId tu JWT
             var userIdText = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
@@ -42,7 +80,8 @@ namespace FixNear.Features.Reviews.Controllers
             // 2. Goi ReviewService
             var result = await _reviewService.CreateAsync(
                 dto,
-                userId);
+                userId,
+                images);
 
             // 3. Tra ket qua HTTP
             return result.Status switch
@@ -100,7 +139,7 @@ namespace FixNear.Features.Reviews.Controllers
                 CreateReviewStatus.InvalidImages =>
                     BadRequest(new
                     {
-                        message = "Danh sách ảnh đánh giá không hợp lệ"
+                        message = "Chỉ tải lên tối đa 10 ảnh JPEG, PNG hoặc WebP, mỗi ảnh tối đa 3 MiB, tổng tối đa 25 MiB; không nhập URL."
                     }),
 
                 _ => StatusCode(500, new

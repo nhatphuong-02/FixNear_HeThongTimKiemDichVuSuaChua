@@ -1,4 +1,4 @@
-﻿using FixNear.Features.Manager.DTOs;
+using FixNear.Features.Manager.DTOs;
 
 namespace FixNear.Features.Manager.Interfaces;
 

@@ -1,10 +1,9 @@
-﻿using FixNear.Domain.Enums;
+using FixNear.Domain.Enums;
 using FixNear.Domain.Models.Repairs;
 using FixNear.Domain.Models.Notifications;
 using FixNear.Domain.Models.ServiceCatalog;
 using FixNear.Domain.Models.Shops;
 using FixNear.Domain.Models.Technicians;
-using FixNear.Enums;
 using FixNear.Features.Manager.DTOs;
 using FixNear.Features.Manager.Interfaces;
 using FixNear.Infrastructure.Persistence;
@@ -45,7 +44,7 @@ public class ManagerService : IManagerService
     {
         var shops = await _db.Shop
             .AsNoTracking()
-            .Where(s => s.ManagerId == managerId)
+            .Where(s => s.ShopMembers.Any(m => m.Manager.UserId == managerId && m.Status == ShopMemberStatus.Active && m.LeftAt == null && (m.ShopRole == ShopRole.Owner || m.ShopRole == ShopRole.Manager)))
             .OrderByDescending(s => s.CreatedAt)
             .Select(s => new
             {
@@ -73,7 +72,7 @@ public class ManagerService : IManagerService
         return await _db.Shop
             .AsNoTracking()
             .Where(s =>
-                s.ManagerId == managerId &&
+                s.ShopMembers.Any(m => m.Manager.UserId == managerId && m.Status == ShopMemberStatus.Active && m.LeftAt == null && (m.ShopRole == ShopRole.Owner || m.ShopRole == ShopRole.Manager)) &&
                 s.ShopId == shopId)
             .Select(s => new
             {
@@ -106,7 +105,7 @@ public class ManagerService : IManagerService
     {
         var shop = await _db.Shop
             .FirstOrDefaultAsync(s =>
-                s.ManagerId == managerId &&
+                s.ShopMembers.Any(m => m.Manager.UserId == managerId && m.Status == ShopMemberStatus.Active && m.LeftAt == null && (m.ShopRole == ShopRole.Owner || m.ShopRole == ShopRole.Manager)) &&
                 s.ShopId == shopId);
 
         if (shop == null)
@@ -118,6 +117,8 @@ public class ManagerService : IManagerService
                 "Tên cửa hàng không được để trống.");
         }
 
+        if (shop.Status == (int)ShopStatus.Closed || await _db.PartnerRequests.AnyAsync(r => r.ShopId == shopId && r.IsOpen && r.State == FixNear.Domain.Enums.RequestState.PendingAdmin))
+            throw new InvalidOperationException("Cửa hàng đã đóng hoặc hồ sơ đang được xét duyệt.");
         shop.ShopName = dto.ShopName.Trim();
         shop.Description = dto.Description?.Trim();
         shop.Phone = dto.Phone?.Trim();
@@ -164,6 +165,7 @@ public class ManagerService : IManagerService
         ShopImageDto dto)
     {
         // managerId is the authenticated UserId supplied by the controller.
+        await using var tx = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         await EnsureShopAccessAsync(managerId, shopId);
         var ownsShop = await _db.Shop.AnyAsync(x =>
             x.ShopId == shopId);
@@ -171,6 +173,7 @@ public class ManagerService : IManagerService
         if (!ownsShop)
             return null;
 
+        if (await _db.ShopImage.CountAsync(x=>x.ShopId==shopId)>=20) throw new InvalidOperationException("Tối đa 20 ảnh cửa hàng.");
         var maxOrder = await _db.ShopImage
             .Where(x => x.ShopId == shopId)
             .Select(x => (int?)x.DisplayOrder)
@@ -188,6 +191,7 @@ public class ManagerService : IManagerService
 
         _db.ShopImage.Add(image);
         await _db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return new
         {
@@ -215,7 +219,8 @@ public class ManagerService : IManagerService
         if (image == null)
             return false;
 
-        image.ImageUrl = dto.ImageUrl.Trim();
+        if (!await _db.ShopMediaFiles.AnyAsync(m => m.ShopImageId == imageId))
+            image.ImageUrl = dto.ImageUrl.Trim();
         image.Caption = dto.Caption?.Trim();
 
         await _db.SaveChangesAsync();
@@ -228,6 +233,7 @@ public class ManagerService : IManagerService
         int imageId)
     {
         // managerId is the authenticated UserId supplied by the controller.
+        await using var tx = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         await EnsureShopAccessAsync(managerId, shopId);
         var image = await _db.ShopImage
             .FirstOrDefaultAsync(x =>
@@ -237,8 +243,10 @@ public class ManagerService : IManagerService
         if (image == null)
             return false;
 
+        await _db.ShopMediaFiles.Where(m=>m.ShopId==shopId && m.ShopImageId==imageId).ExecuteDeleteAsync();
         _db.ShopImage.Remove(image);
         await _db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return true;
     }
@@ -765,7 +773,7 @@ public class ManagerService : IManagerService
             return null;
 
         bool technicianExists = await _db.TechnicianProfile
-            .AnyAsync(t => t.TechnicianId == dto.TechnicianId);
+            .AnyAsync(t => t.TechnicianId == dto.TechnicianId && t.IsVerified && t.User.Status == 1);
 
         if (!technicianExists)
             throw new InvalidOperationException(
@@ -774,7 +782,7 @@ public class ManagerService : IManagerService
         bool alreadyJoined = await _db.TechnicianShop
             .AnyAsync(ts =>
                 ts.ShopId == shopId &&
-                ts.TechnicianId == dto.TechnicianId &&
+                ts.TechnicianId == dto.TechnicianId && ts.Technician.IsVerified && ts.Technician.User.Status == 1 &&
                 ts.LeftAt == null);
 
         if (alreadyJoined)
@@ -785,7 +793,7 @@ public class ManagerService : IManagerService
         {
             bool hasPrimary = await _db.TechnicianShop
                 .AnyAsync(ts =>
-                    ts.TechnicianId == dto.TechnicianId &&
+                    ts.TechnicianId == dto.TechnicianId && ts.Technician.IsVerified && ts.Technician.User.Status == 1 &&
                     ts.LeftAt == null &&
                     ts.IsPrimary);
 
@@ -829,6 +837,7 @@ public class ManagerService : IManagerService
         UpdateTechnicianShopDto dto)
     {
         // managerId is the authenticated UserId supplied by the controller.
+        await using var tx = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         await EnsureShopAccessAsync(managerId, shopId);
         var link = await _db.TechnicianShop
             .FirstOrDefaultAsync(ts =>
@@ -854,10 +863,13 @@ public class ManagerService : IManagerService
                     "Kỹ thuật viên đang có cửa hàng chính khác.");
         }
 
+        if (dto.Status != (int)TechnicianShopStatus.Active && await _db.WarrantyRequest.AnyAsync(w=>w.TechnicianId==technicianId&&w.Warranty.RepairRequest.ShopId==shopId&&w.Status>=2&&w.Status<=3))
+            throw new InvalidOperationException("Còn bảo hành đang được giao cho kỹ thuật viên.");
         link.Status = (TechnicianShopStatus)dto.Status;
         link.IsPrimary = dto.IsPrimary;
 
         await _db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return true;
     }
@@ -866,6 +878,7 @@ public class ManagerService : IManagerService
         int managerId, int shopId, int technicianId)
     {
         // managerId is the authenticated UserId supplied by the controller.
+        await using var tx = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         await EnsureShopAccessAsync(managerId, shopId);
         var link = await _db.TechnicianShop
             .FirstOrDefaultAsync(ts =>
@@ -877,10 +890,16 @@ public class ManagerService : IManagerService
         if (link == null)
             return false;
 
+        if (await _db.WorkShifts.AnyAsync(s=>s.ShopId==shopId && s.TechnicianId==technicianId && !s.IsCancelled && s.EndUtc>DateTime.UtcNow))
+            throw new InvalidOperationException("Hãy xử lý các ca làm việc đang mở trước khi gỡ kỹ thuật viên.");
+        if (await _db.WarrantyRequest.AnyAsync(w=>w.TechnicianId==technicianId&&w.Warranty.RepairRequest.ShopId==shopId&&w.Status>=2&&w.Status<=3))
+            throw new InvalidOperationException("Còn bảo hành đang được giao cho kỹ thuật viên.");
         link.LeftAt = DateTime.UtcNow;
+        link.Status = TechnicianShopStatus.Inactive;
         link.IsPrimary = false;
 
         await _db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         return true;
     }
@@ -901,7 +920,7 @@ public class ManagerService : IManagerService
                 r.CustomerId,
                 r.ShopId,
                 r.AddressId,
-                r.RepairMethod,
+                r.RepairMethod, r.TravelFee, r.PlatformFee,
                 r.Description,
                 r.PreferredDate,
                 r.PreferredTimeFrom,
@@ -932,7 +951,7 @@ public class ManagerService : IManagerService
                 CustomerUserId = r.Customer.UserId,
                 r.ShopId,
                 r.AddressId,
-                r.RepairMethod,
+                r.RepairMethod, r.TravelFee, r.PlatformFee,
                 r.Description,
                 r.PreferredDate,
                 r.PreferredTimeFrom,
@@ -982,8 +1001,11 @@ public class ManagerService : IManagerService
         int userId, int shopId, int repairRequestId, RejectRepairRequestDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Reason))
-            return Task.FromResult(new ManagerActionResult(400,
-                "Vui lòng nhập lý do từ chối."));
+            return Task.FromResult(new ManagerActionResult
+            {
+                StatusCode = 400,
+                Message = "Vui lòng nhập lý do từ chối."
+            });
         return ChangePendingRequestAsync(userId, shopId, repairRequestId,
             RepairRequestStatus.Rejected, dto.Reason.Trim());
     }
@@ -1012,8 +1034,11 @@ public class ManagerService : IManagerService
                     .AnyAsync(r => r.RepairRequestId == repairRequestId
                         && r.ShopId == shopId);
                 await transaction.RollbackAsync();
-                return new ManagerActionResult(exists ? 409 : 404,
-                    exists ? "Yêu cầu không còn Pending." : "Không tìm thấy yêu cầu.");
+                return new ManagerActionResult
+                {
+                    StatusCode = exists ? 409 : 404,
+                    Message = exists ? "Yêu cầu không còn Pending." : "Không tìm thấy yêu cầu."
+                };
             }
 
             // SQL trigger đã chèn lịch sử. Không INSERT thêm để tránh trùng.
@@ -1074,17 +1099,20 @@ public class ManagerService : IManagerService
 
             await _db.SaveChangesAsync();
             await transaction.CommitAsync();
-            return new ManagerActionResult(200,
-                newStatus == RepairRequestStatus.Accepted
+            return new ManagerActionResult
+            {
+                StatusCode = 200,
+                Message = newStatus == RepairRequestStatus.Accepted
                     ? "Tiếp nhận yêu cầu thành công."
                     : "Từ chối yêu cầu thành công.",
-                new
+                Data = new
                 {
                     RepairRequestId = repairRequestId,
                     OldStatus = (int)RepairRequestStatus.Pending,
                     NewStatus = (int)newStatus,
                     Reason = reason
-                });
+                }
+            };
         }
         catch
         {
@@ -1118,30 +1146,36 @@ public class ManagerService : IManagerService
 
         if (request == null)
         {
-            return new ManagerActionResult(
-                404,
-                "Không tìm thấy yêu cầu sửa chữa.");
+            return new ManagerActionResult
+            {
+                StatusCode = 404,
+                Message = "Không tìm thấy yêu cầu sửa chữa."
+            };
         }
 
         if (request.Status !=
             (int)RepairRequestStatus.Accepted)
         {
-            return new ManagerActionResult(
-                409,
-                "Chỉ phân công yêu cầu đã được Shop tiếp nhận.");
+            return new ManagerActionResult
+            {
+                StatusCode = 409,
+                Message = "Chỉ phân công yêu cầu đã được Shop tiếp nhận."
+            };
         }
 
         bool isShopTechnician = await _db.TechnicianShop
             .AnyAsync(ts =>
                 ts.ShopId == shopId &&
-                ts.TechnicianId == dto.TechnicianId &&
+                ts.TechnicianId == dto.TechnicianId && ts.Technician.IsVerified && ts.Technician.User.Status == 1 &&
                 ts.LeftAt == null);
 
         if (!isShopTechnician)
         {
-            return new ManagerActionResult(
-                400,
-                "Kỹ thuật viên không thuộc cửa hàng.");
+            return new ManagerActionResult
+            {
+                StatusCode = 400,
+                Message = "Kỹ thuật viên không thuộc cửa hàng."
+            };
         }
 
         bool hasActiveAssignment = await _db.RepairAssignment
@@ -1154,9 +1188,11 @@ public class ManagerService : IManagerService
 
         if (hasActiveAssignment)
         {
-            return new ManagerActionResult(
-                409,
-                "Yêu cầu đã có phân công đang hoạt động.");
+            return new ManagerActionResult
+            {
+                StatusCode = 409,
+                Message = "Yêu cầu đã có phân công đang hoạt động."
+            };
         }
 
         var assignment = new RepairAssignment
@@ -1188,10 +1224,11 @@ public class ManagerService : IManagerService
         await _db.SaveChangesAsync();
         await transaction.CommitAsync();
 
-        return new ManagerActionResult(
-            201,
-            "Phân công thành công, chờ kỹ thuật viên nhận việc.",
-            new
+        return new ManagerActionResult
+        {
+            StatusCode = 201,
+            Message = "Phân công thành công, chờ kỹ thuật viên nhận việc.",
+            Data = new
             {
                 assignment.RepairAssignmentId,
                 assignment.RepairRequestId,
@@ -1199,7 +1236,8 @@ public class ManagerService : IManagerService
                 assignment.AssignmentStatus,
                 assignment.AssignedByUserId,
                 assignment.AssignedAt
-            });
+            }
+        };
     }
 
     #endregion
@@ -1216,9 +1254,11 @@ public class ManagerService : IManagerService
         await EnsureShopAccessAsync(managerId, shopId);
         if (string.IsNullOrWhiteSpace(dto.Reason))
         {
-            return new ManagerActionResult(
-                400,
-                "Vui lòng nhập lý do đổi kỹ thuật viên.");
+            return new ManagerActionResult
+            {
+                StatusCode = 400,
+                Message = "Vui lòng nhập lý do đổi kỹ thuật viên."
+            };
         }
 
         await EnsureShopAccessAsync(managerId, shopId);
@@ -1236,9 +1276,11 @@ public class ManagerService : IManagerService
 
         if (oldAssignment == null)
         {
-            return new ManagerActionResult(
-                404,
-                "Không tìm thấy phân công.");
+            return new ManagerActionResult
+            {
+                StatusCode = 404,
+                Message = "Không tìm thấy phân công."
+            };
         }
 
         int oldStatus = oldAssignment.AssignmentStatus;
@@ -1247,16 +1289,20 @@ public class ManagerService : IManagerService
             oldStatus != (int)RepairAssignmentStatus.Accepted &&
             oldStatus != (int)RepairAssignmentStatus.Rejected)
         {
-            return new ManagerActionResult(
-                409,
-                "Trạng thái phân công không cho phép đổi thợ.");
+            return new ManagerActionResult
+            {
+                StatusCode = 409,
+                Message = "Trạng thái phân công không cho phép đổi thợ."
+            };
         }
 
         if (oldAssignment.TechnicianId == dto.TechnicianId)
         {
-            return new ManagerActionResult(
-                400,
-                "Kỹ thuật viên mới phải khác kỹ thuật viên cũ.");
+            return new ManagerActionResult
+            {
+                StatusCode = 400,
+                Message = "Kỹ thuật viên mới phải khác kỹ thuật viên cũ."
+            };
         }
 
         int requestStatus = oldAssignment.RepairRequest.Status;
@@ -1264,22 +1310,26 @@ public class ManagerService : IManagerService
         if (requestStatus != (int)RepairRequestStatus.Accepted &&
             requestStatus != (int)RepairRequestStatus.Assigned)
         {
-            return new ManagerActionResult(
-                409,
-                "Yêu cầu hiện không cho phép đổi kỹ thuật viên.");
+            return new ManagerActionResult
+            {
+                StatusCode = 409,
+                Message = "Yêu cầu hiện không cho phép đổi kỹ thuật viên."
+            };
         }
 
         bool newTechnicianIsValid = await _db.TechnicianShop
             .AnyAsync(ts =>
                 ts.ShopId == shopId &&
-                ts.TechnicianId == dto.TechnicianId &&
+                ts.TechnicianId == dto.TechnicianId && ts.Technician.IsVerified && ts.Technician.User.Status == 1 &&
                 ts.LeftAt == null);
 
         if (!newTechnicianIsValid)
         {
-            return new ManagerActionResult(
-                400,
-                "Kỹ thuật viên mới không thuộc cửa hàng.");
+            return new ManagerActionResult
+            {
+                StatusCode = 400,
+                Message = "Kỹ thuật viên mới không thuộc cửa hàng."
+            };
         }
 
         bool hasOtherActiveAssignment =
@@ -1293,9 +1343,11 @@ public class ManagerService : IManagerService
 
         if (hasOtherActiveAssignment)
         {
-            return new ManagerActionResult(
-                409,
-                "Yêu cầu đang có phân công hoạt động khác.");
+            return new ManagerActionResult
+            {
+                StatusCode = 409,
+                Message = "Yêu cầu đang có phân công hoạt động khác."
+            };
         }
 
         bool hasCurrentSchedule = await _db.RepairSchedule
@@ -1306,9 +1358,11 @@ public class ManagerService : IManagerService
 
         if (hasCurrentSchedule)
         {
-            return new ManagerActionResult(
-                409,
-                "Yêu cầu đã có lịch đang hiệu lực. Cần xử lý lịch trước khi đổi thợ.");
+            return new ManagerActionResult
+            {
+                StatusCode = 409,
+                Message = "Yêu cầu đã có lịch đang hiệu lực. Cần xử lý lịch trước khi đổi thợ."
+            };
         }
 
         string reason = dto.Reason.Trim();
@@ -1362,10 +1416,11 @@ public class ManagerService : IManagerService
         await _db.SaveChangesAsync();
         await transaction.CommitAsync();
 
-        return new ManagerActionResult(
-            201,
-            "Đổi kỹ thuật viên thành công.",
-            new
+        return new ManagerActionResult
+        {
+            StatusCode = 201,
+            Message = "Đổi kỹ thuật viên thành công.",
+            Data = new
             {
                 RepairRequestId = oldAssignment.RepairRequestId,
                 OldAssignmentId = oldAssignment.RepairAssignmentId,
@@ -1375,7 +1430,8 @@ public class ManagerService : IManagerService
                 NewTechnicianId = newAssignment.TechnicianId,
                 NewAssignmentStatus = newAssignment.AssignmentStatus,
                 Reason = reason
-            });
+            }
+        };
     }
 
     #endregion
@@ -1412,6 +1468,8 @@ public class ManagerService : IManagerService
                 s.EndTime,
                 s.Status,
                 s.IsCurrent,
+                s.CustomerConfirmedAt,
+                IsCustomerConfirmed = s.CustomerConfirmedAt.HasValue,
                 s.CreatedByUserId,
                 s.CreatedAt,
                 s.CancelledAt,
@@ -1438,19 +1496,31 @@ public class ManagerService : IManagerService
             dto.EndTime == default ||
             dto.EndTime <= dto.StartTime)
         {
-            return new ManagerActionResult(
-                400,
-                "Thời gian bắt đầu hoặc kết thúc không hợp lệ.");
+            return new ManagerActionResult
+            {
+                StatusCode = 400,
+                Message = "Thời gian bắt đầu hoặc kết thúc không hợp lệ."
+            };
         }
 
         DateTime startUtc = dto.StartTime.UtcDateTime;
         DateTime endUtc = dto.EndTime.UtcDateTime;
 
+        // Giới hạn năm để thao tác quy đổi ngày Việt Nam không tràn DateTime.
+        if (startUtc.Year < 1900 || endUtc.Year > 9998)
+            return new ManagerActionResult
+            {
+                StatusCode = 400,
+                Message = "Khoảng thời gian không hợp lệ."
+            };
+
         if (startUtc <= DateTime.UtcNow)
         {
-            return new ManagerActionResult(
-                400,
-                "Thời gian bắt đầu phải ở tương lai.");
+            return new ManagerActionResult
+            {
+                StatusCode = 400,
+                Message = "Thời gian bắt đầu phải ở tương lai."
+            };
         }
 
         await using var transaction =
@@ -1465,29 +1535,36 @@ public class ManagerService : IManagerService
 
         if (request == null)
         {
-            return new ManagerActionResult(
-                404,
-                "Không tìm thấy yêu cầu sửa chữa.");
+            return new ManagerActionResult
+            {
+                StatusCode = 404,
+                Message = "Không tìm thấy yêu cầu sửa chữa."
+            };
         }
 
         if (request.Status != (int)RepairRequestStatus.Assigned)
         {
-            return new ManagerActionResult(
-                409,
-                "Yêu cầu phải ở trạng thái ASSIGNED để tạo lịch.");
+            return new ManagerActionResult
+            {
+                StatusCode = 409,
+                Message = "Yêu cầu phải ở trạng thái ASSIGNED để tạo lịch."
+            };
         }
 
         bool belongsToShop = await _db.TechnicianShop
             .AnyAsync(ts =>
                 ts.ShopId == shopId &&
-                ts.TechnicianId == dto.TechnicianId &&
+                ts.TechnicianId == dto.TechnicianId && ts.Technician.IsVerified && ts.Technician.User.Status == 1 &&
+                ts.Status == TechnicianShopStatus.Active &&
                 ts.LeftAt == null);
 
         if (!belongsToShop)
         {
-            return new ManagerActionResult(
-                400,
-                "Kỹ thuật viên không thuộc cửa hàng.");
+            return new ManagerActionResult
+            {
+                StatusCode = 400,
+                Message = "Kỹ thuật viên không thuộc cửa hàng."
+            };
         }
 
         bool acceptedAssignment = await _db.RepairAssignment
@@ -1499,20 +1576,26 @@ public class ManagerService : IManagerService
 
         if (!acceptedAssignment)
         {
-            return new ManagerActionResult(
-                409,
-                "Kỹ thuật viên chưa chấp nhận phân công.");
+            return new ManagerActionResult
+            {
+                StatusCode = 409,
+                Message = "Kỹ thuật viên chưa chấp nhận phân công."
+            };
         }
 
+        // Một đề xuất đang chờ hoặc một lịch đã xác nhận đều giữ chỗ.
+        // Lịch bị từ chối/hủy được lưu lịch sử, không cản việc đề xuất lại.
         bool hasExistingSchedule = await _db.RepairSchedule
             .AnyAsync(s =>
-                s.RepairRequestId == dto.RepairRequestId);
+                s.RepairRequestId == dto.RepairRequestId && s.IsCurrent);
 
         if (hasExistingSchedule)
         {
-            return new ManagerActionResult(
-                409,
-                "Yêu cầu đã có lịch. API này không dùng để đổi lịch.");
+            return new ManagerActionResult
+            {
+                StatusCode = 409,
+                Message = "Yêu cầu đã có lịch hiện hành. Hãy hủy đề xuất hoặc lịch cũ trước khi tạo lại."
+            };
         }
 
         bool overlaps = await _db.RepairSchedule
@@ -1523,12 +1606,29 @@ public class ManagerService : IManagerService
                 s.StartTime < endUtc &&
                 s.EndTime > startUtc);
 
+        // Lịch bảo hành chờ xác nhận cũng giữ chỗ của kỹ thuật viên.
+        overlaps = overlaps || await _db.WarrantySchedule.AnyAsync(s =>
+            s.TechnicianId == dto.TechnicianId && s.IsCurrent &&
+            s.StartTime < endUtc && s.EndTime > startUtc);
+
         if (overlaps)
         {
-            return new ManagerActionResult(
-                409,
-                "Kỹ thuật viên đã có lịch trùng thời gian.");
+            return new ManagerActionResult
+            {
+                StatusCode = 409,
+                Message = "Kỹ thuật viên đã có lịch trùng thời gian."
+            };
         }
+
+        var dayStart = startUtc.AddHours(7).Date.AddHours(-7);
+        var dayEnd = endUtc.AddTicks(-1).AddHours(7).Date.AddDays(1).AddHours(-7);
+        if (await _db.WorkShifts.AnyAsync(s => s.TechnicianId == dto.TechnicianId && !s.IsCancelled && s.StartUtc < dayEnd && s.EndUtc > dayStart) &&
+            !await _db.WorkShifts.AnyAsync(s => s.TechnicianId == dto.TechnicianId && s.ShopId == shopId && !s.IsCancelled && s.StartUtc <= startUtc && s.EndUtc >= endUtc))
+            return new ManagerActionResult
+            {
+                StatusCode = 409,
+                Message = "Lịch hẹn phải nằm trong ca làm việc của kỹ thuật viên."
+            };
 
         var schedule = new RepairSchedule
         {
@@ -1544,13 +1644,29 @@ public class ManagerService : IManagerService
 
         _db.RepairSchedule.Add(schedule);
 
+        // Thông báo cho khách hàng kiểm tra khung giờ sau khi hai bên trao đổi.
+        // Không gửi thông báo lịch chính thức cho kỹ thuật viên ở bước này.
+        var customerUserId = await _db.CustomerProfile.AsNoTracking()
+            .Where(c => c.CustomerId == request.CustomerId)
+            .Select(c => c.UserId)
+            .SingleAsync();
+
+        await AddNotificationAsync(
+            "SCHEDULE_PROPOSED", customerUserId, dto.RepairRequestId,
+            new Dictionary<string, string>
+            {
+                ["RequestId"] = dto.RepairRequestId.ToString(),
+                ["StartTime"] = startUtc.AddHours(7).ToString("dd/MM/yyyy HH:mm")
+            });
+
         await _db.SaveChangesAsync();
         await transaction.CommitAsync();
 
-        return new ManagerActionResult(
-            201,
-            "Tạo lịch sửa chữa thành công.",
-            new
+        return new ManagerActionResult
+        {
+            StatusCode = 201,
+            Message = "Đã gửi lịch đề xuất, chờ khách hàng xác nhận.",
+            Data = new
             {
                 schedule.RepairScheduleId,
                 schedule.RepairRequestId,
@@ -1558,8 +1674,11 @@ public class ManagerService : IManagerService
                 schedule.StartTime,
                 schedule.EndTime,
                 schedule.Status,
-                schedule.IsCurrent
-            });
+                schedule.IsCurrent,
+                schedule.CustomerConfirmedAt,
+                IsCustomerConfirmed = false
+            }
+        };
     }
 
 

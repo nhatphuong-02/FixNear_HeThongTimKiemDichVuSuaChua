@@ -1,0 +1,76 @@
+/* Trang chẩn đoán: nội dung chính 8 cột, hướng dẫn 4 cột. */
+.diagnosis-page .diagnosis-form,
+.diagnosis-page .diagnosis-guide,
+.diagnosis-page .diagnosis-results .fixnear-card {
+    transform: none;
+}
+
+.diagnosis-form textarea {
+    min-height: 140px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.diagnosis-hint {
+    margin-top: 6px;
+    font-size: .82rem;
+    color: var(--text-brown);
+}
+
+.diagnosis-consent {
+    margin: 18px 0 0;
+    padding: 14px 14px 14px 40px;
+    border: 1px solid var(--secondary-bg);
+    background: #f5e9dc;
+    border-radius: 10px;
+}
+
+.diagnosis-consent .form-check-input {
+    margin-left: -25px;
+}
+
+.diagnosis-consent .form-check-input:checked {
+    background-color: var(--text-brown);
+    border-color: var(--text-brown);
+}
+
+.diagnosis-examples {
+    display: grid;
+    gap: 12px;
+    padding-left: 20px;
+    color: var(--text-brown);
+    font-size: .92rem;
+    line-height: 1.6;
+}
+
+.diagnosis-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px;
+    border-radius: 8px;
+    background: var(--secondary-bg);
+    color: var(--text-brown);
+    font-size: .85rem;
+    line-height: 1.6;
+}
+
+.diagnosis-source,
+.diagnosis-result-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    align-self: flex-start;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: var(--text-brown);
+    background: var(--secondary-bg);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.diagnosis-result-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}

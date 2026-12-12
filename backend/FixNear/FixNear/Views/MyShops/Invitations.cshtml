@@ -1,0 +1,74 @@
+@model int?
+@{
+    ViewData["Title"] = Model.HasValue ? "Chi tiết lời mời" : "Lời mời hợp tác";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="myInvitations" data-root="@Url.Content("~/")" data-id="@Model">
+    @Html.AntiForgeryToken()
+    @if (Model.HasValue)
+    {
+        <nav data-local-breadcrumb>
+            <a asp-action="Index">Cửa hàng hợp tác</a>
+            <a asp-action="Invitations">Lời mời hợp tác</a>
+        </nav>
+    }
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">HỢP TÁC CỬA HÀNG</div>
+            <h1>@ViewData["Title"]</h1>
+            <p class="mb-0">Theo dõi và phản hồi lời mời từ cửa hàng.</p>
+        </div>
+    </div>
+    <div id="invStatus" role="status">
+    </div>
+    @if (Model.HasValue)
+    {
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-8">
+                <section class="fixnear-card">
+                    <h2 class="h5">Thông tin lời mời</h2>
+                    <dl id="invFacts" class="profile-dl">
+                    </dl>
+                </section>
+            </div>
+            <div class="col-lg-4">
+                <section class="fixnear-card">
+                    <h2 class="h5">Thao tác</h2>
+                    <div id="invActions" class="d-grid gap-2">
+                    </div>
+                </section>
+            </div>
+        </div>
+    }
+    else
+    {
+        <section class="fixnear-card">
+            <div class="table-responsive">
+                <table class="table management-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Cửa hàng</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày gửi</th>
+                            <th>Hạn phản hồi</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invRows">
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex gap-2 align-items-center justify-content-end">
+                <button id="invPrev" class="btn btn-secondary-fixnear">Trang trước</button>
+                <span id="invPage">
+                </span>
+                <button id="invNext" class="btn btn-secondary-fixnear">Trang sau</button>
+            </div>
+        </section>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/technician-invitations.js" asp-append-version="true"></script>
+}

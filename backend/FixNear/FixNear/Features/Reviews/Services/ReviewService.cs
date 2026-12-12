@@ -1,11 +1,12 @@
 
 using System.Data;
 using FixNear.Domain.Models.Reviews;
-using FixNear.Enums;
+using FixNear.Domain.Enums;
 using FixNear.Features.Reviews.DTOs;
 using FixNear.Features.Reviews.Interfaces;
 using FixNear.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Http;
 
 namespace FixNear.Features.Reviews.Services
 {
@@ -29,7 +30,8 @@ namespace FixNear.Features.Reviews.Services
         // ============================================
         public async Task<CreateReviewResult> CreateAsync(
             CreateReviewDto dto,
-            int userId)
+            int userId,
+            IReadOnlyList<IFormFile>? images = null)
         {
             // 1. Kiem tra du lieu dau vao
             if (userId <= 0 ||
@@ -49,56 +51,18 @@ namespace FixNear.Features.Reviews.Services
                 };
             }
 
-            // 2. Kiem tra danh sach URL anh
-            var imageUrls = new List<string>();
-
-            if (dto.ImageUrls != null)
+            // 2. Chỉ chấp nhận ảnh tải lên trực tiếp.
+            // Dữ liệu URL cũ vẫn được đọc, nhưng không được tạo mới từ URL tùy ý.
+            if (dto.ImageUrls is { Count: > 0 } ||
+                images is { Count: > 10 } ||
+                (images?.Sum(file => file.Length) ?? 0) > 25L * 1024 * 1024 ||
+                (images?.Any(file => file.Length <= 0 ||
+                    file.Length > MaxImageBytes) ?? false))
             {
-                // Gioi han tam thoi toi da 10 anh
-                if (dto.ImageUrls.Count > 10)
+                return new CreateReviewResult
                 {
-                    return new CreateReviewResult
-                    {
-                        Status = CreateReviewStatus.InvalidImages
-                    };
-                }
-
-                foreach (var rawUrl in dto.ImageUrls)
-                {
-                    var url = rawUrl?.Trim();
-
-                    if (string.IsNullOrWhiteSpace(url) ||
-                        url.Length > 500)
-                    {
-                        return new CreateReviewResult
-                        {
-                            Status = CreateReviewStatus.InvalidImages
-                        };
-                    }
-
-                    // Cho phep URL HTTP(S) hoac duong dan noi bo
-                    bool isHttpUrl =
-                        Uri.TryCreate(
-                            url,
-                            UriKind.Absolute,
-                            out var uri) &&
-                        (uri.Scheme == Uri.UriSchemeHttp ||
-                         uri.Scheme == Uri.UriSchemeHttps);
-
-                    bool isLocalPath =
-                        url.StartsWith("/") &&
-                        !url.StartsWith("//");
-
-                    if (!isHttpUrl && !isLocalPath)
-                    {
-                        return new CreateReviewResult
-                        {
-                            Status = CreateReviewStatus.InvalidImages
-                        };
-                    }
-
-                    imageUrls.Add(url);
-                }
+                    Status = CreateReviewStatus.InvalidImages
+                };
             }
 
             // 3. Transaction tranh tao danh gia trung
@@ -190,6 +154,38 @@ namespace FixNear.Features.Reviews.Services
                 }
             }
 
+            // Chỉ đọc nội dung ảnh sau khi xác minh quyền đánh giá.
+            // Kiểm tra chữ ký tệp; không tin tên tệp và MIME do khách gửi.
+            var uploadedImages = new List<ReviewImage>();
+            if (images != null)
+            {
+                foreach (var file in images)
+                {
+                    await using var stream = new MemoryStream();
+                    await file.CopyToAsync(stream);
+                    var content = stream.ToArray();
+                    var contentType = DetectImageType(content);
+
+                    if (content.Length == 0 || content.Length > MaxImageBytes ||
+                        contentType == null)
+                    {
+                        return new CreateReviewResult
+                        {
+                            Status = CreateReviewStatus.InvalidImages
+                        };
+                    }
+
+                    uploadedImages.Add(new ReviewImage
+                    {
+                        ImageUrl = ImagePath(Guid.NewGuid()),
+                        Content = content,
+                        ContentType = contentType,
+                        DisplayOrder = uploadedImages.Count + 1,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+            }
+
             // 9. Tao ban ghi Review
             var now = DateTime.UtcNow;
 
@@ -208,16 +204,10 @@ namespace FixNear.Features.Reviews.Services
                 CreatedAt = now
             };
 
-            // 10. Them anh danh gia neu co
-            for (int i = 0; i < imageUrls.Count; i++)
+            // 10. Lưu ảnh và đánh giá trong cùng transaction.
+            foreach (var image in uploadedImages)
             {
-                review.ReviewImage.Add(
-                    new ReviewImage
-                    {
-                        ImageUrl = imageUrls[i],
-                        DisplayOrder = i + 1,
-                        CreatedAt = now
-                    });
+                review.ReviewImage.Add(image);
             }
 
             // 11. Luu Review va ReviewImage
@@ -235,8 +225,65 @@ namespace FixNear.Features.Reviews.Services
                 ReviewId = review.ReviewId,
                 RepairRequestId = review.RepairRequestId,
                 Rating = review.Rating,
-                ImageCount = imageUrls.Count
+                ImageCount = uploadedImages.Count
             };
+        }
+
+        // =========================================================
+        // LƯU VÀ ĐỌC ẢNH ĐÁNH GIÁ
+        // =========================================================
+        private const int MaxImageBytes = 3 * 1024 * 1024;
+
+        private static string ImagePath(Guid token)
+        {
+            return $"/api/reviews/images/{token:D}";
+        }
+
+        // Kiểm tra chữ ký định dạng phổ biến. Không hỗ trợ SVG, HTML hoặc tệp thực thi.
+        // Đây là kiểm tra định dạng cơ bản, không phải giải mã hoặc quét mã độc toàn bộ ảnh.
+        private static string? DetectImageType(byte[] content)
+        {
+            if (content.Length >= 4 && content[0] == 0xFF &&
+                content[1] == 0xD8 && content[2] == 0xFF &&
+                content[^2] == 0xFF && content[^1] == 0xD9)
+            {
+                return "image/jpeg";
+            }
+
+            if (content.Length >= 24 && content.AsSpan(0, 8).SequenceEqual(
+                new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }) &&
+                content.AsSpan(12, 4).SequenceEqual("IHDR"u8))
+            {
+                return "image/png";
+            }
+
+            if (content.Length >= 16 &&
+                content.AsSpan(0, 4).SequenceEqual("RIFF"u8) &&
+                content.AsSpan(8, 4).SequenceEqual("WEBP"u8))
+            {
+                return "image/webp";
+            }
+
+            return null;
+        }
+
+        // Chỉ phục vụ ảnh của đánh giá công khai (Status = 1).
+        // Không trả dữ liệu ảnh vào API danh sách để tránh response quá lớn.
+        public async Task<ReviewImageContentDto?> GetImageAsync(Guid token)
+        {
+            var path = ImagePath(token);
+
+            return await _context.ReviewImage
+                .AsNoTracking()
+                .Where(image => image.ImageUrl == path &&
+                    image.Content != null && image.ContentType != null &&
+                    image.Review.Status == NewReviewStatus)
+                .Select(image => new ReviewImageContentDto
+                {
+                    Content = image.Content!,
+                    ContentType = image.ContentType!
+                })
+                .FirstOrDefaultAsync();
         }
 
         // ============================================

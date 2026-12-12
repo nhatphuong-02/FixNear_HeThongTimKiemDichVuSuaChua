@@ -1,4 +1,6 @@
-﻿using FixNear.Features.AccountSecurity.Interfaces;
+using FixNear.Features.Chatbot.Interfaces;
+using FixNear.Features.Chatbot.Services;
+using FixNear.Features.AccountSecurity.Interfaces;
 using FixNear.Features.AccountSecurity.Services;
 using FixNear.Features.Auth.Configurations;
 using FixNear.Features.Auth.Interfaces;
@@ -23,7 +25,11 @@ using FixNear.Features.Shops.Interfaces;
 using FixNear.Features.Shops.Services;
 using FixNear.Features.Technicians.Interfaces;
 using FixNear.Features.Technicians.Services;
+using FixNear.Features.Warranties.Interfaces;
+using FixNear.Features.Warranties.Services;
 using FixNear.Infrastructure.Persistence;
+using FixNear.Infrastructure.AI;
+using FixNear.Infrastructure.Configurations;
 using FixNear.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using FixNear.Infrastructure.Geocoding;
@@ -56,12 +62,24 @@ public static class ServicesRegistration
         // Service Catalog
         services.AddScoped<IServiceCategoryService, ServiceCategoryService>();
         services.AddScoped<IServiceService, ServiceService>();
+        services.Configure<AiSuggestionSettings>(configuration.GetSection("AiSuggestion"));
+        // Gemini có thể cần thêm thời gian để phân tích triệu chứng.
+        services.AddHttpClient<GeminiClient>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
+        services.AddScoped<ServiceSuggestionAiClient>();
+        services.AddScoped<IChatbotService, ChatbotService>();
+        services.AddScoped<IChatbotLookupService, ChatbotLookupService>();
 
         //Shop
         services.AddScoped<IShopService, ShopService>();
 
         // Repair Request
         services.AddScoped<IRepairItemService, RepairItemService>();
+        services.AddScoped<IRepairScheduleService, RepairScheduleService>();
+        services.AddScoped<IWarrantyService, WarrantyService>();
 
         // Technician
         services.AddScoped<ITechnicianService, TechnicianService>();

@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Enums;
+using FixNear.Domain.Enums;
 using FixNear.Domain.Models.Customers;
 using FixNear.Domain.Models.Identity;
 using FixNear.Domain.Models.Locations;
@@ -33,39 +33,6 @@ namespace FixNear.Features.Auth.Services
             _addressLocationService = addressLocationService;
         }
 
-        //Thông tin đăng ký
-        private class RegistrationData
-        {
-            // Loại tài khoản
-            public AccountRegistrationType RegistrationType { get; set; }
-
-            // Thông tin User chung
-            public string FullName { get; set; } = null!;
-            public string Email { get; set; } = null!;
-            public string? Phone { get; set; }
-            public DateOnly? DateOfBirth { get; set; }
-            public bool? Gender { get; set; }
-            public string PasswordHash { get; set; } = null!;
-
-            // Thông tin địa chỉ - Customer và Shop
-            public int? ProvinceId { get; set; }
-            public int? WardId { get; set; }
-            public string? AddressLine { get; set; }
-            public string? RecipientName { get; set; }
-            public string? RecipientPhone { get; set; }
-
-            // Thông tin Shop
-            public string? ShopName { get; set; }
-            public string? Description { get; set; }
-            public string? ShopPhone { get; set; }
-            public string? ShopEmail { get; set; }
-            public string? TaxCode { get; set; }
-
-            // Thông tin Technician
-            public int? ExperienceYears { get; set; }
-            public string? Introduction { get; set; }
-            public List<int> ServiceIds { get; set; } = new List<int>();
-        }
 
         //Phương thức dùng chung khi đăng ký
         private async Task RegisterAsyncCore(RegisterAccountRequestDto request, AccountRegistrationType registrationType, RegistrationData registrationData)
@@ -86,7 +53,7 @@ namespace FixNear.Features.Auth.Services
                 throw new InvalidOperationException("Email hoặc số điện thoại đã được sử dụng");
 
             // Kiểm tra địa chỉ đối với Customer và Shop
-            if (registrationType == AccountRegistrationType.Customer || registrationType == AccountRegistrationType.Shop)
+            if (registrationType == AccountRegistrationType.Customer)
             {
                 if (!registrationData.ProvinceId.HasValue || !registrationData.WardId.HasValue ||
                     string.IsNullOrWhiteSpace(registrationData.AddressLine) ||
@@ -193,26 +160,10 @@ namespace FixNear.Features.Auth.Services
         }
 
         //Đăng ký Shop
-        public Task RegisterAsync(RegisterShopRequestDto request)
-        {
-            var registrationData = new RegistrationData
-            {
-                ProvinceId = request.ProvinceId,
-                WardId = request.WardId,
-                AddressLine = request.AddressLine,
-                RecipientName = request.RecipientName ?? request.FullName,
-                RecipientPhone = request.RecipientPhone
-                    ?? request.ShopPhone
-                    ?? request.Phone,
-                ShopName = request.ShopName,
-                Description = request.Description,
-                ShopPhone = request.ShopPhone,
-                ShopEmail = request.ShopEmail,
-                TaxCode = request.TaxCode
-            };
+        public Task RegisterAsync(RegisterShopRequestDto request) => RegisterPartnerAsync(request);
 
-            return RegisterAsyncCore( request, AccountRegistrationType.Shop, registrationData);
-        }
+        public Task RegisterPartnerAsync(RegisterAccountRequestDto request) =>
+            RegisterAsyncCore(request, AccountRegistrationType.Partner, new RegistrationData());
 
         //Đăng ký Technician
         public Task RegisterAsync(RegisterTechnicianRequestDto request)
@@ -324,7 +275,7 @@ namespace FixNear.Features.Auth.Services
             var roleType = registrationData.RegistrationType switch
             {
                 AccountRegistrationType.Customer => RoleType.Customer,
-                AccountRegistrationType.Shop => RoleType.Manager,
+                AccountRegistrationType.Partner => RoleType.Manager,
                 AccountRegistrationType.Technician => RoleType.Technician,
                 _ => throw new InvalidOperationException("Loại tài khoản không được hỗ trợ")
             };
@@ -406,71 +357,14 @@ namespace FixNear.Features.Auth.Services
                         break;
                     }
 
-                case AccountRegistrationType.Shop:
+                case AccountRegistrationType.Partner:
                     {
-                        // Tạo ManagerProfile
-                        var managerProfile = new ManagerProfile
+                        _context.ManagerProfile.Add(new ManagerProfile
                         {
                             UserId = user.UserId,
+                            IsPartner = true,
                             CreatedAt = now
-                        };
-
-                        _context.ManagerProfile.Add(managerProfile);
-                        await _context.SaveChangesAsync();
-
-                        // Tạo địa chỉ Shop
-                        var address = new Address
-                        {
-                            OwnerType = 2,
-                            CustomerId = null,
-                            ProvinceId = registrationData.ProvinceId!.Value,
-                            WardId = registrationData.WardId!.Value,
-                            AddressLine = registrationData.AddressLine!,
-                            RecipientName = registrationData.RecipientName,
-                            RecipientPhone = registrationData.RecipientPhone,
-                            IsLocked = false,
-                            CreatedAt = now
-                        };
-
-                        _context.Address.Add(address);
-                        await _context.SaveChangesAsync();
-
-                        createdAddressId = address.AddressId;
-
-                        // Tạo Shop
-                        var shop = new Shop
-                        {
-                            ManagerId = managerProfile.ManagerId,
-                            AddressId = address.AddressId,
-                            ShopName = registrationData.ShopName!,
-                            Description = registrationData.Description,
-                            Phone = registrationData.ShopPhone,
-                            Email = registrationData.ShopEmail,
-                            TaxCode = registrationData.TaxCode,
-                            RatingAverage = 0,
-                            Status = 1,
-                            IsVerified = false,
-                            CreatedAt = now
-                        };
-
-                        _context.Shop.Add(shop);
-                        await _context.SaveChangesAsync();
-
-                        // Tạo thành viên Owner cho Shop
-                        var shopMember = new ShopMember
-                        {
-                            ShopId = shop.ShopId,
-                            ManagerId = managerProfile.ManagerId,
-                            ShopRole = Enums.ShopRole.Owner,
-                            JoinedAt = now,
-                            LeftAt = null,
-                            Status = Enums.ShopMemberStatus.Active,
-                            CreatedAt = now
-                        };
-
-                        _context.ShopMember.Add(shopMember);
-                        await _context.SaveChangesAsync();
-
+                        });
                         break;
                     }
 
@@ -583,6 +477,10 @@ namespace FixNear.Features.Auth.Services
 
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto request)
         {
+            if (string.IsNullOrWhiteSpace(request.Email) == string.IsNullOrWhiteSpace(request.Phone))
+                throw new InvalidOperationException("Nhập đúng một email hoặc số điện thoại.");
+            request.Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim().ToLowerInvariant();
+            request.Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
             var existingUser = await _context.User
                 .FirstOrDefaultAsync(u =>
                     (u.Email != null && u.Email == request.Email) ||
@@ -609,9 +507,18 @@ namespace FixNear.Features.Auth.Services
                 UserId = existingUser.UserId,
                 FullName = existingUser.FullName,
                 RoleType = existingUser.RoleType,
+                IsPartner = await _context.ManagerProfile.AnyAsync(m => m.UserId == existingUser.UserId && m.IsPartner),
                 Token = token,
             };
         }
+
+        // Refresh-session lifecycle (rotation and revocation)
+        private static string NewRefreshToken()=>Convert.ToHexString(RandomNumberGenerator.GetBytes(48));
+        private RefreshSession AddRefreshSession(User u,Guid family,DateTime expires,string token){var row=new RefreshSession{UserId=u.UserId,FamilyId=family,TokenHash=TokenHash.Compute(token),PasswordFingerprint=TokenHash.Compute(u.PasswordHash),RoleType=u.RoleType,CreatedAt=DateTime.UtcNow,ExpiresAt=expires};_context.RefreshSessions.Add(row);return row;}
+        public async Task IssueSessionAsync(LoginResponseDto result){var u=await _context.User.AsNoTracking().SingleAsync(u=>u.UserId==result.UserId&&u.Status==1);var token=NewRefreshToken();var row=AddRefreshSession(u,Guid.NewGuid(),DateTime.UtcNow.AddDays(30),token);await _context.SaveChangesAsync();result.RefreshToken=token;result.RefreshExpiresAt=row.ExpiresAt;}
+        public async Task<LoginResponseDto?> RotateSessionAsync(string token){if(token.Length!=96)return null;var hash=TokenHash.Compute(token);await using var tx=await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);var row=await _context.RefreshSessions.FromSqlInterpolated($"SELECT * FROM dbo.RefreshSession WITH (UPDLOCK,HOLDLOCK) WHERE TokenHash={hash}").SingleOrDefaultAsync();if(row==null)return null;var now=DateTime.UtcNow;var u=await _context.User.AsNoTracking().SingleOrDefaultAsync(u=>u.UserId==row.UserId);if(row.RevokedAt!=null||row.ExpiresAt<=now.AddSeconds(1)||u==null||u.Status!=1||u.RoleType!=row.RoleType||TokenHash.Compute(u.PasswordHash)!=row.PasswordFingerprint){await _context.RefreshSessions.Where(r=>r.FamilyId==row.FamilyId&&r.RevokedAt==null).ExecuteUpdateAsync(s=>s.SetProperty(r=>r.RevokedAt,now));await tx.CommitAsync();return null;}row.RevokedAt=now;var next=NewRefreshToken();AddRefreshSession(u,row.FamilyId,row.ExpiresAt,next);var result=new LoginResponseDto{UserId=u.UserId,FullName=u.FullName,RoleType=u.RoleType,IsPartner=await _context.ManagerProfile.AnyAsync(m=>m.UserId==u.UserId&&m.IsPartner),Token=_jwtService.GenerateToken(u.UserId,u.FullName,u.RoleType),RefreshToken=next,RefreshExpiresAt=row.ExpiresAt};await _context.SaveChangesAsync();await tx.CommitAsync();return result;}
+        public async Task RevokeAllSessionsAsync(int userId){await _context.RefreshSessions.Where(r=>r.UserId==userId&&r.RevokedAt==null).ExecuteUpdateAsync(s=>s.SetProperty(r=>r.RevokedAt,DateTime.UtcNow));}
+        public async Task RevokeSessionAsync(string token){if(token.Length!=96)return;var hash=TokenHash.Compute(token);var family=await _context.RefreshSessions.Where(r=>r.TokenHash==hash).Select(r=>(Guid?)r.FamilyId).SingleOrDefaultAsync();if(family.HasValue)await _context.RefreshSessions.Where(r=>r.FamilyId==family.Value&&r.RevokedAt==null).ExecuteUpdateAsync(s=>s.SetProperty(r=>r.RevokedAt,DateTime.UtcNow));}
     }
 
 }

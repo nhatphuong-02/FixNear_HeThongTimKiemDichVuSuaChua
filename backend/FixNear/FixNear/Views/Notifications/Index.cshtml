@@ -1,0 +1,32 @@
+@{ ViewData["Title"] = "Thông báo"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="notificationsApp" data-root="@Url.Content("~/")">
+    @Html.AntiForgeryToken()
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">CẬP NHẬT TỪ FIXNEAR</div>
+            <h1>
+                <i class="bi bi-bell me-2"></i>Thông báo</h1>
+            <p class="mb-0" id="notificationSummary">Theo dõi các cập nhật của bạn.</p>
+        </div>
+        <button type="button" id="readAll" class="btn btn-fixnear">
+            <i class="bi bi-check2-all"></i> Đọc tất cả</button>
+    </div>
+    <div class="d-flex gap-2 flex-wrap mb-3" role="group" aria-label="Lọc thông báo">
+        <button type="button" data-filter="" class="btn btn-fixnear">Tất cả</button>
+        <button type="button" data-filter="false" class="btn btn-outline-fixnear">Chưa đọc</button>
+        <button type="button" data-filter="true" class="btn btn-outline-fixnear">Đã đọc</button>
+    </div>
+    <div id="notificationStatus" role="status"></div>
+    <div id="notificationList" class="d-grid gap-3"></div>
+    <div class="d-flex gap-3 align-items-center justify-content-center mt-4">
+        <button type="button" id="notificationPrev" class="btn btn-outline-fixnear" disabled>Trang trước</button>
+        <span id="notificationPage"></span>
+        <button type="button" id="notificationNext" class="btn btn-outline-fixnear" disabled>Trang sau</button>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/notifications.js" asp-append-version="true"></script>
+}

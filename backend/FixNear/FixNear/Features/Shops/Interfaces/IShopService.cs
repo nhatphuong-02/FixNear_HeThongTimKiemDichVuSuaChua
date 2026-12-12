@@ -1,4 +1,4 @@
-﻿using FixNear.Features.Shops.DTOs;
+using FixNear.Features.Shops.DTOs;
 
 namespace FixNear.Features.Shops.Interfaces;
 

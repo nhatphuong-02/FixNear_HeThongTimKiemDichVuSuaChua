@@ -1,0 +1,527 @@
+﻿
+/* =========================================
+   FIXNEAR - SERVICE PAGE
+   ========================================= */
+
+.service-page {
+    padding-top: 32px;
+    padding-bottom: 64px;
+}
+
+
+/* =========================================
+   BREADCRUMB
+   ========================================= */
+
+.service-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--text-muted-light, #C7B9AF);
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+    .service-breadcrumb a {
+        color: var(--text-muted-light, #C7B9AF);
+        text-decoration: none;
+    }
+
+        .service-breadcrumb a:hover {
+            color: var(--primary-color, #D8975B);
+        }
+
+    .service-breadcrumb .breadcrumb-current {
+        color: var(--primary-color, #D8975B);
+        font-weight: 600;
+    }
+
+
+/* =========================================
+   CATEGORY BANNER
+   ========================================= */
+
+.category-banner {
+    background-color: var(--navbar-bg, #302925);
+    border: 1px solid rgba(199, 185, 175, 0.15);
+    border-radius: 20px;
+    padding: 36px;
+}
+
+.category-banner-content {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.category-banner-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: var(--secondary-bg, #EAD7C5);
+    color: var(--text-brown, #66442F);
+    font-size: 30px;
+    font-weight: 800;
+    border-radius: 18px;
+}
+
+.service-label {
+    display: block;
+    color: var(--primary-color, #D8975B);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.category-banner-title {
+    color: var(--card-bg, #FFF8F1);
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    margin-top: 8px;
+    margin-bottom: 12px;
+}
+
+.category-banner-description {
+    color: var(--text-muted-light, #C7B9AF);
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    color: var(--primary-color, #D8975B);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+    .back-link:hover {
+        color: var(--secondary-bg, #EAD7C5);
+    }
+
+
+/* =========================================
+   SERVICE SECTION
+   ========================================= */
+
+.service-section {
+    margin-top: 48px;
+}
+
+.service-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+    .service-section-header h2 {
+        color: var(--card-bg, #FFF8F1);
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .service-section-header p {
+        color: var(--text-muted-light, #C7B9AF);
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+.service-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--navbar-bg, #302925);
+    color: var(--primary-color, #D8975B);
+    border: 1px solid var(--text-brown, #66442F);
+    border-radius: 30px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   SERVICE CARD
+   ========================================= */
+
+.service-page .service-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--card-bg, #FFF8F1);
+    color: var(--text-dark, #251A14);
+    border: 1px solid var(--secondary-bg, #EAD7C5);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+    .service-page .service-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--primary-color, #D8975B);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+
+/* SERVICE ICON */
+
+.service-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    background-color: var(--secondary-bg, #EAD7C5);
+    color: var(--text-brown, #66442F);
+    font-size: 20px;
+    font-weight: 800;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+
+/* SERVICE NAME */
+
+.service-card .service-card-name {
+    color: var(--text-dark, #251A14);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+
+/* SERVICE DESCRIPTION */
+
+.service-card .service-card-description {
+    color: var(--text-brown, #66442F);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   SERVICE CARD FOOTER
+   ========================================= */
+
+.service-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--secondary-bg, #EAD7C5);
+}
+
+
+/* =========================================
+   SERVICE STATUS
+   ========================================= */
+
+.service-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--secondary-bg, #EAD7C5);
+    color: var(--text-brown, #66442F);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 20px;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    background-color: #47865D;
+    border-radius: 50%;
+}
+
+
+/* =========================================
+   EMPTY STATE
+   ========================================= */
+
+.service-empty {
+    background-color: var(--navbar-bg, #302925);
+    border: 1px solid var(--text-brown, #66442F);
+    border-radius: 16px;
+    padding: 48px 24px;
+    text-align: center;
+}
+
+    .service-empty h4 {
+        color: var(--primary-color, #D8975B);
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .service-empty p {
+        color: var(--text-muted-light, #C7B9AF);
+        font-size: 15px;
+        margin-bottom: 24px;
+    }
+
+
+/* =========================================
+   RESPONSIVE - TABLET
+   ========================================= */
+
+@media (max-width: 991px) {
+
+    .category-banner {
+        padding: 28px;
+    }
+
+    .service-page .service-card {
+        padding: 22px;
+    }
+
+    .service-card .service-card-name {
+        font-size: 18px;
+    }
+}
+
+
+/* =========================================
+   RESPONSIVE - MOBILE
+   ========================================= */
+
+@media (max-width: 576px) {
+
+    .service-page {
+        padding-top: 20px;
+        padding-bottom: 40px;
+    }
+
+    .service-breadcrumb {
+        font-size: 13px;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .category-banner {
+        padding: 24px;
+        border-radius: 16px;
+    }
+
+    .category-banner-content {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .category-banner-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+        border-radius: 12px;
+    }
+
+    .category-banner-title {
+        font-size: 28px;
+    }
+
+    .category-banner-description {
+        font-size: 14px;
+    }
+
+    .service-section {
+        margin-top: 32px;
+    }
+
+    .service-section-header {
+        margin-bottom: 20px;
+    }
+
+        .service-section-header h2 {
+            font-size: 24px;
+        }
+
+    .service-count {
+        font-size: 12px;
+        padding: 6px 12px;
+    }
+
+    .service-page .service-card {
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .service-card .service-card-name {
+        font-size: 18px;
+    }
+
+    .service-card-icon {
+        width: 46px;
+        height: 46px;
+        font-size: 18px;
+    }
+}
+
+/* =========================================
+   SERVICE DETAIL PAGE
+   ========================================= */
+
+.service-detail-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--card-bg, #FFF8F1);
+    color: var(--text-dark, #251A14);
+    border: 1px solid var(--secondary-bg, #EAD7C5);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+
+/* CARD TITLE */
+
+.detail-card-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-dark, #251A14);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 0;
+}
+
+    .detail-card-title i {
+        color: var(--text-brown, #66442F);
+        font-size: 25px;
+    }
+
+
+/* DIVIDER */
+
+.detail-divider {
+    height: 1px;
+    background-color: var(--secondary-bg, #EAD7C5);
+    margin: 22px 0;
+}
+
+
+/* DESCRIPTION */
+
+.detail-subtitle {
+    color: var(--text-dark, #251A14);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.detail-description {
+    color: var(--text-brown, #66442F);
+    font-size: 15px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+    margin-bottom: 24px;
+}
+
+
+/* INFORMATION ROW */
+
+.detail-information {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 0;
+    border-top: 1px solid var(--secondary-bg, #EAD7C5);
+}
+
+    .detail-information:last-child {
+        padding-bottom: 0;
+    }
+
+.detail-information-label {
+    color: var(--text-brown, #66442F);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.detail-information-value {
+    color: var(--text-dark, #251A14);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* NOTE */
+
+.detail-note {
+    color: var(--text-brown, #66442F);
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+    margin-top: 12px;
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   SERVICE CARD ACTIONS
+   ========================================= */
+
+.service-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+    .service-card-footer .btn {
+        font-size: 13px;
+        padding: 9px 14px;
+    }
+
+
+/* =========================================
+   DETAIL RESPONSIVE
+   ========================================= */
+
+@media (max-width: 576px) {
+
+    .service-detail-card {
+        padding: 20px;
+    }
+
+    .detail-card-title {
+        font-size: 19px;
+    }
+
+    .detail-description {
+        font-size: 14px;
+    }
+
+    .service-card-footer .btn {
+        width: 100%;
+    }
+}

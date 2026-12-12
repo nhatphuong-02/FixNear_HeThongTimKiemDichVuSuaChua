@@ -1,4 +1,4 @@
-﻿using FixNear.Infrastructure.Persistence;
+using FixNear.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

@@ -1,4 +1,3 @@
-﻿
 namespace FixNear.Features.Repairs.DTOs;
 
 public sealed class UpcomingScheduleDto
@@ -26,6 +25,10 @@ public sealed class UpcomingScheduleDto
     public int RepairStatus { get; set; }
 
     public int ScheduleStatus { get; set; }
+
+    public DateTime? CustomerConfirmedAt { get; set; }
+
+    public bool IsCurrent { get; set; }
 
     // Giá trị thời gian UTC
     public DateTime StartTime { get; set; }

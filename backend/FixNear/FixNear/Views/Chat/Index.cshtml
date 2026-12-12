@@ -1,0 +1,29 @@
+@using System.Security.Claims
+@{ ViewData["Title"] = "Tin nhắn"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="chatApp" data-root="@Url.Content("~/")" data-mode="list" data-user="@User.FindFirstValue(ClaimTypes.NameIdentifier)">
+    @Html.AntiForgeryToken()
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">TRAO ĐỔI SỬA CHỮA</div>
+            <h1>
+                <i class="bi bi-chat-dots me-2"></i>Tin nhắn</h1>
+            <p class="mb-0">Chọn hội thoại để mở trang trò chuyện.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-fixnear">
+            <i class="bi bi-plus-lg"></i> Mở hội thoại</a>
+    </div>
+    <div class="d-flex justify-content-between mb-3 align-items-center">
+        <h2 class="portal-heading mb-0">Danh sách hội thoại</h2>
+        <button type="button" id="chatRefresh" class="btn btn-outline-fixnear">
+            <i class="bi bi-arrow-clockwise"></i> Làm mới</button>
+    </div>
+    <div id="chatStatus" role="status"></div>
+    <div id="chatList" class="d-grid gap-3"></div>
+    <button type="button" id="chatMore" class="btn btn-outline-fixnear mt-3" hidden>Xem thêm hội thoại</button>
+</div>
+@section Scripts {
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}

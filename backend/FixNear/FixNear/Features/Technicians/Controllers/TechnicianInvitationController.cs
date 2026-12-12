@@ -71,7 +71,7 @@ public sealed class TechnicianInvitationController : ControllerBase
         await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var technician = await _db.TechnicianProfile
             .Where(t => t.UserId == userId.Value)
-            .Select(t => new { t.TechnicianId, t.User.Email })
+            .Select(t => new { t.TechnicianId, t.User.Email, t.IsVerified })
             .FirstOrDefaultAsync();
         if (technician == null) return NotFound(new { message = "Không tìm thấy Technician." });
 
@@ -82,6 +82,8 @@ public sealed class TechnicianInvitationController : ControllerBase
         if (invitation == null) return NotFound(new { message = "Không tìm thấy lời mời của bạn." });
         if (invitation.Status != TechnicianShopInvitationStatus.Pending)
             return Conflict(new { message = "Lời mời không còn ở trạng thái chờ phản hồi." });
+        if (!technician.IsVerified || !await _db.Shop.AnyAsync(s => s.ShopId == invitation.ShopId && s.IsVerified && s.Status == 1))
+            return Conflict(new { message = "Cửa hàng hoặc kỹ thuật viên chưa đủ điều kiện hoạt động." });
 
         var now = DateTime.UtcNow;
         if (invitation.ExpiresAt <= now)
@@ -141,7 +143,7 @@ public sealed class TechnicianInvitationController : ControllerBase
         if (userId == null) return Unauthorized();
         var technician = await _db.TechnicianProfile.AsNoTracking()
             .Where(t => t.UserId == userId.Value)
-            .Select(t => new { t.TechnicianId, t.User.Email })
+            .Select(t => new { t.TechnicianId, t.User.Email, t.IsVerified })
             .FirstOrDefaultAsync();
         if (technician == null) return NotFound(new { message = "Không tìm thấy Technician." });
 

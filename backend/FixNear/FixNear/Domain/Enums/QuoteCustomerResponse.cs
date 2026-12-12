@@ -1,4 +1,4 @@
-﻿namespace FixNear.Domain.Enums
+namespace FixNear.Domain.Enums
 {
     public enum QuoteCustomerResponse
     {

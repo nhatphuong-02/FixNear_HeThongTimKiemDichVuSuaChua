@@ -1,4 +1,4 @@
-﻿using FixNear.Features.ServiceCatalog.DTOs;
+using FixNear.Features.ServiceCatalog.DTOs;
 
 namespace FixNear.Features.ServiceCatalog.Interfaces
 {

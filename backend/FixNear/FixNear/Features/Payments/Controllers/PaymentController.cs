@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+using FixNear.Domain.Enums;
+using System.Security.Claims;
 using FixNear.Features.Payments.DTOs;
 using FixNear.Features.Payments.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -181,30 +182,28 @@ namespace FixNear.Features.Payments.Controllers
                 });
             }
 
-            var result = await _paymentService
-                .GetByRepairRequestForTechnicianAsync(
-                    repairRequestId,
-                    userId);
+        [HttpPatch("{paymentId:int}/confirm-bank-transfer"), Authorize(Roles = "2")]
+        public Task<IActionResult> Confirm(int paymentId, [FromBody] ConfirmBankTransferDto dto) =>
+            ConfirmPayment(paymentId, dto.BankTransactionCode, 3);
 
-            return result.Status switch
+        [HttpPatch("{paymentId:int}/confirm-cash"), Authorize(Roles = "2")]
+        public Task<IActionResult> ConfirmCash(int paymentId) =>
+            ConfirmPayment(paymentId, $"CASH-{paymentId}", 1);
+
+        private async Task<IActionResult> ConfirmPayment(int paymentId, string code, int method)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+                return Unauthorized();
+            var result = await _paymentService.ConfirmAsync(paymentId, userId, code, method);
+            return result.StatusCode switch
             {
-                GetPaymentStatus.Success =>
-                    Ok(new
-                    {
-                        message = "Lấy thông tin thanh toán thành công",
-                        data = result.Data
-                    }),
-
-                GetPaymentStatus.NotFound =>
-                    NotFound(new
-                    {
-                        message = "Chưa có thanh toán hoặc không có quyền xem"
-                    }),
-
-                _ => StatusCode(500, new
-                {
-                    message = "Lỗi xử lý xem thanh toán"
-                })
+                200 => Ok(new { paymentId = result.PaymentId, status = 2, paidAt = result.PaidAt,
+                    bankTransactionCode = result.BankTransactionCode, warrantyCount = result.WarrantyCount }),
+                400 => BadRequest(new { message = result.Message }),
+                403 => Forbid(),
+                404 => NotFound(),
+                409 => Conflict(new { message = result.Message }),
+                _ => StatusCode(500)
             };
         }
     }

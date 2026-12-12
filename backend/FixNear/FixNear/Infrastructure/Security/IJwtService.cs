@@ -1,4 +1,4 @@
-﻿namespace FixNear.Infrastructure.Security
+namespace FixNear.Infrastructure.Security
 {
     public interface IJwtService
     {

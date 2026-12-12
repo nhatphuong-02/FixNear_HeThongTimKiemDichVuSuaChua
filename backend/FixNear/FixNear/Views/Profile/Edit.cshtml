@@ -1,0 +1,82 @@
+@model FixNear.Web.ViewModels.ProfileViewModel
+@{ ViewData["Title"] = "Chỉnh sửa hồ sơ"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <a data-breadcrumb-parent-link asp-action="Index" class="d-inline-block mb-3">← Trang cá nhân</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">TÀI KHOẢN</div>
+            <h1>Chỉnh sửa hồ sơ</h1>
+        </div>
+    </div>
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <form id="profileEdit" class="fixnear-card workspace-panel profile-form related-form" data-root="@Url.Content("~/")" data-role="@Model.RoleType" data-back="@Url.Action("Index", "Profile")">
+                @Html.AntiForgeryToken()
+                @if(Model.RoleType is 1 or 2)
+                {
+                    <label for="fullName" class="form-label">Họ tên</label>
+                    <input id="fullName" class="form-control mb-3" value="@Model.FullName" required minlength="3" maxlength="200" />
+                    <label for="dateOfBirth" class="form-label">Ngày sinh</label>
+                    <input type="date" id="dateOfBirth" class="form-control mb-3" value="@(Model.DateOfBirth?.ToString("yyyy-MM-dd"))" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <label for="gender" class="form-label">Giới tính</label>
+                    <select id="gender" class="form-select mb-3">
+                        <option value="" selected="@(Model.Gender is null)">Không chọn</option>
+                        <option value="0" selected="@(Model.Gender == false)">Nữ</option>
+                        <option value="1" selected="@(Model.Gender == true)">Nam</option>
+                    </select>
+                    <p class="small">Ảnh đại diện được cập nhật tại trang cá nhân.</p>
+                }else{
+                    <label for="experienceYears" class="form-label">Số năm kinh nghiệm</label>
+                    <input type="number" id="experienceYears" class="form-control mb-3" value="@Model.ExperienceYears" min="0" max="60" />
+                    <label for="introduction" class="form-label">Giới thiệu</label>
+                    <textarea id="introduction" class="form-control mb-3" rows="4" maxlength="1000">@Model.Introduction</textarea>
+                    @if (Model.OpenSpecializationRequestId.HasValue)
+                    {
+                        <div class="alert alert-warning">
+                            Bạn có hồ sơ thay đổi chuyên môn đang xử lý. Chuyên môn hiện tại vẫn được giữ.
+                            <a asp-controller="Workflow" asp-action="Index" asp-route-section="history" asp-route-recordId="@Model.OpenSpecializationRequestId" class="alert-link">Xem hồ sơ</a>
+                        </div>
+                    }
+                    <fieldset disabled="@(Model.OpenSpecializationRequestId.HasValue)">
+                        <legend class="h5">Chuyên môn</legend>
+                        <div class="specialty-options">
+                            @foreach (var service in Model.Services)
+                            {
+                                <label class="specialty-choice" for="spec-@service.Id">
+                                    <input class="form-check-input" type="checkbox" name="serviceIds"
+                                           value="@service.Id" id="spec-@service.Id"
+                                           checked="@Model.ServiceIds.Contains(service.Id)" />
+                                    <span>@service.Name @(!service.IsActive ? "(Ngừng hoạt động — bỏ chọn trước khi lưu)" : "")</span>
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+                    <section id="specializationEvidence" class="mt-4 border rounded-3 p-3" hidden>
+                        <h2 class="h5">Minh chứng chuyên môn</h2>
+                        <p class="small">Chuyên môn hiện tại vẫn được giữ cho đến khi quản trị viên phê duyệt hồ sơ mới.</p>
+                        <label class="form-label" for="evidence">Ảnh chứng chỉ hoặc kinh nghiệm (1–5 ảnh)</label>
+                        <input id="evidence" type="file" accept="image/png,image/jpeg" multiple class="form-control" />
+                        <p class="small mt-2">PNG hoặc JPEG, tối đa 5 MB mỗi ảnh.</p>
+                        <div id="evidencePreview" class="d-flex flex-wrap gap-2"></div>
+                    </section>
+                    <a asp-controller="Workflow" asp-action="Index" asp-route-section="history" class="d-inline-block mt-3">Lịch sử hồ sơ chuyên môn</a>
+                }
+                <div id="profileStatus" role="status" class="mt-3"></div>
+                <div class="mt-4 d-flex gap-2">
+                    <button class="btn btn-fixnear" type="submit" disabled="@(Model.OpenSpecializationRequestId.HasValue)">Lưu thay đổi</button>
+                    <a asp-action="Index" class="btn btn-secondary-fixnear">Hủy</a>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-4">
+            @await Html.PartialAsync("~/Views/Shared/_AccountRelated.cshtml", "edit")
+        </div>
+    </div>
+
+</div>
+@section Scripts {
+    <script src="~/js/profile.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,36 @@
+@model FixNear.Web.ViewModels.CatalogEditModel
+@{ ViewData["Title"]=Model.Id==0?"Thêm danh mục / dịch vụ":"Chỉnh sửa"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container auth-shell">
+    <div class="auth-card fixnear-card auth-wide">
+        <h1>@ViewData["Title"]</h1>
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="Kind" type="hidden" />
+            <label asp-for="Name" class="form-label">Tên *</label>
+            <input asp-for="Name" class="form-control mb-3" required maxlength="200" />
+            <label asp-for="Description" class="form-label">Mô tả</label>
+            <textarea asp-for="Description" class="form-control mb-3" rows="5" maxlength="@(Model.Kind=="category"?500:1000)"></textarea>
+            @if(Model.Kind=="service")
+            {
+                <label asp-for="CategoryId" class="form-label">Danh mục</label>
+                <select asp-for="CategoryId" class="form-select mb-3" required>
+                    <option value="">Chọn danh mục</option>
+                    @foreach(var category in Model.Categories)
+                    {
+                        <option value="@category.Id">@category.Title — @category.Status</option>
+                    }
+                </select>
+            }
+            <div class="form-check mb-4">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">Đang hoạt động</label>
+            </div>
+            <button class="btn btn-fixnear">Lưu</button>
+            <a asp-action="Index" asp-route-section="@(Model.Kind=="category"?"categories":"services")" class="btn btn-secondary-fixnear">Hủy</a>
+        </form>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Enums;
+using FixNear.Domain.Enums;
 using FixNear.Domain.Models.Managers;
 using FixNear.Domain.Models.Shops;
 

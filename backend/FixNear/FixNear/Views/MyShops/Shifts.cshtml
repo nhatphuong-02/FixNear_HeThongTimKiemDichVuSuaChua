@@ -1,0 +1,128 @@
+@model FixNear.Web.ViewModels.ShopManagementPage
+@{
+    ViewData["Title"] = "Ca làm việc";
+    var manager = User.IsInRole("2");
+    var today = DateTime.UtcNow.AddHours(7).ToString("yyyy-MM-dd");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="shiftBoard" data-root="@Url.Content("~/")" data-role="@(manager ? 2 : 3)" data-selected-tech="@ViewBag.TechnicianId" data-person-name="@User.Identity?.Name">
+    @Html.AntiForgeryToken()
+    <nav data-local-breadcrumb>
+        <a asp-controller="Work" asp-action="Index">@(manager ? "Quản lý" : "Chức năng nghiệp vụ")</a>
+        @if (Model.Selected is not null)
+        {
+            <a asp-action="Manage" asp-route-id="@Model.Selected.Id">@Model.Selected.Name</a>
+        }
+    </nav>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">LỊCH LÀM VIỆC · UTC+7</div>
+            <h1>@(manager ? "Ca làm việc" : "Lịch làm việc của tôi")</h1>
+            <p class="mb-0">Theo dõi ca làm việc và lịch hẹn trên trục thời gian.</p>
+            @if (!manager) { <a asp-controller="ScheduleWeb" asp-action="Index" asp-route-history="true" class="btn btn-outline-fixnear mt-3">Lịch sử lịch hẹn</a> }
+        </div>
+    </div>
+    @if (manager && Model.Selected is null)
+    {
+        <section class="fixnear-card">Bạn chưa có cửa hàng trong phạm vi quản lý.</section>
+    }
+    else
+    {
+        <form id="shiftFilters" class="fixnear-card mb-3">
+            <div class="row g-3 align-items-end">
+                @if (manager)
+                {
+                    <div class="col-md-4">
+                        <label for="shiftShop" class="form-label">Cửa hàng</label>
+                        <select id="shiftShop" class="form-select">
+                        @foreach (var shop in Model.Shops)
+                        {
+                            <option value="@shop.Id" selected="@(shop.Id == Model.Selected?.Id)">@shop.Name</option>
+                        }
+                    </select>
+                    </div>
+                }
+                <div class="col-md">
+                    <label for="shiftDay" class="form-label">Ngày bắt đầu</label>
+                    <input id="shiftDay" type="date" class="form-control" value="@today" required />
+                </div>
+                <div class="col-md">
+                    <label for="shiftMode" class="form-label">Chế độ xem</label>
+                    <select id="shiftMode" class="form-select">
+                        <option value="1">Ngày</option>
+                        <option value="7" selected="@(!manager)">7 ngày</option>
+                    </select>
+                </div>
+                <div class="col-md-auto">
+                    <button class="btn btn-fixnear">Tra cứu</button>
+                </div>
+            </div>
+        </form>
+        <section class="fixnear-card mb-3">
+            <div class="d-flex gap-2 align-items-center flex-wrap justify-content-between mb-3">
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" id="shiftPrev" class="btn btn-secondary-fixnear"><i class="bi bi-chevron-left"></i> Trước</button>
+                    <button type="button" id="shiftToday" class="btn btn-secondary-fixnear">Hôm nay</button>
+                    <button type="button" id="shiftNext" class="btn btn-secondary-fixnear">Sau <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+                @if (manager)
+                {
+                    <button id="shiftAdd" class="btn btn-fixnear" type="button"><i class="bi bi-plus-lg me-1"></i>Tạo ca làm việc</button>
+                }
+            </div>
+            <div class="fn-calendar-legend mb-3">
+                <span style="--swatch:#8E78A7">Ca làm việc</span>
+                <span style="--swatch:#D8975B">Lịch hẹn đang thực hiện / chờ xác nhận</span>
+                <span style="--swatch:#A9A29B">Lịch sắp tới</span>
+                <span style="--swatch:#398451">Đã hoàn thành</span>
+            </div>
+            <div id="shiftStatus" role="status">
+            </div>
+            <div id="shiftCalendar">
+            </div>
+        </section>
+        <section id="shiftDetail" class="fixnear-card mb-3" hidden>
+            <h2 id="shiftDetailTitle" class="h5">Chi tiết lịch</h2>
+            <dl class="profile-dl" id="shiftFacts">
+            </dl>
+            <div id="shiftActions" class="d-flex gap-2 flex-wrap">
+            </div>
+        </section>
+        @if (manager)
+        {
+            <section class="fixnear-card" id="shiftFormPanel" hidden>
+                <h2 class="h5">Tạo ca làm việc</h2>
+                <form id="shiftForm">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="shiftTech" class="form-label">Kỹ thuật viên</label>
+                            <select id="shiftTech" class="form-select" required>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="shiftStart" class="form-label">Bắt đầu (giờ Việt Nam)</label>
+                            <input type="datetime-local" id="shiftStart" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="shiftEnd" class="form-label">Kết thúc (giờ Việt Nam)</label>
+                            <input type="datetime-local" id="shiftEnd" class="form-control" required />
+                        </div>
+                    </div>
+                    <div id="shiftFormStatus" class="mt-3" role="status">
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn btn-fixnear">Lưu ca làm việc</button>
+                        <button type="button" id="shiftCancel" class="btn btn-secondary-fixnear">Hủy</button>
+                    </div>
+                </form>
+            </section>
+        }
+    }
+</div>
+@section Scripts {
+    <script src="~/js/time-board.js" asp-append-version="true"></script>
+    <script src="~/js/shift-board.js" asp-append-version="true"></script>
+}

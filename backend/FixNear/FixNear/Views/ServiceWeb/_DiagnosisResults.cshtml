@@ -1,0 +1,46 @@
+@model FixNear.Features.ServiceCatalog.DTOs.ServiceSuggestionResponseDto
+
+<section class="diagnosis-results mt-4" aria-labelledby="diagnosisResultTitle">
+    <div class="fixnear-card mb-3">
+        <span class="diagnosis-source">
+            <i class="bi @(Model.Source == "ai" ? "bi-stars" : "bi-info-circle")" aria-hidden="true"></i>
+            @(Model.Source == "ai" ? "Gợi ý từ AI" : "Gợi ý theo quy tắc")
+        </span>
+        <h2 id="diagnosisResultTitle" class="h4 mt-3">Kết quả phân tích triệu chứng</h2>
+        @if (Model.Source != "ai")
+        {
+            <p>AI chưa trả về kết quả. Hệ thống sử dụng phương pháp đối chiếu triệu chứng với danh mục hiện có.</p>
+        }
+        <p class="mb-0">@Model.Message</p>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var suggestion in Model.Suggestions)
+        {
+            <div class="col-12 col-md-6">
+                <article class="fixnear-card diagnosis-result-card">
+                    <div class="diagnosis-result-category">@suggestion.CategoryName</div>
+                    <h3 class="h5 mt-2">@suggestion.ServiceName</h3>
+                    <p>@suggestion.Reason</p>
+                    @if (!string.IsNullOrWhiteSpace(suggestion.Description))
+                    {
+                        <p>@suggestion.Description</p>
+                    }
+                    <p class="diagnosis-hint">
+                        @suggestion.MatchingShopCount cửa hàng đang cung cấp trên hệ thống
+                    </p>
+                    <div class="d-flex flex-wrap gap-2 mt-auto">
+                        <a asp-controller="ServiceWeb"
+                           asp-action="Detail"
+                           asp-route-id="@suggestion.ServiceId"
+                           class="btn btn-secondary-fixnear">Chi tiết dịch vụ</a>
+                        <a asp-controller="ShopWeb"
+                           asp-action="Index"
+                           asp-route-serviceId="@suggestion.ServiceId"
+                           class="btn btn-fixnear">Tìm cửa hàng</a>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+</section>

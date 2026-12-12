@@ -1,0 +1,45 @@
+@model FixNear.Web.ViewModels.ShopManagementPage
+@{
+    ViewData["Title"] = "Chi tiết nhân sự";
+    var shop = Model.Selected!;
+    var kind = (string)ViewBag.Kind;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="teamPerson" data-root="@Url.Content("~/")" data-shop="@shop.Id" data-id="@ViewBag.RecordId" data-kind="@kind">
+    @Html.AntiForgeryToken()
+    <nav data-local-breadcrumb>
+        <a asp-action="Index">Cửa hàng của tôi</a>
+        <a asp-action="Manage" asp-route-id="@shop.Id">Quản lý cửa hàng</a>
+        <a asp-action="Team" asp-route-shopId="@shop.Id" asp-route-tab="@kind">Nhân sự</a>
+    </nav>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">@shop.Name</div>
+            <h1 id="personName">Chi tiết nhân sự</h1>
+            <p class="mb-0">Thông tin hợp tác tại cửa hàng.</p>
+        </div>
+    </div>
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <section class="fixnear-card">
+                <h2 class="h5">Thông tin nhân sự</h2>
+                <dl class="profile-dl" id="personFacts">
+                </dl>
+                <div id="personStatus" role="status">
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="fixnear-card">
+                <h2 class="h5">Thao tác</h2>
+                <div id="personActions" class="d-grid gap-2">
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/shop-person.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,177 @@
+@using FixNear.Web.Services
+@model IReadOnlyList<WorkSection>
+@{
+    var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+    var isPartner = role == "2" && User.FindFirst("fixnear_partner")?.Value == "true";
+}
+@if (role == "2")
+{
+    @await Html.PartialAsync("~/Views/Work/_ShopRoleMenu.cshtml", isPartner)
+}
+else
+{
+<div class="function-menu-list">
+    <details class="function-menu-group">
+        <summary>
+            <i class="bi bi-clipboard-check"></i>
+            <span>@(role=="3"?"Công việc sửa chữa":"Yêu cầu sửa chữa")</span>
+            <i class="bi bi-chevron-down ms-auto"></i>
+        </summary>
+        <div class="function-menu-items">
+            <a asp-area="" asp-controller="Records" asp-action="Index">@(role=="1"?"Yêu cầu của bạn":"Tất cả yêu cầu")</a>
+            @if(role=="3")
+            {
+                <a asp-area="" asp-controller="Work" asp-action="Operation" asp-route-id="TechnicianAssignment.GetMyAssignments">Công việc được phân công</a>
+            }
+        </div>
+    </details>
+    <details class="function-menu-group">
+        <summary>
+            <i class="bi bi-receipt"></i>
+            <span>Báo giá</span>
+            <i class="bi bi-chevron-down ms-auto"></i>
+        </summary>
+        <div class="function-menu-items">
+            <a asp-area="" asp-controller="Records" asp-action="Quotes">@(role=="1"?"Báo giá của bạn":"Tất cả báo giá")</a>
+            <a asp-area="" asp-controller="Records" asp-action="Quotes" asp-route-history="true">Lịch sử các báo giá</a>
+        </div>
+    </details>
+    <details class="function-menu-group">
+        <summary>
+            <i class="bi bi-receipt"></i> Hóa đơn và thanh toán</summary>
+        <div class="function-menu-items">
+            <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="invoices">Tất cả hóa đơn</a>
+            <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="payments">Tất cả thanh toán</a>
+            <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="completions">Nghiệm thu sửa chữa</a>
+        </div>
+    </details>
+    <details class="function-menu-group">
+        <summary>
+            <i class="bi bi-star"></i> Đánh giá</summary>
+        <div class="function-menu-items">
+            <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="reviews">@(role=="1"?"Đánh giá của tôi":"Tất cả đánh giá")</a>
+            @if(role=="1")
+            {
+                <a asp-area="" asp-controller="Ledger" asp-action="Index" asp-route-kind="eligible">Dịch vụ chờ đánh giá</a>
+            }
+        </div>
+    </details>
+    <details class="function-menu-group">
+        <summary>
+            <i class="bi bi-shield-check"></i> Bảo hành</summary>
+        <div class="function-menu-items">
+            @if(role!="3")
+            {
+                <a asp-area="" asp-controller="WarrantyWeb" asp-action="Index">Phiếu bảo hành</a>
+            }
+            <a asp-area="" asp-controller="WarrantyWeb" asp-action="Requests">Yêu cầu bảo hành</a>
+            @if(role=="2"||role=="4")
+            {
+                <a asp-area="" asp-controller="WarrantyWeb" asp-action="Policies">Chính sách bảo hành</a>
+            }
+            <a asp-area="" asp-controller="ScheduleWeb" asp-action="Index">Lịch sửa chữa và bảo hành</a>
+        </div>
+    </details>
+    @if(role!="3")
+    {
+        <details class="function-menu-group">
+            <summary>
+                <i class="bi bi-chat-left-text"></i> Khiếu nại</summary>
+            <div class="function-menu-items">
+                <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="complaints">Tất cả khiếu nại</a>
+            </div>
+        </details>
+    }
+    @if(role=="2"||role=="4")
+    {
+        <details class="function-menu-group">
+            <summary>
+                <i class="bi bi-bar-chart"></i> Doanh thu và phí</summary>
+            <div class="function-menu-items">
+                <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="revenue">Thống kê doanh thu</a>
+                <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="travel">Phí di chuyển</a>
+                <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="settlements">Đối soát phí nền tảng</a>
+                @if(role=="4")
+                {
+                    <a asp-area="" asp-controller="ShopSettings" asp-action="Platform">Cấu hình phí nền tảng</a>
+                }
+            </div>
+        </details>
+        <details class="function-menu-group">
+            <summary>
+                <i class="bi bi-tags"></i> Đề xuất danh mục</summary>
+            <div class="function-menu-items">
+                <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="proposals">Tất cả đề xuất</a>
+            </div>
+        </details>
+    }
+    @if(role=="2"||role=="3")
+    {
+        <details class="function-menu-group">
+            <summary>
+                <i class="bi bi-calendar"></i> Ca làm việc</summary>
+            <div class="function-menu-items">
+                <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="shifts">Lịch ca làm việc</a>
+            </div>
+        </details>
+    }
+    @if(role=="2")
+    {
+        <details class="function-menu-group">
+            <summary>
+                <i class="bi bi-shop"></i> Hồ sơ và hình ảnh</summary>
+            <div class="function-menu-items">
+                <a asp-area="" asp-controller="Workflow" asp-action="Index">Hồ sơ đối tác</a>
+                <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="media">Logo và ảnh cửa hàng</a>
+            </div>
+        </details>
+    }
+    @if (role == "3")
+    {
+        <details class="function-menu-group">
+            <summary><i class="bi bi-file-earmark-check"></i> Hồ sơ chuyên môn</summary>
+            <div class="function-menu-items">
+                <a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="verification">Hồ sơ xác minh</a>
+                <a asp-area="" asp-controller="Workflow" asp-action="Index" asp-route-section="history">Lịch sử hồ sơ</a>
+            </div>
+        </details>
+    }
+    @if (role == "4")
+    {
+        <details class="function-menu-group">
+            <summary>
+                <i class="bi bi-shield-check"></i> Quản trị hệ thống <i class="bi bi-chevron-down ms-auto"></i>
+            </summary>
+            <div class="function-menu-items">
+                @foreach (var entry in new Dictionary<string,string> { ["admin-dashboard"]="Tổng quan", ["admin-users"]="Người dùng", ["admin-technicians"]="Kỹ thuật viên", ["catalog"]="Danh mục hệ thống", ["activity"]="Nhật ký hoạt động", ["audit"]="Nhật ký quản trị" })
+                {
+                    <a asp-area="" asp-controller="V8" asp-action="Index" asp-route-id="@entry.Key">@entry.Value</a>
+                }
+            </div></details>
+    }
+    @if (role == "3")
+    {
+        <details class="function-menu-group">
+            <summary><i class="bi bi-people"></i> Hợp tác cửa hàng</summary>
+            <div class="function-menu-items">
+                <a asp-area="" asp-controller="MyShops" asp-action="Index">Cửa hàng hợp tác</a>
+                <a asp-area="" asp-controller="MyShops" asp-action="Invitations">Lời mời hợp tác</a>
+            </div>
+        </details>
+    }
+    @foreach (var groupItem in Model.Where(s => !WorkSections.IsAccount(s.Key) && !WorkSections.IsDedicated(s.Key) && (role != "1" || s.Key != "other") && (role != "3" || s.Key is not ("shops" or "other" or "inventory" or "services" or "team")) && s.Key is not ("repairs" or "jobs" or "quotes" or "schedules" or "discover" or "invoices" or "payments" or "reviews")))
+    {
+        <details class="function-menu-group">
+            <summary>
+                <i class="@("bi bi-" + groupItem.Icon)" aria-hidden="true"></i>
+                <span>@groupItem.Title</span>
+                <i class="bi bi-chevron-down ms-auto" aria-hidden="true"></i>
+            </summary>
+            <div class="function-menu-items">
+                <a asp-area="" asp-controller="Work" asp-action="Section" asp-route-id="@groupItem.Key">Xem @groupItem.Title.ToLowerInvariant()</a>
+            </div>
+        </details>
+    }
+</div>
+
+}

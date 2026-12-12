@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Enums;
+using FixNear.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace FixNear.Features.Auth.DTOs;
@@ -6,14 +6,15 @@ namespace FixNear.Features.Auth.DTOs;
 public class RegisterAccountRequestDto
 {
     [Required]
-    [MaxLength(255)]
+    [MaxLength(200)]
     public string FullName { get; set; } = null!;
 
     [Required]
     [EmailAddress]
-    [MaxLength(255)]
+    [MaxLength(200)]
     public string Email { get; set; } = null!;
 
+    [MaxLength(20)]
     public string? Phone { get; set; }
 
     public DateOnly? DateOfBirth { get; set; }
@@ -22,5 +23,6 @@ public class RegisterAccountRequestDto
 
     [Required]
     [MinLength(8)]
+    [MaxLength(128)]
     public string Password { get; set; } = null!;
 }

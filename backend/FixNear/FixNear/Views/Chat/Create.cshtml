@@ -1,0 +1,42 @@
+@{ ViewData["Title"] = "Mở hội thoại"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="chatApp" data-root="@Url.Content("~/")" data-mode="create" data-conversation-url="@Url.Action("Conversation", "Chat")">
+    @Html.AntiForgeryToken()
+    <a data-breadcrumb-parent-link asp-action="Index" class="d-inline-block mb-3">← Danh sách hội thoại</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">TIN NHẮN</div>
+            <h1>Mở hội thoại sửa chữa</h1>
+            <p class="mb-0">Hội thoại được tạo theo yêu cầu sửa chữa, chỉ thành viên có quyền mới có thể tham gia.</p>
+        </div>
+    </div>
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <form id="createChat" class="fixnear-card workspace-panel profile-form related-form">
+                <label for="repairSelect" class="form-label">Yêu cầu sửa chữa</label>
+                <select id="repairSelect" class="form-select mb-2" required aria-label="Chọn yêu cầu sửa chữa">
+                    <option value="">Chọn yêu cầu sửa chữa</option>
+                </select>
+                <input type="hidden" id="repairRequestId" value="@ViewBag.RepairRequestId" aria-label="Mã yêu cầu sửa chữa"/>
+                <div id="chatStatus" role="status" class="mt-3"></div>
+                <button class="btn btn-fixnear mt-3" type="submit">Mở hội thoại</button>
+            </form>
+        </div>
+        <div class="col-lg-4">
+            <aside class="fixnear-card related-panel">
+                <h2>Tin nhắn và hội thoại</h2>
+                <div class="related-links">
+                    <a asp-action="Index" class="btn btn-secondary-fixnear">Danh sách hội thoại</a>
+                    <a asp-controller="Records" asp-action="Index" class="btn btn-secondary-fixnear">Yêu cầu sửa chữa</a>
+                </div>
+                <p class="related-note mt-3 mb-0">Chọn yêu cầu đã có để mở hội thoại với các bên liên quan.</p>
+            </aside>
+        </div>
+    </div>
+
+</div>
+@section Scripts {
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}

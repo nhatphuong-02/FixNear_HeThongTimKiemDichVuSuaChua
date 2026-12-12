@@ -1,0 +1,138 @@
+@model FixNear.Web.ViewModels.LedgerPage
+@{ViewData["Title"]=Model.Title;}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace repair-list-v26">
+    <div class="workspace-banner mb-4">
+        <div>
+            <h1>@Model.Title</h1>
+            <p class="mb-0">Mở hồ sơ để xem tình trạng và hướng dẫn xử lý.</p>
+        </div>
+    </div>
+    @await Html.PartialAsync("~/Views/Shared/_RepairNavigation.cshtml",
+        new FixNear.Web.ViewModels.RepairNavigationModel(Model.Kind, Model.Role))
+    @if(TempData["LedgerMessage"] is string message)
+    {
+        <div class="alert alert-info">@message</div>
+    }
+    <section class="fixnear-card">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end mb-4">
+            <input type="hidden" name="kind" value="@Model.Kind"/>
+            <input type="hidden" name="requestId" value="@Model.RequestId"/>
+            <div class="col-md">
+                <label for="keyword" class="form-label">Tìm kiếm</label>
+                <input id="keyword" name="keyword" class="form-control" maxlength="100" value="@Model.Keyword" placeholder="Tên cửa hàng, dịch vụ hoặc nội dung"/>
+            </div>
+            @if(Model.Statuses.Count>0)
+            {
+                <div class="col-md-4">
+                    <label for="status" class="form-label">Trạng thái</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="">Tất cả</option>
+                        @foreach(var state in Model.Statuses)
+                        {
+                            <option value="@state" selected="@(state==Model.Status)">@state</option>
+                        }
+                    </select>
+                </div>
+            }
+            <div class="col-md-auto">
+                <button class="btn btn-fixnear w-100">Tìm kiếm</button>
+            </div>
+        </form>
+        <h2 class="h5 mb-3">@Model.Rows.Count kết quả trên trang</h2>
+        @if(Model.RequestId.HasValue)
+        {
+            <p>Đang hiển thị dữ liệu của yêu cầu đã chọn. <a asp-action="Index" asp-route-kind="@Model.Kind" class="text-fixnear-brown">Xem tất cả</a>
+            </p>
+        }
+        @if(Model.Rows.Count==0)
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-inbox fs-2"></i>
+                <h2 class="h5 mt-2">Chưa có dữ liệu phù hợp</h2>
+                <p>Thông tin sẽ xuất hiện khi có nghiệp vụ liên quan.</p>
+                @if(Model.Kind=="eligible")
+                {
+                    <a asp-controller="ShopWeb" asp-action="Index" class="btn btn-fixnear">Tìm cửa hàng</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table records-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Cửa hàng</th>
+                            <th>Nội dung</th>
+                            <th>Ngày</th>
+                            <th>Trạng thái</th>
+                            @if(Model.Kind is "invoices" or "payments")
+                            {
+                                <th>Số tiền</th>
+                            }
+                            <th>Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var row in Model.Rows)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@row.Shop</td>
+                                <td class="record-summary">
+                                    <strong>@row.Title</strong>
+                                    @if(!string.IsNullOrWhiteSpace(row.Services))
+                                    {
+                                        <div class="small fw-semibold">@row.Services</div>
+                                    }
+                                    <div class="small">@row.Summary</div>
+                                </td>
+                                <td>@row.Created.AddHours(7).ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    @if (Model.Kind == "reviews")
+                                    {
+                                        <span data-rating="@(row.Status.Split(' ')[0])">@row.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="service-status">@row.Status</span>
+                                    }
+                                </td>
+                                @if(Model.Kind is "invoices" or "payments")
+                                {
+                                    <td>@(row.Amount?.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))) đ</td>
+                                }
+                                <td>
+                                    @if(Model.Kind=="eligible")
+                                    {
+                                        <a asp-action="CreateReview" asp-route-id="@row.Id" class="btn btn-fixnear btn-sm">Viết đánh giá</a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="Detail" asp-route-kind="@Model.Kind" asp-route-id="@row.Id" class="btn btn-fixnear btn-sm">Xem chi tiết</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        @if(Model.Pages>1)
+        {
+            <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+                @if(Model.Page>1)
+                {
+                    <a asp-action="Index" asp-route-kind="@Model.Kind" asp-route-keyword="@Model.Keyword" asp-route-status="@Model.Status" asp-route-requestId="@Model.RequestId" asp-route-page="@(Model.Page-1)" class="btn btn-secondary-fixnear">Trang trước</a>
+                }
+                <span>Trang @Model.Page / @Model.Pages</span>
+                @if(Model.Page<Model.Pages)
+                {
+                    <a asp-action="Index" asp-route-kind="@Model.Kind" asp-route-keyword="@Model.Keyword" asp-route-status="@Model.Status" asp-route-requestId="@Model.RequestId" asp-route-page="@(Model.Page+1)" class="btn btn-secondary-fixnear">Trang sau</a>
+                }
+            </div>
+        }
+    </section>
+</div>

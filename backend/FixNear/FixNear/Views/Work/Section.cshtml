@@ -1,0 +1,46 @@
+@model FixNear.Web.Services.WorkSection
+@{
+    ViewData["Title"] = Model.Title;
+    var selectedShop = Context.Request.Query["shopId"].ToString();
+    var operations = Model.Operations.AsEnumerable();
+    if (User.IsInRole("2") && (Model.Key is "services" or "inventory"))
+    {
+        operations = operations.Where(o => o.Method == "GET" && !o.Id.Contains("Detail") && o.Id != "Manager.GetServicePrice"
+            || o.Method == "POST" && (o.Id.Contains("Add") || o.Id.Contains("Create")));
+    }
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <nav data-local-breadcrumb class="mb-3">
+        <a asp-controller="Work" asp-action="Index">@(User.IsInRole("2") ? "Quản lý" : "Chức năng nghiệp vụ")</a>
+        <span class="text-fixnear-muted"> / @Model.Title</span>
+    </nav>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">FIXNEAR / CHỨC NĂNG</div>
+            <h1>
+                <i class="@("bi bi-" + Model.Icon + " me-2")"></i>@Model.Title</h1>
+            <p class="mb-0">Xem danh sách dữ liệu trước, sau đó chọn bản ghi để thực hiện thao tác phù hợp.</p>
+        </div>
+    </div>
+    @foreach(var group in operations.GroupBy(o => o.Method == "GET" ? "Tra cứu và xem thông tin" : "Thực hiện nghiệp vụ"))
+    {
+        <h2 class="portal-heading mt-4">@group.Key</h2>
+        <div class="row g-3">
+            @foreach(var op in group)
+            {
+                <div class="col-md-6 col-xl-4">
+                    <a asp-controller="Work" asp-action="Operation" asp-route-id="@op.Id" asp-route-shopId="@selectedShop" class="portal-tile">
+                        <span class="portal-icon">
+                            <i class="bi @(op.Method == "GET" ? "bi-list-ul" : "bi-pencil-square")"></i>
+                        </span>
+                        <h3>@op.Title</h3>
+                        <i class="bi bi-arrow-right ms-auto"></i>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>

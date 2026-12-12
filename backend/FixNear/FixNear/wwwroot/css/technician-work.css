@@ -1,0 +1,18 @@
+.technician-work .technician-panel {
+    padding: clamp(1rem, 2.2vw, 1.75rem);
+}
+.technician-work .technician-info {
+    display: grid;
+    gap: .35rem;
+    border-top: 1px solid #ead7c5;
+    padding: .85rem 0;
+    overflow-wrap: anywhere;
+}
+.technician-info > span { color: #66442f; font-size: .85rem; }
+.technician-notice { padding: .9rem 1rem; background: #f0e4d8; border-radius: .65rem; color: #66442f; }
+.technician-quote-line { border: 1px solid #ead7c5; background: #fffcf8; border-radius: .8rem; padding: 1rem; }
+.technician-quote-line .form-select { min-width: 0; padding-right: 2.75rem; }
+.technician-total { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; padding: 1rem; border-radius: .65rem; background: #ead7c5; }
+.technician-total strong { font-size: 1.4rem; color: #251a14; }
+.technician-work textarea { resize: vertical; }
+.technician-work textarea[readonly] { background: #f2e7dc; }

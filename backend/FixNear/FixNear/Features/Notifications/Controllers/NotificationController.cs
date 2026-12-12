@@ -1,4 +1,10 @@
-﻿
+using FixNear.Infrastructure.Security;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Data;
+using System.ComponentModel.DataAnnotations;
+using FixNear.Domain.Models.Notifications;
+using FixNear.Features.Notifications.DTOs;
+
 using System.Security.Claims;
 using FixNear.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
@@ -178,4 +184,11 @@ public sealed class NotificationController : ControllerBase
             updatedCount
         });
     }
+
+    [HttpPost("~/api/push/devices"), Authorize(Roles = "1,2,3,4"), EnableRateLimiting("session-refresh")]
+    public async Task<IActionResult> RegisterDevice(DeviceInput dto){if(string.IsNullOrWhiteSpace(dto.Token)||dto.Platform is not ("android" or "ios" or "web"))return BadRequest();var hash=TokenHash.Compute(dto.Token);await using var tx=await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);var device=await _db.PushDevices.SingleOrDefaultAsync(d=>d.TokenHash==hash);if(device==null){device=new PushDevice{TokenHash=hash};_db.PushDevices.Add(device);}device.UserId=User.UserId();device.Token=dto.Token;device.Platform=dto.Platform;device.IsActive=true;device.LastSeenAt=DateTime.UtcNow;await _db.SaveChangesAsync();await tx.CommitAsync();return Ok(new{device.Id,device.Platform});}
+    [HttpGet("~/api/push/devices"), Authorize(Roles = "1,2,3,4"), EnableRateLimiting("session-refresh")]
+    public async Task<IActionResult> ListDevices(){var uid=User.UserId();return Ok(await _db.PushDevices.AsNoTracking().Where(d=>d.UserId==uid&&d.IsActive).Select(d=>new{d.Id,d.Platform,d.LastSeenAt}).ToListAsync());}
+    [HttpDelete("~/api/push/devices/{id:int}"), Authorize(Roles = "1,2,3,4"), EnableRateLimiting("session-refresh")]
+    public async Task<IActionResult> UnregisterDevice(int id){var uid=User.UserId();await _db.PushDevices.Where(d=>d.Id==id&&d.UserId==uid).ExecuteUpdateAsync(s=>s.SetProperty(d=>d.IsActive,false));return NoContent();}
 }

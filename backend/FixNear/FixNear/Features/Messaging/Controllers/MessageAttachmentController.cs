@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using FixNear.Domain.Models.Messaging;
 using FixNear.Features.Messaging.Hubs;
 using FixNear.Infrastructure.Persistence;
@@ -43,9 +43,9 @@ public sealed class MessageAttachmentController : ControllerBase
             (c.RepairRequest!.Customer.UserId == userId ||
              c.RepairRequest.Shop.ShopMembers.Any(sm =>
                  sm.Manager.UserId == userId && sm.LeftAt == null &&
-                 sm.Status == FixNear.Enums.ShopMemberStatus.Active &&
-                 (sm.ShopRole == FixNear.Enums.ShopRole.Owner ||
-                  sm.ShopRole == FixNear.Enums.ShopRole.Manager)) ||
+                 sm.Status == FixNear.Domain.Enums.ShopMemberStatus.Active &&
+                 (sm.ShopRole == FixNear.Domain.Enums.ShopRole.Owner ||
+                  sm.ShopRole == FixNear.Domain.Enums.ShopRole.Manager)) ||
              c.RepairRequest.RepairAssignment.Any(a =>
                  a.Technician.UserId == userId && a.AssignmentStatus == 2)));
 
@@ -138,10 +138,10 @@ public sealed class MessageAttachmentController : ControllerBase
                         (m.Conversation.RepairRequest!.Customer.UserId == m.UserId ||
                          m.Conversation.RepairRequest.Shop.ShopMembers.Any(sm =>
                              sm.Manager.UserId == m.UserId &&
-                             sm.Status == FixNear.Enums.ShopMemberStatus.Active &&
+                             sm.Status == FixNear.Domain.Enums.ShopMemberStatus.Active &&
                              sm.LeftAt == null &&
-                             (sm.ShopRole == FixNear.Enums.ShopRole.Owner ||
-                              sm.ShopRole == FixNear.Enums.ShopRole.Manager)) ||
+                             (sm.ShopRole == FixNear.Domain.Enums.ShopRole.Owner ||
+                              sm.ShopRole == FixNear.Domain.Enums.ShopRole.Manager)) ||
                          m.Conversation.RepairRequest.RepairAssignment.Any(a =>
                              a.Technician.UserId == m.UserId && a.AssignmentStatus == 2)))
                     .Select(m => m.UserId.ToString())

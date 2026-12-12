@@ -1,0 +1,63 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+    var area = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+    var title = ViewData["Title"]?.ToString() ?? "Trang hiện tại";
+    var admin = User.IsInRole("4");
+    var isHome = (controller == "Home" || (admin && area == "Admin" && controller == "Dashboard")) && action == "Index";
+    var parent = controller switch
+    {
+        "Profile" when action != "Index" => ("Profile", "Index", "Trang cá nhân"),
+        "Account" when action != "Login" && action != "Register" => ("Account", "Login", "Đăng nhập"),
+        "Chat" when action != "Index" => ("Chat", "Index", "Tin nhắn"),
+        "Addresses" when action == "Index" => ("Profile", "Index", "Trang cá nhân"),
+        "Addresses" => ("Addresses", "Index", "Địa chỉ của tôi"),
+        "ServiceWeb" when action is "Detail" or "Category" => ("ServiceWeb", "Index", "Dịch vụ"),
+        "ShopWeb" when action != "Index" => ("ShopWeb", "Index", "Cửa hàng"),
+        "Booking" => ("ShopWeb", "Index", "Cửa hàng"),
+        "TechnicianWork" => ("Records", "Index", "Công việc sửa chữa"),
+        "Records" when action == "Detail" => ("Records", "Index", "Yêu cầu sửa chữa"),
+        "Records" when action == "QuoteDetail" => ("Records", "Quotes", "Báo giá"),
+        "Work" when action != "Index" => ("Work", "Index", User.IsInRole("2") ? "Quản lý" : "Chức năng nghiệp vụ"),
+        "Workflow" when action == "Index" && Context.Request.Query.ContainsKey("section") => ("Workflow", "Index", "Hồ sơ và yêu cầu"),
+        "Workflow" when action == "Activate" => ("Account", "Login", "Đăng nhập"),
+        "MyShops" when action == "Invitations" => ("MyShops", "Index", "Cửa hàng hợp tác"),
+        "Ledger" when action != "Index" => ("Ledger", "Index", "Hóa đơn và thanh toán"),
+        "MyShops" when action != "Index" => ("MyShops", "Index", "Cửa hàng của tôi"),
+        "ShopSettings" when action == "Platform" => ("", "", ""),
+        "ShopSettings" => ("MyShops", "Index", "Cửa hàng của tôi"),
+        "WarrantyWeb" when action == "Policies" && User.IsInRole("2") => ("MyShops", "Index", "Cửa hàng của tôi"),
+        "WarrantyWeb" when action == "Claim" => ("WarrantyWeb", "Index", "Phiếu bảo hành"),
+        "WarrantyWeb" when action == "RequestDetail" => ("WarrantyWeb", "Requests", "Yêu cầu bảo hành"),
+        "WarrantyWeb" when action == "Detail" => ("WarrantyWeb", "Index", "Bảo hành"),
+        _ => ("", "", "")
+    };
+}
+@if (!isHome || admin)
+{
+<nav class="fixnear-breadcrumb-shell" aria-label="Đường dẫn điều hướng" id="fixnearBreadcrumb">
+    <ol class="breadcrumb mb-0">
+        @if (isHome)
+        {
+            <li class="breadcrumb-item active" aria-current="page">@(admin ? "Tổng quan" : "Trang chủ")</li>
+        }
+        else
+        {
+            <li class="breadcrumb-item">
+                <a asp-area="@(admin ? "Admin" : "")" asp-controller="@(admin ? "Dashboard" : "Home")" asp-action="Index"><i class="bi bi-house-door me-1" aria-hidden="true"></i>@(admin ? "Tổng quan" : "Trang chủ")</a>
+            </li>
+            @if (!string.IsNullOrEmpty(parent.Item1))
+            {
+                <li class="breadcrumb-item" data-breadcrumb-parent>
+                    <a asp-area="" asp-controller="@parent.Item1" asp-action="@parent.Item2" asp-route-kind="@(controller == "Ledger" ? Context.Request.Query["kind"].ToString() : null)">@parent.Item3</a>
+                </li>
+            }
+            @if (controller == "TechnicianWork" && ViewData.Model is FixNear.Web.ViewModels.TechnicianWorkPage work)
+            {
+                <li class="breadcrumb-item"><a asp-area="" asp-controller="Records" asp-action="Detail" asp-route-id="@work.RequestId">Chi tiết yêu cầu</a></li>
+            }
+            <li class="breadcrumb-item active" aria-current="page" data-breadcrumb-current>@title</li>
+        }
+    </ol>
+</nav>
+}

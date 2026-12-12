@@ -1,0 +1,55 @@
+@using System.Security.Claims
+@{ ViewData["Title"] = ViewBag.Title; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/css/v8.css" asp-append-version="true"/>
+}
+<div class="container workspace" id="v8Portal" data-root="@Url.Content("~/")" data-module="@ViewBag.Module" data-role="@User.FindFirstValue(ClaimTypes.Role)" data-partner="@(User.HasClaim("fixnear_partner", "true") ? "true" : "false")" data-record="@ViewBag.RecordId" data-shop="@ViewBag.ShopId" data-request="@ViewBag.RequestId" data-create="@((bool)ViewBag.Create ? "true":"false")">
+    @Html.AntiForgeryToken()
+    @if (((string)ViewBag.Module).StartsWith("quote-") && ViewBag.RecordId != null)
+    {
+        <div data-local-breadcrumb>
+            <a asp-controller="Records" asp-action="Quotes">Báo giá</a>
+            <a asp-controller="Records" asp-action="QuoteDetail" asp-route-id="@ViewBag.RecordId">Chi tiết báo giá</a>
+        </div>
+    }
+    <div class="workspace-banner mb-4">
+        <div>
+            @if ((string)ViewBag.Module != "revenue") { <div class="web-kicker">FIXNEAR · QUẢN LÝ NGHIỆP VỤ</div> }
+            <h1>@ViewBag.Title</h1>
+            <p class="mb-0">@((string)ViewBag.Module == "revenue" ? "Theo dõi số tiền đã nhận theo cửa hàng và thời gian." : "Xem danh sách, chọn bản ghi và thực hiện thao tác phù hợp với quyền của bạn.")</p>
+        </div>
+    </div>
+    <div id="v8Message" role="status" aria-live="polite"></div>
+    <section class="fixnear-card mb-4" id="v8Filters" hidden>
+        <form id="v8FilterForm" class="row g-3 align-items-end">
+            <div class="col-12 d-flex gap-2 flex-wrap" id="v8FilterButtons">
+                <button class="btn btn-fixnear" type="submit">Tìm kiếm</button>
+            </div>
+        </form>
+    </section>
+    <section class="fixnear-card mb-4" id="v8List">
+        <h2 class="h5" id="v8ListTitle">Danh sách</h2>
+        <div id="v8Rows"></div>
+        <div class="d-flex gap-2 align-items-center mt-3" id="v8Pager" hidden>
+            <button type="button" class="btn btn-secondary-fixnear" id="v8Prev">Trang trước</button>
+            <span id="v8Page"></span>
+            <button type="button" class="btn btn-secondary-fixnear" id="v8Next">Trang sau</button>
+        </div>
+    </section>
+    <section class="record-detail-stack mb-4" id="v8Detail" hidden>
+        <div class="fixnear-card d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0" id="v8DetailTitle">Chi tiết</h2>
+            <button type="button" id="v8Back" hidden>Danh sách</button>
+        </div>
+        <div id="v8DetailBody" class="record-detail-stack v8-detail-groups"></div>
+        <section id="v8Actions" class="v8-actions record-detail-stack" aria-label="Thao tác"></section>
+    </section>
+</div>
+@section Scripts {
+    @if (((string)ViewBag.Module).StartsWith("quote-"))
+    {
+        <script src="~/js/quote-display.js" asp-append-version="true"></script>
+    }
+    <script src="~/js/v8.js" asp-append-version="true"></script>
+}

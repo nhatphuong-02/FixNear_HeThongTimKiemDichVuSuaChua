@@ -110,21 +110,6 @@
             android:name=".ui.home.CreateRepairRequestActivity"
             android:exported="false" />
 
-        <!-- CUSTOMER SEARCH / SHOP -->
-        <activity
-            android:name=".ui.home.CustomerCatalogActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.home.NearbyShopsActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ui.home.ShopDetailActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ui.home.ShopReviewsActivity"
-            android:exported="false" />
 
         <!-- CUSTOMER QUOTES -->
         <activity
@@ -133,6 +118,7 @@
         <activity
             android:name=".ui.home.CustomerQuoteDetailActivity"
             android:exported="false" />
+
 
         <!-- CUSTOMER CHAT -->
         <activity
@@ -155,6 +141,9 @@
         <activity
             android:name=".ui.home.CustomerReviewActivity"
             android:exported="false" />
+
+        <!-- MANAGER -->
+        <!-- CUSTOMER PROFILE -->
 
         <!-- MANAGER HOME -->
         <activity

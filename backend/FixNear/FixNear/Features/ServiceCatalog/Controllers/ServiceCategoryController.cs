@@ -1,4 +1,4 @@
-﻿using FixNear.Features.ServiceCatalog.Interfaces;
+using FixNear.Features.ServiceCatalog.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FixNear.Features.ServiceCatalog.Controllers

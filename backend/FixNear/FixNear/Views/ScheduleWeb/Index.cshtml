@@ -1,0 +1,156 @@
+@using System.Text.Json
+@model FixNear.Web.ViewModels.SchedulePage
+@{
+    ViewData["Title"] = "Lịch sửa chữa và bảo hành";
+    var title = Model.Role switch { 1 => "Lịch hẹn của tôi", 2 => "Lịch sửa chữa cửa hàng", 3 => "Lịch làm việc của tôi", _ => "Lịch sửa chữa hệ thống" };
+    var fromValue = Model.From.ToString("yyyy-MM-dd");
+    var toValue = Model.To.ToString("yyyy-MM-dd");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">LỊCH SỬA CHỮA VÀ BẢO HÀNH · GIỜ VIỆT NAM (UTC+7)</div>
+            <h1>@title</h1>
+            <p class="mb-0">@(Model.Role == 4 ? "Theo dõi lịch toàn hệ thống (chỉ đọc)." : "Theo dõi lịch sửa chữa và bảo hành theo khoảng thời gian.")</p>
+            <p class="small mb-0 mt-2">Lịch sửa chữa cũ được tra cứu bằng bộ lọc bên dưới. Lịch bảo hành đã hủy hoặc hoàn thành nằm trong chi tiết yêu cầu bảo hành.</p>
+        </div>
+    </div>
+    @if (Model.Role == 3) { <a asp-controller="MyShops" asp-action="Shifts" class="btn btn-outline-fixnear mb-3">Xem ca làm việc · 7 ngày</a> }
+    <form asp-action="Index" method="get" class="fixnear-card mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md">
+                <label for="from" class="form-label">Từ ngày</label>
+                <input id="from" name="from" type="date" value="@fromValue" class="form-control" required />
+            </div>
+            <div class="col-md">
+                <label for="to" class="form-label">Đến ngày</label>
+                <input id="to" name="to" type="date" value="@toValue" class="form-control" required />
+            </div>
+            @if (Model.Role == 2)
+            {
+                <div class="col-md">
+                    <label for="shopId" class="form-label">Cửa hàng</label>
+                    <select name="shopId" id="shopId" class="form-select">
+                        <option value="">Tất cả cửa hàng của tôi</option>
+                        @foreach (var shop in Model.Shops)
+                        {
+                            <option value="@shop.Id" selected="@(Model.ShopId == shop.Id)">@shop.Name</option>
+                        }
+                    </select>
+                </div>
+            }
+            <div class="col-md-auto">
+                <label class="form-label" for="history">Phạm vi</label>
+                <select class="form-select" id="history" name="history">
+                    <option value="false" selected="@(!Model.History)">Sắp tới</option>
+                    <option value="true" selected="@Model.History">Tất cả (kể cả lịch cũ)</option>
+                </select>
+            </div>
+            <div class="col-md-auto">
+                <button class="btn btn-fixnear" type="submit">
+                    <i class="bi bi-funnel me-1"></i>Lọc lịch</button>
+            </div>
+        </div>
+    </form>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="portal-heading mb-0">@Model.Total lịch hẹn</h2>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-fixnear" asp-action="Index" asp-route-from="@(Model.From.AddDays(-7).ToString("yyyy-MM-dd"))" asp-route-to="@(Model.To.AddDays(-7).ToString("yyyy-MM-dd"))" asp-route-shopId="@Model.ShopId" asp-route-history="@Model.History">
+                <i class="bi bi-chevron-left"></i> 7 ngày</a>
+            <a class="btn btn-outline-fixnear" asp-action="Index" asp-route-from="@(Model.From.AddDays(7).ToString("yyyy-MM-dd"))" asp-route-to="@(Model.To.AddDays(7).ToString("yyyy-MM-dd"))" asp-route-shopId="@Model.ShopId" asp-route-history="@Model.History">7 ngày <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mb-3">
+        <button type="button" class="btn btn-outline-fixnear" id="repairBoardMode"><i class="bi bi-grid-3x3-gap me-1"></i>Bảng thời gian</button>
+        <button type="button" class="btn btn-fixnear" id="repairListMode"><i class="bi bi-list-ul me-1"></i>Danh sách</button>
+    </div>
+    <section class="fixnear-card mb-4" id="repairTimeBoard" data-role="@Model.Role" data-root="@Url.Content("~/")" data-from="@fromValue" data-to="@toValue" hidden>
+        <p class="small">Để xem lịch cũ, chọn phạm vi Tất cả và khoảng ngày tương ứng.</p>
+        <div class="fn-calendar-legend mb-3">
+            <span style="--swatch:#398451">Đã hoàn thành</span><span style="--swatch:#D8975B">Hiện tại</span><span style="--swatch:#A9A29B">Sắp tới</span><span style="--swatch:#B74C43">Đã hủy hoặc lịch cũ</span>
+        </div>
+        <p class="small">Chọn một khối lịch để xem chi tiết. Bảng hiển thị các lịch thuộc trang kết quả hiện tại.</p>
+    </section>
+    <script id="repairTimeData" type="application/json">@Html.Raw(JsonSerializer.Serialize(Model.Rows.Select(row => new { row.TechnicianId, row.TechnicianName, row.Services, row.StartTime, row.EndTime, row.Status, row.StatusName, row.IsCurrent, row.IsWarranty, row.CustomerConfirmedAt, row.WarrantyRequestId, row.RepairRequestId }), new JsonSerializerOptions(JsonSerializerDefaults.Web)))</script>
+    <div id="repairScheduleCards">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="fixnear-card text-center py-5">
+            <i class="bi bi-calendar2-x fs-2"></i>
+            <h3 class="h5 mt-3">Không có lịch trong khoảng ngày này</h3>
+            <p class="mb-0">Chọn Tất cả (kể cả lịch cũ) và khoảng ngày đã hẹn để tra cứu. Yêu cầu đã hoàn thành cũng nằm trong danh sách yêu cầu sửa chữa.</p>
+        </div>
+    }
+    @foreach (var group in Model.Rows.GroupBy(s => s.StartTime.AddHours(7).Date))
+    {
+        <h3 class="schedule-day mt-4 mb-3">
+            <i class="bi bi-calendar3 me-2"></i>@group.Key.ToString("dd/MM/yyyy")</h3>
+        <div class="row g-3">
+            @foreach (var row in group)
+            {
+                <div class="col-md-6 col-xl-4">
+                    <article class="fixnear-card schedule-card h-100">
+                        <div class="d-flex gap-2 align-items-center flex-wrap">
+                            <strong class="schedule-time">
+                                <i class="bi bi-clock me-1"></i>@row.StartTime.AddHours(7).ToString("HH:mm") – @row.EndTime.AddHours(7).ToString("dd/MM HH:mm")</strong>
+                            <span class="schedule-state ms-auto">@row.StatusName</span>
+                        </div>
+                        <span class="d-inline-block small fw-bold text-fixnear-brown mt-2">@(row.IsWarranty ? "Bảo hành" : "Sửa chữa")</span>
+                        <h4 class="h5 mt-2">@(row.Services.Count == 0 ? "Yêu cầu sửa chữa" : string.Join(", ", row.Services))</h4>
+                        <p>@(row.Description ?? "Không có mô tả")</p>
+                        <dl class="schedule-info">
+                            <dt>Cửa hàng</dt>
+                            <dd>@row.ShopName</dd>
+                            @if (Model.Role != 1)
+                            {
+                                <dt>Khách hàng</dt>
+                                <dd>@row.CustomerName</dd>
+                            }
+                            @if (Model.Role != 3)
+                            {
+                                <dt>Kỹ thuật viên</dt>
+                                <dd>@row.TechnicianName</dd>
+                            }
+                        </dl>
+                        @if (!row.IsCurrent)
+                        {
+                            <p class="small mb-2">Phiên bản lịch cũ</p>
+                        }
+
+
+                        @if (row.IsWarranty)
+                        {
+                            <a asp-controller="WarrantyWeb" asp-action="RequestDetail" asp-route-id="@row.WarrantyRequestId" class="btn btn-secondary-fixnear mt-auto">Chi tiết bảo hành</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Records" asp-action="Detail" asp-route-id="@row.RepairRequestId" class="btn btn-secondary-fixnear mt-auto">Chi tiết yêu cầu</a>
+                        }
+                    </article></div>
+            }
+        </div>
+    }
+    </div>
+    @if (Model.Pages > 1)
+    {
+        <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+            @if (Model.Page > 1)
+            {
+                <a asp-action="Index" asp-route-from="@fromValue" asp-route-to="@toValue" asp-route-shopId="@Model.ShopId" asp-route-history="@Model.History" asp-route-page="@(Model.Page-1)" class="btn btn-outline-fixnear">Trang trước</a>
+            }
+            <span>@Model.Page / @Model.Pages</span>
+            @if (Model.Page < Model.Pages)
+            {
+                <a asp-action="Index" asp-route-from="@fromValue" asp-route-to="@toValue" asp-route-shopId="@Model.ShopId" asp-route-history="@Model.History" asp-route-page="@(Model.Page+1)" class="btn btn-outline-fixnear">Trang sau</a>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/time-board.js" asp-append-version="true"></script>
+}

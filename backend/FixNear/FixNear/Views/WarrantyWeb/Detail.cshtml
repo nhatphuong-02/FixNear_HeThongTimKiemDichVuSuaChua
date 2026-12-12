@@ -1,0 +1,32 @@
+@model string
+@{
+    ViewData["Title"] = Model == "warranties" ? "Chi tiết phiếu bảo hành" : "Chi tiết yêu cầu bảo hành";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/warranty.css" asp-append-version="true" />
+}
+<div class="container workspace warranty-page" id="warrantyApp"
+     data-root="@Url.Content("~/")" data-kind="@Model"
+     data-role="@(User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)"
+     data-mode="detail" data-id="@(ViewData["RecordId"])">
+    @Html.AntiForgeryToken()
+    <a data-breadcrumb-parent-link asp-action="@(Model == "warranties" ? "Index" : "Requests")" class="back-link d-inline-block mb-3">← Quay lại danh sách</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <h1>@ViewData["Title"]</h1>
+            <p id="warrantySubtitle" class="mb-0"></p>
+        </div>
+    </div>
+    <partial name="_Navigation" />
+    <div id="warrantyMessage" role="status" aria-live="polite"></div>
+    <div id="warrantyProgress"></div>
+    <div id="warrantyPrimary"></div>
+    <div class="row g-3 align-items-start">
+        <div class="col-lg-8" id="warrantyContent"></div>
+        <aside class="col-lg-4" id="warrantyActions"></aside>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/warranty.js" asp-append-version="true"></script>
+}

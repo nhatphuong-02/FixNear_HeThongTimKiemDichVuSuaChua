@@ -1,0 +1,110 @@
+/* Giao diện bảo hành dùng bảng màu chung của FixNear. */
+.warranty-page .warranty-panel {
+    margin-bottom: 1rem;
+    padding: 1.4rem;
+}
+
+.warranty-page .warranty-panel h2 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+}
+
+.warranty-page .warranty-state {
+    display: inline-flex;
+    border-radius: 2rem;
+    background: var(--secondary-bg, #EAD7C5);
+    color: var(--text-brown, #66442F);
+    padding: .35rem .75rem;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.warranty-page .warranty-highlight {
+    background: var(--secondary-bg, #EAD7C5);
+    border-left: 3px solid var(--primary-color, #D8975B);
+    border-radius: .5rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.warranty-page .warranty-note {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.warranty-page .warranty-form textarea {
+    min-height: 100px;
+    width: 100%;
+    resize: vertical;
+}
+
+.warranty-page .warranty-timeline {
+    border-left: 2px solid var(--secondary-bg, #EAD7C5);
+    padding-left: 1rem;
+    margin-left: .4rem;
+}
+
+.warranty-page .warranty-timeline article {
+    padding: .6rem 0;
+    border-bottom: 1px solid var(--secondary-bg, #EAD7C5);
+}
+
+.warranty-page .warranty-actions details {
+    border: 1px solid var(--secondary-bg, #EAD7C5);
+    border-radius: .6rem;
+    padding: .9rem;
+    margin-bottom: .75rem;
+}
+
+.warranty-page .warranty-actions summary {
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.warranty-page .warranty-actions form {
+    margin-top: .85rem;
+}
+
+.warranty-page .warranty-actions .btn {
+    white-space: normal;
+}
+
+.warranty-page .warranty-primary details {border:0;padding:0;margin:0;}
+.warranty-page .warranty-primary details > summary {font-size:1.05rem;color:var(--text-brown,#66442f);}
+.warranty-page .warranty-primary form {max-width:720px;}
+.warranty-page .warranty-fold {margin-bottom:.75rem;}
+.warranty-page #warrantyActions .btn {display:block;width:100%;margin-top:.5rem;}
+.warranty-page .warranty-primary .btn {width:auto;}
+
+/* V35: Claim form only; no effect on other warranty screens. */
+.warranty-claim-page .warranty-claim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    gap: clamp(16px, 2vw, 24px);
+    align-items: start;
+}
+.warranty-claim-grid > * { min-width: 0; max-width: 100%; }
+.warranty-claim-page .warranty-panel {
+    min-width: 0;
+    margin-bottom: 0;
+    padding: clamp(18px, 2.3vw, 28px);
+    transform: none !important;
+    overflow-wrap: anywhere;
+}
+.warranty-claim-page .warranty-claim-form { display: flex; flex-direction: column; gap: 20px; }
+.warranty-claim-form > .mb-3, .warranty-claim-address > .mb-3 { margin-bottom: 0 !important; }
+.warranty-claim-form .form-label { margin-bottom: 8px; }
+.warranty-claim-form .form-select, .warranty-claim-form .form-control { width: 100%; min-width: 0; max-width: 100%; }
+.warranty-claim-form textarea { min-height: 144px; }
+.warranty-claim-address { min-width: 0; }
+.warranty-claim-address-link { display: inline-block; margin-top: 12px; color: var(--fn-text-brown, #66442f); font-weight: 600; font-size: .9rem; text-underline-offset: 3px; }
+.warranty-claim-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding-top: 20px; border-top: 1px solid var(--fn-secondary, #EAD7C5); }
+.warranty-claim-footer .btn { max-width: 100%; white-space: normal; }
+.warranty-claim-footer > [role="alert"] { flex: 0 0 100%; margin: 0 !important; overflow-wrap: anywhere; }
+.warranty-claim-footer > [role="alert"]:empty { display: none; }
+.warranty-claim-summary .profile-dl { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
+.warranty-claim-summary .profile-dl dt { border: 0; padding: 12px 0 3px; }
+.warranty-claim-summary .profile-dl dd { min-width: 0; padding: 0 0 12px; }
+.warranty-claim-summary .profile-dl dd:last-child { border-bottom: 0; padding-bottom: 0; }
+@media (max-width: 991.98px) { .warranty-claim-page .warranty-claim-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 575.98px) { .warranty-claim-footer .btn { width: 100%; } }

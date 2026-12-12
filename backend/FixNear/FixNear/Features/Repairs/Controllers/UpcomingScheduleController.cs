@@ -1,9 +1,8 @@
-﻿
+
 using System.Security.Claims;
 using FixNear.Domain.Enums;
 using FixNear.Features.Repairs.DTOs;
 using FixNear.Infrastructure.Persistence;
-using FixNear.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +43,7 @@ public sealed class UpcomingSchedulesController : ControllerBase
             .AsNoTracking()
             .Where(s =>
                 s.IsCurrent &&
+                s.CustomerConfirmedAt != null &&
                 s.EndTime > now &&
 
                 (s.Status ==
@@ -63,12 +63,14 @@ public sealed class UpcomingSchedulesController : ControllerBase
 
     // Cấu trúc dữ liệu trả về dùng chung
     private static IQueryable<UpcomingScheduleDto> ProjectSchedules(
-        IQueryable<FixNear.Domain.Models.Repairs.RepairSchedule> query)
+        IQueryable<FixNear.Domain.Models.Repairs.RepairSchedule> query,
+        int skip = 0, int take = MaxUpcoming)
     {
         return query
             .OrderBy(s => s.StartTime)
             .ThenBy(s => s.RepairScheduleId)
-            .Take(MaxUpcoming)
+            .Skip(skip)
+            .Take(take)
             .Select(s => new UpcomingScheduleDto
             {
                 RepairScheduleId = s.RepairScheduleId,
@@ -97,6 +99,8 @@ public sealed class UpcomingSchedulesController : ControllerBase
                     s.RepairRequest.Status,
 
                 ScheduleStatus = s.Status,
+                CustomerConfirmedAt = s.CustomerConfirmedAt,
+                IsCurrent = s.IsCurrent,
 
                 StartTime = s.StartTime,
                 EndTime = s.EndTime,
@@ -203,5 +207,48 @@ public sealed class UpcomingSchedulesController : ControllerBase
             total = data.Count,
             data
         });
+    }
+    // Lịch đầy đủ theo khoảng thời gian cho Mobile; hai vai trò cùng đọc một bảng.
+    // Các API upcoming cũ vẫn chỉ trả tối đa 5 lịch sắp tới.
+    [Authorize(Roles = "1")]
+    [HttpGet("customers/me/repair-schedules")]
+    public Task<IActionResult> GetCustomerCalendar([FromQuery] DateTimeOffset? from,
+        [FromQuery] DateTimeOffset? to, bool history = false, int page = 1, int pageSize = 30)
+        => GetCalendarAsync(false, from, to, history, page, pageSize);
+
+    [Authorize(Roles = "3")]
+    [HttpGet("technician/me/repair-schedules")]
+    public Task<IActionResult> GetTechnicianCalendar([FromQuery] DateTimeOffset? from,
+        [FromQuery] DateTimeOffset? to, bool history = false, int page = 1, int pageSize = 30)
+        => GetCalendarAsync(true, from, to, history, page, pageSize);
+
+    private async Task<IActionResult> GetCalendarAsync(bool technician, DateTimeOffset? from,
+        DateTimeOffset? to, bool history, int page, int pageSize)
+    {
+        var userId = GetCurrentUserId();
+        if (!userId.HasValue) return Unauthorized();
+        var start = from?.UtcDateTime ?? DateTime.UtcNow.AddHours(7).Date.AddHours(-7);
+        if (start.Year < 1900 || start.Year > 9998)
+            return BadRequest(new { message = "Ngày bắt đầu không hợp lệ." });
+        var end = to?.UtcDateTime ?? start.AddDays(7);
+        if (end <= start || end - start > TimeSpan.FromDays(93) || page < 1 || pageSize is < 1 or > 100)
+            return BadRequest(new { message = "Khoảng thời gian tối đa 93 ngày; pageSize từ 1 đến 100." });
+
+        var query = _db.RepairSchedule.AsNoTracking().Where(s =>
+            s.CustomerConfirmedAt != null && s.StartTime < end && s.EndTime > start);
+        query = technician ? query.Where(s => s.Technician.UserId == userId.Value)
+            : query.Where(s => s.RepairRequest.Customer.UserId == userId.Value);
+        if (!history)
+            query = query.Where(s => s.IsCurrent && s.CancelledAt == null &&
+                (s.Status == (int)RepairScheduleStatus.Scheduled || s.Status == (int)RepairScheduleStatus.Rescheduled) &&
+                s.RepairRequest.Status != (int)RepairRequestStatus.Completed &&
+                s.RepairRequest.Status != (int)RepairRequestStatus.Paid &&
+                s.RepairRequest.Status != (int)RepairRequestStatus.Rejected &&
+                s.RepairRequest.Status != (int)RepairRequestStatus.Cancelled);
+        var total = await query.CountAsync();
+        var pages = (int)Math.Ceiling(total / (double)pageSize);
+        page = Math.Min(page, Math.Max(1, pages));
+        var data = await ProjectSchedules(query, (page - 1) * pageSize, pageSize).ToListAsync();
+        return Ok(new { page, pageSize, total, totalPages = pages, data });
     }
 }

@@ -1,0 +1,70 @@
+@model FixNear.Web.ViewModels.BookingPage
+@{ViewData["Title"]="Đặt lịch sửa chữa";}
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace">
+    <a data-breadcrumb-parent-link asp-controller="ShopWeb" asp-action="Detail" asp-route-id="@Model.Request.ShopId" class="d-inline-block mb-3">← Quay lại cửa hàng</a>
+    <div class="workspace-banner mb-4">
+        <div>
+            <div class="web-kicker">ĐẶT LỊCH TẠI CỬA HÀNG ĐÃ CHỌN</div>
+            <h1>@Model.Shop</h1>
+            <p class="mb-0">@Model.Service</p>
+        </div>
+    </div>
+    <form asp-action="Index" method="post" class="fixnear-card mx-auto booking-form">
+        <input asp-for="Request.ShopId" type="hidden"/>
+        <input asp-for="Request.ServiceId" type="hidden"/>
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="Request.RepairMethod" class="form-label">Hình thức sửa chữa</label>
+                <select asp-for="Request.RepairMethod" class="form-select" id="bookingMethod">
+                    <option value="2">Tại cửa hàng</option>
+                    <option value="1">Tại nhà</option>
+                </select>
+            </div>
+            <div class="col-12" id="bookingAddress">
+                <label asp-for="Request.AddressId" class="form-label">Địa chỉ sửa chữa</label>
+                <select asp-for="Request.AddressId" class="form-select">
+                    <option value="">Chọn địa chỉ đã lưu</option>
+                    @foreach(var a in Model.Addresses)
+                    {
+                        <option value="@a.AddressId">@a.AddressLine, @a.WardName, @a.ProvinceName</option>
+                    }
+                </select>
+                <a asp-controller="Addresses" asp-action="Index" class="text-fixnear-brown">Quản lý địa chỉ của bạn</a>
+            </div>
+            <div class="col-12">
+                <label asp-for="Request.Description" class="form-label">Mô tả sự cố</label>
+                <textarea asp-for="Request.Description" class="form-control" rows="4" minlength="10" maxlength="2000" required></textarea>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Request.PreferredDate" class="form-label">Ngày mong muốn</label>
+                <input asp-for="Request.PreferredDate" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Request.PreferredTimeFrom" class="form-label">Từ giờ</label>
+                <input asp-for="Request.PreferredTimeFrom" asp-format="{0:HH:mm}" type="time" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Request.PreferredTimeTo" class="form-label">Đến giờ</label>
+                <input asp-for="Request.PreferredTimeTo" asp-format="{0:HH:mm}" type="time" class="form-control" required />
+            </div>
+        </div>
+        <div class="alert alert-info mt-3" id="bookingFees" data-travel="@Model.TravelFee.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)">
+            <p>Phí di chuyển khi sửa tại nhà: @Model.TravelFee.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) đ; tại cửa hàng: 0 đ.</p>
+            <p>Phí nền tảng: @Model.PlatformFee.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) đ.</p>
+            <p class="mb-0">Các phí này được cộng một lần vào hóa đơn sau khi hoàn thành; chưa bao gồm tiền sửa chữa.</p>
+        </div>
+        <input type="hidden" name="Request.ExpectedTravelFee" id="expectedTravelFee" value="@((Model.Request.RepairMethod==1?Model.TravelFee:0m).ToString("0.##",System.Globalization.CultureInfo.InvariantCulture))"/>
+        <input type="hidden" name="Request.ExpectedPlatformFee" value="@Model.PlatformFee.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)"/>
+        <label class="d-flex gap-2 mt-3">
+            <input type="checkbox" required class="form-check-input"/> Tôi xác nhận các phụ phí đã hiển thị.</label>
+        <p class="mt-4">Đây là lịch mong muốn. Cửa hàng sẽ tiếp nhận và xác nhận lịch chính thức.</p>
+        <button class="btn btn-fixnear w-100">Đặt lịch sửa chữa</button>
+    </form>
+</div>
+@section Scripts {
+    <script src="~/js/records.js" asp-append-version="true"></script>
+}

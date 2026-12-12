@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.Identity;
+using FixNear.Domain.Models.Identity;
 using FixNear.Domain.Models.Technicians;
 using System;
 using System.Collections.Generic;
@@ -20,6 +20,10 @@ public partial class RepairSchedule
     public int Status { get; set; }
 
     public bool IsCurrent { get; set; }
+
+    // Null: cửa hàng mới đề xuất, chưa phải lịch chính thức.
+    // Có giá trị UTC: Customer đã xác nhận đúng phiên bản lịch này.
+    public DateTime? CustomerConfirmedAt { get; set; }
 
     public int? CreatedByUserId { get; set; }
 

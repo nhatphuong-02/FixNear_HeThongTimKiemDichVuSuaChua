@@ -1,0 +1,96 @@
+@using System.Security.Claims
+@model FixNear.Web.ViewModels.WorkflowPage
+@{ ViewData["Title"] = Model.Title; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/web.css" asp-append-version="true" />
+}
+<div class="container workspace" id="workflowPortal" data-role="@User.FindFirstValue(ClaimTypes.Role)" data-uid="@User.FindFirstValue(ClaimTypes.NameIdentifier)" data-root="@Url.Content("~/")" data-section="@Model.Key" data-kind="@Model.Kind">
+    @Html.AntiForgeryToken()
+    <div class="workspace-banner mb-4">
+        <div>
+            <h1>@Model.Title</h1>
+            <p>@Model.Description</p>
+        </div>
+    </div>
+    @if (Model.Key == "managers")
+    {
+        <dialog id="managerActivationDialog" class="fn-manager-dialog" aria-labelledby="managerActivationTitle">
+            <form id="managerActivationForm" method="post" autocomplete="off">
+                <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                    <h2 id="managerActivationTitle" class="h5 mb-0">Xác nhận tạo tài khoản</h2>
+                    <button id="managerActivationClose" class="btn btn-sm btn-outline-secondary" type="button" aria-label="Đóng">✕</button>
+                </div>
+                <p id="managerActivationTarget" class="fw-semibold mb-1"></p>
+                <p class="small mb-3">Nhập mã được gửi tới email của bạn (chủ cửa hàng), rồi đặt mật khẩu cho quản lý. Mã có hiệu lực 5 phút.</p>
+                <p id="managerActivationRecipient" class="small fw-semibold mb-2"></p>
+                <div id="managerActivationMessage" role="status" aria-live="polite" hidden></div>
+                <label class="form-label" for="managerActivationCode">Mã OTP</label>
+                <div class="d-flex gap-2 align-items-start mb-3">
+                    <input id="managerActivationCode" name="code" class="form-control" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 chữ số" required />
+                    <button id="managerActivationResend" type="button" class="btn btn-outline-secondary text-nowrap">Gửi lại mã</button>
+                </div>
+                <label class="form-label" for="managerActivationPassword">Mật khẩu</label>
+                <input id="managerActivationPassword" name="password" class="form-control mb-3" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Tối thiểu 8 ký tự" required />
+                <label class="form-label" for="managerActivationConfirm">Xác nhận mật khẩu</label>
+                <input id="managerActivationConfirm" name="confirmPassword" class="form-control mb-3" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+                <div class="d-flex flex-wrap justify-content-end gap-2 pt-2">
+                    <button id="managerActivationCancel" class="btn btn-secondary-fixnear" type="button">Để sau</button>
+                    <button id="managerActivationSubmit" class="btn btn-fixnear" type="submit">Xác nhận tạo tài khoản</button>
+                </div>
+            </form>
+        </dialog>
+    }
+    <div id="workflowMessage" role="alert" class="mb-3"></div>
+    <section id="wfActions" class="fixnear-card mb-3" hidden>
+        <h2 class="h5">Thao tác</h2>
+        <div id="wfForms"></div>
+    </section>
+    <section class="fixnear-card mb-3" id="wfListPanel">
+        <h2 class="h5">Danh sách yêu cầu</h2>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            @if (User.IsInRole("4"))
+            {
+                <input id="wfKeyword" class="form-control w-auto flex-grow-1" placeholder="Tên người nộp hoặc cửa hàng" maxlength="100" aria-label="Tìm hồ sơ" />
+            }
+            <button id="wfReload" class="btn btn-fixnear" type="button">Tra cứu</button>
+            <select id="wfState" class="form-select w-auto">
+                <option value="">Tất cả trạng thái</option>
+                <option value="1">Nháp</option>
+                <option value="2">Chờ người nhận</option>
+                <option value="3">Chờ quản trị viên duyệt</option>
+                <option value="4">Cần bổ sung</option>
+                <option value="5">Hoàn tất</option>
+                <option value="6">Từ chối</option>
+                <option value="7">Đã hủy</option>
+            </select>
+            <button id="wfPrev" type="button" class="btn btn-outline-secondary">Trước</button>
+            <button id="wfNext" type="button" class="btn btn-outline-secondary">Sau</button>
+            <span id="wfPage" class="align-self-center"></span>
+        </div>
+        <div class="table-responsive">
+            <table class="table management-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Loại hồ sơ</th>
+                        @if (User.IsInRole("4"))
+                        {
+                            <th>Người nộp</th>
+                            <th>Cửa hàng</th>
+                        }
+                        <th>Trạng thái</th>
+                        <th>Ngày gửi</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="wfList"></tbody>
+            </table>
+        </div>
+    </section>
+    <section class="fixnear-card mb-3" id="wfDetail" hidden>
+        <h2 class="h5">Chi tiết hồ sơ và lịch sử xử lý</h2>
+        <div id="wfDetailContent"></div>
+    </section>
+</div>
+@section Scripts {
+    <script src="~/js/workflow.js" asp-append-version="true"></script>
+}

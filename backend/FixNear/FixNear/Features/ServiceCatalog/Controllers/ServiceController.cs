@@ -1,8 +1,9 @@
-﻿
+
 using FixNear.Features.ServiceCatalog.DTOs;
 using FixNear.Features.ServiceCatalog.Interfaces;
 using FixNear.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace FixNear.Features.ServiceCatalog.Controllers;
@@ -127,5 +128,14 @@ public class ServiceController : ControllerBase
         {
             return NotFound(new { message = e.Message });
         }
+    }
+    // Gợi ý từ mô tả tiếng Việt, có dấu hoặc không dấu; dùng chung Web/Mobile.
+    [HttpPost("suggestions")]
+    [EnableRateLimiting("service-suggestion")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> SuggestServices([FromBody] ServiceSuggestionRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _service.SuggestAsync(request, cancellationToken));
     }
 }

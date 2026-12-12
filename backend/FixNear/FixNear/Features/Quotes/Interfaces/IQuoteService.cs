@@ -1,4 +1,5 @@
-﻿using FixNear.Features.Quotes.DTOs;
+using FixNear.Domain.Enums;
+using FixNear.Features.Quotes.DTOs;
 
 namespace FixNear.Features.Quotes.Interfaces;
 
@@ -8,6 +9,7 @@ public interface IQuoteService
     Task<CreateQuoteResult> CreateAsync(
         int userId,
         CreateQuoteDto request);
+    Task<CreateQuoteResult> UpdateDraftAsync(int quoteId, int userId, UpdateQuoteDto request);
     // X05 - Xem chi tiet bao gia
     Task<QuoteResponseDto?> GetByIdAsync(
         int quoteId,
@@ -25,48 +27,15 @@ public interface IQuoteService
     Task<RejectQuoteResult> RejectQuoteAsync(
         int quoteId,
         int userId);
-}
-
-public enum CreateQuoteStatus
-{
-    Success,
-    NotFound,
-    AssignmentNotAccepted,
-    SurveyNotFound,
-    InvalidData,
-    InvalidItem
-}
-
-public enum SendQuoteResult
-{
-    Success,
-    NotFound,
-    InvalidStatus
-}
-
-public enum AcceptQuoteResult
-{
-    Success,
-    NotFound,
-    InvalidStatus,
-    Expired
-}
-
-public enum RejectQuoteResult
-{
-    Success,
-    NotFound,
-    InvalidStatus,
-    Expired
-}
-
-
-
-public class CreateQuoteResult
-{
-    public CreateQuoteStatus Status { get; set; }
-
-    public int? QuoteId { get; set; }
-
-    public decimal? TotalAmount { get; set; }
+    Task<QuoteVersionListResponseDto?> GetVersionsAsync(
+        int quoteId,
+        int userId,
+        bool isCustomer,
+        bool isManager,
+        bool isTechnician,
+        bool isAdmin,
+        int page,
+        int pageSize);
+    Task<QuoteListResult<ManagerQuoteSummaryDto>> GetManagerQuotesAsync(int userId, int shopId, int repairRequestId, int page, int pageSize);
+    Task<QuoteListResult<CustomerQuoteSummaryDto>> GetCustomerQuotesAsync(int userId, int repairRequestId, int page, int pageSize);
 }

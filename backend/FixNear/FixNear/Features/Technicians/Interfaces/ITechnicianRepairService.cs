@@ -1,4 +1,4 @@
-﻿
+
 using FixNear.Features.Technicians.DTOs;
 
 namespace FixNear.Features.Technicians.Interfaces;
@@ -15,6 +15,9 @@ public interface ITechnicianRepairService
         int userId,
         int repairRequestId,
         CreateSurveyReportDto dto);
+
+    // Cập nhật báo cáo đã lưu trước khi báo giá được gửi.
+    Task UpdateSurveyAsync(int userId, int repairRequestId, CreateSurveyReportDto dto);
 
     // Bắt đầu sửa chữa sau khi Customer duyệt báo giá
     Task StartRepairAsync(

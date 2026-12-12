@@ -1,4 +1,4 @@
-﻿using FixNear.Features.ServiceCatalog.DTOs;
+using FixNear.Features.ServiceCatalog.DTOs;
 using FixNear.Features.ServiceCatalog.Interfaces;
 using FixNear.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;

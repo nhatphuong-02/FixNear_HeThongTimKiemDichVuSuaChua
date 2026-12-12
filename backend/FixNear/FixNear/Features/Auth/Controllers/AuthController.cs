@@ -1,8 +1,11 @@
-﻿using FixNear.Features.Auth.DTOs;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Authorization;
+using FixNear.Infrastructure.Security;
+using FixNear.Features.Auth.DTOs;
 using FixNear.Features.Auth.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
-namespace FixNear.Features.Auth.Controller
+namespace FixNear.Features.Auth.Controllers
 {
     [ApiController]
     [Route("api/auth")]
@@ -62,16 +65,17 @@ namespace FixNear.Features.Auth.Controller
             }
         }
 
+        [HttpPost("register/partner")]
         [HttpPost("register/shop")]
-        public async Task<IActionResult> RegisterShop([FromBody] RegisterShopRequestDto request)
+        public async Task<IActionResult> RegisterShop([FromBody] RegisterAccountRequestDto request)
         {
             try
             {
-                await _authService.RegisterAsync(request);
+                await _authService.RegisterPartnerAsync(request);
 
                 return Ok(new
                 {
-                    message = "Vui lòng kiểm tra email để xác thực tài khoản Shop"
+                    message = "Vui lòng kiểm tra email để xác thực tài khoản đối tác"
                 });
             }
             catch (InvalidOperationException e)
@@ -98,11 +102,14 @@ namespace FixNear.Features.Auth.Controller
             }        }
 
         [HttpPost("login")]
+        [Microsoft.AspNetCore.Mvc.ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("session-refresh")]
         public async Task<IActionResult> Login(LoginRequestDto request)
         {
             try
             {
                 var result = await _authService.LoginAsync(request);
+                await _authService.IssueSessionAsync(result);
 
                 return Ok(new
                 {
@@ -117,6 +124,26 @@ namespace FixNear.Features.Auth.Controller
                     message = e.Message
                 });
             }
+        }
+        [HttpPost("refresh"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None), EnableRateLimiting("session-refresh")]
+        public async Task<IActionResult> Refresh(RefreshInput dto)
+        {
+            var data = await _authService.RotateSessionAsync(dto.RefreshToken);
+            return data == null ? Unauthorized(new { message = "Phiên đăng nhập hết hạn hoặc đã bị thu hồi." }) : Ok(new { message = "Đã làm mới phiên", data });
+        }
+
+        [HttpPost("logout-all"), Authorize, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None), EnableRateLimiting("session-refresh")]
+        public async Task<IActionResult> LogoutAll()
+        {
+            await _authService.RevokeAllSessionsAsync(User.UserId());
+            return NoContent();
+        }
+
+        [HttpPost("logout"), ResponseCache(NoStore = true, Location = ResponseCacheLocation.None), EnableRateLimiting("session-refresh")]
+        public async Task<IActionResult> Logout(RefreshInput dto)
+        {
+            await _authService.RevokeSessionAsync(dto.RefreshToken);
+            return NoContent();
         }
     }
 }

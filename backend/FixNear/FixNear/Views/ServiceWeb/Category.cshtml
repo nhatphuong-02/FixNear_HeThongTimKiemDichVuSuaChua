@@ -1,0 +1,255 @@
+@using FixNear.Helpers
+@model FixNear.Features.ServiceCatalog.DTOs.ServiceCategoryDetailDto
+
+@{
+    ViewData["Title"] = Model.CategoryName;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/service.css"
+          asp-append-version="true" />
+}
+
+<div class="container service-page">
+
+    <!-- =====================================
+         BREADCRUMB
+         ===================================== -->
+
+    <nav data-local-breadcrumb class="service-breadcrumb"
+         aria-label="breadcrumb">
+
+        <a asp-area=""
+           asp-controller="Home"
+           asp-action="Index">
+
+            Trang chủ
+
+        </a>
+
+        <span>/</span>
+
+        <span class="breadcrumb-current"
+              aria-current="page">
+
+            @Model.CategoryName
+
+        </span>
+
+    </nav>
+
+
+    <!-- =====================================
+         CATEGORY BANNER
+         ===================================== -->
+
+    <section class="category-banner">
+
+        <div class="category-banner-content">
+
+            <!-- Category Icon -->
+
+            <div class="category-banner-icon">
+
+                <i class="@CategoryIconHelper.GetIcon(Model.CategoryName)"
+                   aria-hidden="true"></i>
+
+            </div>
+
+
+            <!-- Category Information -->
+
+            <div>
+
+                <span class="service-label">
+
+                    DANH MỤC DỊCH VỤ
+
+                </span>
+
+                <h1 class="category-banner-title">
+
+                    @Model.CategoryName
+
+                </h1>
+
+                <p class="category-banner-description">
+
+                    @(string.IsNullOrWhiteSpace(Model.Description)
+                        ? "Khám phá các dịch vụ thuộc danh mục này."
+                        : Model.Description)
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Back Button -->
+
+        <a data-breadcrumb-parent-link asp-area=""
+           asp-controller="Home"
+           asp-action="Index"
+           asp-fragment="dich-vu"
+           class="back-link">
+
+            <span aria-hidden="true">←</span>
+
+            Quay lại danh mục
+
+        </a>
+
+    </section>
+
+
+    <!-- =====================================
+         SERVICE LIST
+         ===================================== -->
+
+    <section class="service-section">
+
+        <!-- Section Heading -->
+
+        <div class="service-section-header">
+
+            <div>
+
+                <h2>
+
+                    Danh sách dịch vụ
+
+                </h2>
+
+                <p>
+
+                    Lựa chọn dịch vụ phù hợp với nhu cầu của bạn.
+
+                </p>
+
+            </div>
+
+
+            <!-- Service Count -->
+
+            <span class="service-count">
+
+                @(Model.Services?.Count ?? 0) dịch vụ
+
+            </span>
+
+        </div>
+
+
+        <!-- Service Data -->
+        @if (Model.Services != null && Model.Services.Count > 0)
+        {
+            <div class="row g-4">
+
+                @foreach (var service in Model.Services)
+                {
+                    <div class="col-12 col-sm-6 col-lg-4">
+
+                        <article class="service-card">
+
+                            <!-- Service Icon -->
+
+                            <div class="service-card-icon">
+
+                                <i class="bi bi-tools"
+                                   aria-hidden="true"></i>
+
+                            </div>
+
+
+                            <!-- Service Name -->
+
+                            <h3 class="service-card-name">
+
+                                @service.ServiceName
+
+                            </h3>
+
+
+                            <!-- Service Description -->
+
+                            <p class="service-card-description">
+
+                                @(string.IsNullOrWhiteSpace(service.Description)
+                                    ? "Thông tin dịch vụ đang được cập nhật."
+                                    : service.Description)
+
+                            </p>
+
+
+                            <!-- Service Footer -->
+
+                            
+                            <div class="service-card-footer">
+
+                                <span class="service-status">
+
+                                    <span class="status-dot"></span>
+
+                                    Đang hoạt động
+
+                                </span>
+
+                                <a asp-controller="ServiceWeb"
+                                   asp-action="Detail"
+                                   asp-route-id="@service.ServiceId"
+                                   class="btn btn-fixnear">
+
+                                    Xem chi tiết
+
+                                    <i class="bi bi-arrow-right"
+                                       aria-hidden="true"></i>
+
+                                </a>
+
+                            </div>
+
+
+                        </article>
+
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <!-- Empty State -->
+
+            <div class="service-empty">
+
+                <h4>
+
+                    Chưa có dịch vụ
+
+                </h4>
+
+                <p>
+
+                    Hiện tại danh mục này chưa có
+                    dịch vụ nào đang hoạt động.
+
+                </p>
+
+                <a asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index"
+                   asp-fragment="dich-vu"
+                   class="btn btn-fixnear">
+
+                    Khám phá danh mục khác
+
+                </a>
+
+            </div>
+        }
+
+    </section>
+
+</div>

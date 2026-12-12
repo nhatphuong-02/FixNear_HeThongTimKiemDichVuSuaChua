@@ -1,4 +1,4 @@
-﻿using FixNear.Domain.Models.ServiceCatalog;
+using FixNear.Domain.Models.ServiceCatalog;
 using System;
 using System.Collections.Generic;
 
@@ -9,6 +9,9 @@ public partial class ShopService
     public int ShopServiceId { get; set; }
 
     public int ShopId { get; set; }
+
+    public int WarrantyDays { get; set; }
+    public string? WarrantyTerms { get; set; }
 
     public int ServiceId { get; set; }
 
