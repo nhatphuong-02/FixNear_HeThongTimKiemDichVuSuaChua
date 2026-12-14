@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="FixNear/FixNear.csproj" />
+  <Project Path="FixNear.Tests/FixNear.Tests.csproj" />
 </Solution>

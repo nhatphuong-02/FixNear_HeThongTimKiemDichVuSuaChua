@@ -28,7 +28,7 @@ public class WorkController(WebOperationCatalog catalog) : Controller
         if (id == "profile" || id == "security") return RedirectToAction("Index", "Profile");
         if (id == "notifications") return RedirectToAction("Index", "Notifications");
         if (id == "chat") return RedirectToAction("Index", "Chat");
-        if (id == "schedules") return User.IsInRole("3") ? RedirectToAction("Shifts", "MyShops") : RedirectToAction("Index", "ScheduleWeb");
+        if (id == "schedules") return RedirectToAction("Index", "ScheduleWeb");
         var section = WorkSections.Build(catalog.ForUser(User)).FirstOrDefault(s => s.Key == id);
         return section is null ? NotFound() : View(section);
     }

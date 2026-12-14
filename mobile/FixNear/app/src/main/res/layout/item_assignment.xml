@@ -7,16 +7,14 @@
     android:layout_marginBottom="14dp"
     app:cardBackgroundColor="@color/card_cream"
     app:cardCornerRadius="18dp"
-    app:cardElevation="3dp"
+    app:cardElevation="0dp"
     app:strokeColor="@color/border_card"
     app:strokeWidth="1dp">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="18dp">
-
         <!-- STATUS -->
         <TextView
             android:id="@+id/tvAssignmentStatus"
@@ -29,7 +27,6 @@
             android:textSize="11sp"
             android:textStyle="bold"
             android:textColor="@color/accent_gold" />
-
         <!-- CUSTOMER -->
         <TextView
             android:id="@+id/tvCustomerName"
@@ -40,7 +37,6 @@
             android:textStyle="bold"
             android:textColor="@color/text_primary_card"
             android:layout_marginTop="14dp" />
-
         <!-- SHOP -->
         <TextView
             android:id="@+id/tvShopName"
@@ -50,7 +46,6 @@
             android:textSize="14sp"
             android:textColor="@color/text_secondary_card"
             android:layout_marginTop="6dp" />
-
         <!-- DIVIDER -->
         <View
             android:layout_width="match_parent"
@@ -58,7 +53,6 @@
             android:layout_marginTop="14dp"
             android:layout_marginBottom="12dp"
             android:background="@color/border_card" />
-
         <!-- SERVICES -->
         <TextView
             android:id="@+id/tvAssignmentServices"
@@ -69,7 +63,6 @@
             android:textStyle="bold"
             android:textColor="@color/accent_brown"
             android:layout_marginTop="2dp" />
-
         <!-- DESCRIPTION -->
         <TextView
             android:id="@+id/tvAssignmentDescription"
@@ -82,7 +75,6 @@
             android:ellipsize="end"
             android:lineSpacingExtra="3dp"
             android:layout_marginTop="10dp" />
-
         <!-- DATE -->
         <TextView
             android:id="@+id/tvAssignmentDate"
@@ -92,7 +84,6 @@
             android:textSize="14sp"
             android:textColor="@color/text_primary_card"
             android:layout_marginTop="14dp" />
-
         <!-- REPAIR TYPE -->
         <TextView
             android:id="@+id/tvRepairType"
@@ -102,7 +93,6 @@
             android:textSize="14sp"
             android:textColor="@color/text_primary_card"
             android:layout_marginTop="8dp" />
-
         <!-- ACTION BUTTONS -->
         <LinearLayout
             android:id="@+id/layoutAssignmentActions"
@@ -110,7 +100,6 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:layout_marginTop="18dp">
-
             <!-- ACCEPT -->
             <Button
                 android:id="@+id/btnAcceptAssignment"
@@ -122,8 +111,9 @@
                 android:textColor="@color/text_primary_card"
                 android:textStyle="bold"
                 android:backgroundTint="@color/accent_gold"
-                android:stateListAnimator="@null" />
-
+                android:stateListAnimator="@null"
+                android:minHeight="48dp"
+                android:textAllCaps="false" />
             <!-- REJECT -->
             <Button
                 android:id="@+id/btnRejectAssignment"
@@ -131,15 +121,14 @@
                 android:layout_weight="1"
                 android:layout_height="48dp"
                 android:text="Từ chối công việc"
-                android:textSize="12sp"
+                android:textSize="14sp"
                 android:textColor="@color/status_cancelled"
                 android:textStyle="bold"
                 android:backgroundTint="@color/card_cream_variant"
                 android:layout_marginStart="8dp"
-                android:stateListAnimator="@null" />
-
+                android:stateListAnimator="@null"
+                android:minHeight="48dp"
+                android:textAllCaps="false" />
         </LinearLayout>
-
     </LinearLayout>
-
 </com.google.android.material.card.MaterialCardView>

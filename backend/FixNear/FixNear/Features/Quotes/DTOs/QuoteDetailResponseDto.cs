@@ -16,6 +16,8 @@ namespace FixNear.Features.Quotes.DTOs
 
         public int? RepairPartRefId { get; set; }
 
+        public string? ItemName { get; set; }
+
         public string? Description { get; set; }
 
         public decimal Quantity { get; set; }

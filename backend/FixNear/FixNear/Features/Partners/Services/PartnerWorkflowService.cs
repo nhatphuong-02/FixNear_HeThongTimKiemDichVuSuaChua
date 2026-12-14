@@ -405,6 +405,20 @@ public sealed class PartnerWorkflowService(
     }
 
     // Chỉnh sửa hồ sơ đăng ký cửa hàng chưa được xác minh.
+    // Chỉ chủ sở hữu hiện tại được tải bản nháp; không lấy ID người dùng từ body.
+    public async Task<object> ReadShopApplication(int uid, int shopId)
+    {
+        var shop = await Owner(uid, shopId);
+        return await db.Shop.AsNoTracking().Where(s => s.ShopId == shop.ShopId)
+            .Select(s => new NewShopDto {
+                ShopName = s.ShopName, Phone = s.Phone ?? "", Email = s.Email,
+                TaxCode = s.TaxCode, Description = s.Description,
+                ProvinceId = s.Address.ProvinceId, WardId = s.Address.WardId,
+                AddressLine = s.Address.AddressLine, RecipientName = s.Address.RecipientName ?? "",
+                RecipientPhone = s.Address.RecipientPhone ?? ""
+            }).SingleAsync();
+    }
+
     public async Task<object> EditShopApplication(
         int uid,
         int shopId,
@@ -1053,6 +1067,7 @@ public sealed class PartnerWorkflowService(
             .BeginTransactionAsync(IsolationLevel.Serializable);
 
         var r = await Request(id);
+        Require(PartnerDocumentPolicy.Allows(r.Kind, type), "Loại tài liệu không phù hợp với hồ sơ này.", 400);
 
         // Chỉ người tạo yêu cầu hoặc người nhận chuyển nhượng
         // được phép tải tài liệu lên.
@@ -1316,15 +1331,6 @@ public sealed class PartnerWorkflowService(
     // trước khi được phép chuyển nhượng hoặc đóng vĩnh viễn.
     private async Task EnsureSettled(int shopId)
     {
-        // Kiểm tra ca làm việc đang diễn ra.
-        Require(
-            !await db.WorkShifts.AnyAsync(s =>
-                s.ShopId == shopId &&
-                !s.IsCancelled &&
-                s.StartUtc <= Now &&
-                s.EndUtc > Now),
-            "Còn ca làm việc đang diễn ra.");
-
         // Kiểm tra khiếu nại chưa được giải quyết.
         Require(
             !await db.Complaints.AnyAsync(c =>
@@ -1400,15 +1406,6 @@ public sealed class PartnerWorkflowService(
         int? keepManagerId)
     {
         var now = Now;
-
-        // Hủy toàn bộ ca làm việc chưa bắt đầu.
-        await db.WorkShifts
-            .Where(s =>
-                s.ShopId == shopId &&
-                !s.IsCancelled &&
-                s.StartUtc > now)
-            .ExecuteUpdateAsync(set =>
-                set.SetProperty(s => s.IsCancelled, true));
 
         // Thu hồi quyền của các thành viên cửa hàng,
         // ngoại trừ người có ManagerId được giữ lại.

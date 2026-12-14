@@ -7,7 +7,6 @@
     android:orientation="vertical"
     android:background="@color/background_dark"
     android:fitsSystemWindows="true">
-
     <!-- HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,20 +14,18 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp">
-
         <TextView
             android:id="@+id/btnBackHelp"
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:gravity="center"
-            android:text="&#x2039;"
+            android:text="‹"
             android:textSize="34sp"
             android:textColor="@color/accent_gold"
             android:contentDescription="Quay lại"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:focusable="true" />
-
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -38,22 +35,18 @@
             android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary_dark" />
-
     </LinearLayout>
-
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="true"
         android:scrollbars="none">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="20dp">
-
             <!-- INTRODUCTION -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -63,13 +56,11 @@
                 app:cardElevation="0dp"
                 app:strokeColor="@color/border_card"
                 app:strokeWidth="1dp">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="20dp">
-
                     <ImageView
                         android:layout_width="56dp"
                         android:layout_height="56dp"
@@ -77,7 +68,6 @@
                         android:background="@drawable/bg_profile_menu_icon"
                         android:src="@drawable/ic_profile_help"
                         android:importantForAccessibility="no" />
-
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -86,7 +76,6 @@
                         android:textSize="22sp"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary_card" />
-
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -95,11 +84,8 @@
                         android:textSize="14sp"
                         android:lineSpacingExtra="3dp"
                         android:textColor="@color/text_secondary_card" />
-
                 </LinearLayout>
-
             </com.google.android.material.card.MaterialCardView>
-
             <!-- FAQ -->
             <TextView
                 android:layout_width="match_parent"
@@ -110,30 +96,26 @@
                 android:textSize="19sp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary_dark" />
-
             <LinearLayout
                 android:id="@+id/layoutHelpQuestions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
-
             <!-- SUPPORT -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 app:cardBackgroundColor="@color/card_cream"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="18dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/border_card"
                 app:strokeWidth="1dp">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="18dp">
-
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -141,7 +123,6 @@
                         android:textSize="17sp"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary_card" />
-
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -150,7 +131,6 @@
                         android:textSize="14sp"
                         android:lineSpacingExtra="3dp"
                         android:textColor="@color/text_secondary_card" />
-
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnHelpMyShop"
                         android:layout_width="match_parent"
@@ -158,26 +138,24 @@
                         android:layout_marginTop="14dp"
                         android:text="Cửa hàng của tôi"
                         android:textAllCaps="false"
-                        android:textColor="@color/button_primary_text"
+                        android:textColor="@color/text_primary_card"
                         app:backgroundTint="@color/accent_gold"
-                        app:cornerRadius="12dp" />
-
+                        app:cornerRadius="12dp"
+                        android:minHeight="48dp" />
                 </LinearLayout>
-
             </com.google.android.material.card.MaterialCardView>
-
             <!-- APP VERSION -->
-            <TextView
+            <com.example.fixnear.core.ui.BrandTextView
                 android:id="@+id/tvHelpAppVersion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="26dp"
                 android:gravity="center"
                 android:text="FixNear"
-                android:textSize="14sp"
+                android:textSize="28sp"
                 android:textStyle="bold"
-                android:textColor="@color/accent_gold" />
-
+                android:textColor="@color/accent_gold"
+                android:fontFamily="sans-serif-medium" />
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -186,9 +164,6 @@
                 android:text="Ứng dụng dành cho kỹ thuật viên"
                 android:textSize="12sp"
                 android:textColor="@color/text_secondary_dark" />
-
         </LinearLayout>
-
     </ScrollView>
-
 </LinearLayout>

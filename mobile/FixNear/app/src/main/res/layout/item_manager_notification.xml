@@ -8,31 +8,34 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <!-- TIEU DE THONG BAO -->
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Thông báo"
-        android:textColor="#251A14"
+        android:textColor="@color/text_primary_card"
         android:textSize="16sp"
-        android:textStyle="bold"/>
+        android:textStyle="bold" />
 
+    <!-- NOI DUNG THONG BAO -->
     <TextView
         android:id="@+id/tvMessage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Nội dung thông báo"
-        android:textColor="#66442F"
-        android:textSize="14sp"/>
+        android:textColor="@color/accent_brown"
+        android:textSize="14sp" />
 
+    <!-- THOI GIAN NHAN -->
     <TextView
         android:id="@+id/tvTime"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Thời gian"
-        android:textColor="#A5652B"
-        android:textSize="12sp"/>
+        android:textColor="@color/accent_gold_dark"
+        android:textSize="12sp" />
 
 </LinearLayout>

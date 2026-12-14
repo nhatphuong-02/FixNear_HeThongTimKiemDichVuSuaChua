@@ -890,8 +890,6 @@ public class ManagerService : IManagerService
         if (link == null)
             return false;
 
-        if (await _db.WorkShifts.AnyAsync(s=>s.ShopId==shopId && s.TechnicianId==technicianId && !s.IsCancelled && s.EndUtc>DateTime.UtcNow))
-            throw new InvalidOperationException("Hãy xử lý các ca làm việc đang mở trước khi gỡ kỹ thuật viên.");
         if (await _db.WarrantyRequest.AnyAsync(w=>w.TechnicianId==technicianId&&w.Warranty.RepairRequest.ShopId==shopId&&w.Status>=2&&w.Status<=3))
             throw new InvalidOperationException("Còn bảo hành đang được giao cho kỹ thuật viên.");
         link.LeftAt = DateTime.UtcNow;
@@ -948,6 +946,39 @@ public class ManagerService : IManagerService
             {
                 r.RepairRequestId,
                 r.CustomerId,
+                CustomerName = r.Customer.User.FullName,
+                r.Shop.ShopName,
+                Address = r.Address == null ? null : new
+                {
+                    r.Address.AddressLine,
+                    WardName = r.Address.Ward.WardName,
+                    ProvinceName = r.Address.Province.ProvinceName
+                },
+                // Include workflow context so clients never have to guess names from IDs.
+                Schedules = r.RepairSchedule.Where(s => s.IsCurrent).Select(s => new
+                {
+                    s.RepairScheduleId,
+                    s.IsCurrent,
+                    s.TechnicianId,
+                    TechnicianName = s.Technician.User.FullName,
+                    s.StartTime,
+                    s.EndTime,
+                    s.Status,
+                    s.CustomerConfirmedAt
+                }).ToList(),
+                Quotes = r.Quote.OrderByDescending(q => q.CreatedAt).Select(q => new
+                {
+                    q.QuoteId,
+                    q.Status,
+                    q.IsSupplemental
+                }).ToList(),
+                Assignments = r.RepairAssignment.OrderByDescending(a => a.AssignedAt).Select(a => new
+                {
+                    a.RepairAssignmentId,
+                    a.TechnicianId,
+                    TechnicianName = a.Technician.User.FullName,
+                    a.AssignmentStatus
+                }).ToList(),
                 CustomerUserId = r.Customer.UserId,
                 r.ShopId,
                 r.AddressId,
@@ -1464,6 +1495,9 @@ public class ManagerService : IManagerService
                 s.RepairScheduleId,
                 s.RepairRequestId,
                 s.TechnicianId,
+                TechnicianName = s.Technician.User.FullName,
+                CustomerName = s.RepairRequest.Customer.User.FullName,
+                Description = s.RepairRequest.Description,
                 s.StartTime,
                 s.EndTime,
                 s.Status,
@@ -1620,16 +1654,7 @@ public class ManagerService : IManagerService
             };
         }
 
-        var dayStart = startUtc.AddHours(7).Date.AddHours(-7);
-        var dayEnd = endUtc.AddTicks(-1).AddHours(7).Date.AddDays(1).AddHours(-7);
-        if (await _db.WorkShifts.AnyAsync(s => s.TechnicianId == dto.TechnicianId && !s.IsCancelled && s.StartUtc < dayEnd && s.EndUtc > dayStart) &&
-            !await _db.WorkShifts.AnyAsync(s => s.TechnicianId == dto.TechnicianId && s.ShopId == shopId && !s.IsCancelled && s.StartUtc <= startUtc && s.EndUtc >= endUtc))
-            return new ManagerActionResult
-            {
-                StatusCode = 409,
-                Message = "Lịch hẹn phải nằm trong ca làm việc của kỹ thuật viên."
-            };
-
+        // Lịch chỉ phụ thuộc quyền làm việc và xung đột lịch hẹn, không phụ thuộc ca.
         var schedule = new RepairSchedule
         {
             RepairRequestId = dto.RepairRequestId,

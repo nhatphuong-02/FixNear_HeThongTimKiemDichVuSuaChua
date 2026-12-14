@@ -8,7 +8,9 @@
     android:background="@color/background_dark"
     android:fitsSystemWindows="true">
 
+    <!-- ========================= -->
     <!-- HEADER -->
+    <!-- ========================= -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="64dp"
@@ -21,7 +23,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:gravity="center"
-            android:text="&#x2039;"
+            android:text="‹"
             android:textSize="34sp"
             android:textColor="@color/accent_gold"
             android:background="?attr/selectableItemBackgroundBorderless"
@@ -41,12 +43,17 @@
 
     </LinearLayout>
 
+    <!-- ========================= -->
+    <!-- NỘI DUNG CHÍNH -->
+    <!-- ========================= -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- NOI DUNG CHINH -->
+        <!-- ========================= -->
+        <!-- PERSONAL INFO CONTENT -->
+        <!-- ========================= -->
         <ScrollView
             android:id="@+id/layoutPersonalInfoContent"
             android:layout_width="match_parent"
@@ -61,12 +68,14 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- THE THONG TIN TAI KHOAN -->
+                <!-- ========================= -->
+                <!-- THẺ THÔNG TIN TÀI KHOẢN -->
+                <!-- ========================= -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardBackgroundColor="@color/card_cream"
-                    app:cardCornerRadius="20dp"
+                    app:cardCornerRadius="18dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/border_card"
                     app:strokeWidth="1dp">
@@ -82,10 +91,11 @@
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="88dp"
                             android:layout_height="88dp"
-                            app:cardCornerRadius="44dp"
+                            app:cardCornerRadius="18dp"
                             app:cardBackgroundColor="@color/accent_gold"
                             app:cardElevation="0dp"
-                            app:strokeWidth="0dp">
+                            app:strokeWidth="1dp"
+                            app:strokeColor="@color/border_card">
 
                             <FrameLayout
                                 android:layout_width="match_parent"
@@ -110,7 +120,6 @@
                                     android:visibility="gone" />
 
                             </FrameLayout>
-
                         </com.google.android.material.card.MaterialCardView>
 
                         <TextView
@@ -128,10 +137,11 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:text="KỸ THUẬT VIÊN FIXNEAR"
+                            android:text=""
                             android:textSize="12sp"
                             android:textStyle="bold"
-                            android:textColor="@color/accent_brown" />
+                            android:textColor="@color/accent_brown"
+                            android:visibility="gone" />
 
                         <TextView
                             android:id="@+id/tvPersonalUserId"
@@ -151,10 +161,11 @@
                             android:textColor="@color/text_secondary_card" />
 
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- THONG TIN CO THE CHINH SUA -->
+                <!-- ========================= -->
+                <!-- THÔNG TIN CÓ THỂ CHỈNH SỬA -->
+                <!-- ========================= -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -180,7 +191,7 @@
                         android:orientation="vertical"
                         android:padding="18dp">
 
-                        <!-- HO VA TEN -->
+                        <!-- HỌ VÀ TÊN -->
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/tilPersonalFullName"
                             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -208,7 +219,7 @@
 
                         </com.google.android.material.textfield.TextInputLayout>
 
-                        <!-- NGAY SINH -->
+                        <!-- NGÀY SINH -->
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/tilPersonalDateOfBirth"
                             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -252,7 +263,7 @@
                             android:clickable="true"
                             android:focusable="true" />
 
-                        <!-- GIOI TINH -->
+                        <!-- GIỚI TÍNH -->
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -294,12 +305,12 @@
                                 android:textColor="@color/text_primary_card" />
 
                         </RadioGroup>
-
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- THONG TIN LIEN HE -->
+                <!-- ========================= -->
+                <!-- THÔNG TIN LIÊN HỆ -->
+                <!-- ========================= -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -374,10 +385,11 @@
                             android:textColor="@color/text_secondary_card" />
 
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- THONG TIN HE THONG -->
+                <!-- ========================= -->
+                <!-- THÔNG TIN HỆ THỐNG -->
+                <!-- ========================= -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -464,9 +476,9 @@
                             android:textColor="@color/text_primary_card" />
 
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- FOOTER -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -477,10 +489,11 @@
                     android:textColor="@color/text_secondary_dark" />
 
             </LinearLayout>
-
         </ScrollView>
 
-        <!-- TRANG THAI DANG TAI -->
+        <!-- ========================= -->
+        <!-- LOADING STATE -->
+        <!-- ========================= -->
         <LinearLayout
             android:id="@+id/layoutPersonalInfoLoading"
             android:layout_width="match_parent"
@@ -503,7 +516,9 @@
 
         </LinearLayout>
 
-        <!-- TRANG THAI LOI -->
+        <!-- ========================= -->
+        <!-- ERROR STATE -->
+        <!-- ========================= -->
         <LinearLayout
             android:id="@+id/layoutPersonalInfoError"
             android:layout_width="match_parent"
@@ -537,15 +552,17 @@
                 android:layout_marginTop="20dp"
                 android:text="Thử lại"
                 android:textAllCaps="false"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 app:backgroundTint="@color/accent_gold"
-                app:cornerRadius="12dp" />
+                app:cornerRadius="12dp"
+                android:minHeight="48dp" />
 
         </LinearLayout>
-
     </FrameLayout>
 
-    <!-- THANH LUU THAY DOI CO DINH -->
+    <!-- ========================= -->
+    <!-- THANH LƯU THAY ĐỔI CỐ ĐỊNH -->
+    <!-- ========================= -->
     <LinearLayout
         android:id="@+id/layoutPersonalInfoActions"
         android:layout_width="match_parent"
@@ -574,10 +591,11 @@
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 android:enabled="false"
                 app:backgroundTint="@color/accent_gold"
-                app:cornerRadius="14dp" />
+                app:cornerRadius="14dp"
+                android:minHeight="48dp" />
 
             <ProgressBar
                 android:id="@+id/progressSavePersonalInfo"
@@ -590,7 +608,6 @@
                 android:visibility="gone" />
 
         </LinearLayout>
-
     </LinearLayout>
 
 </LinearLayout>

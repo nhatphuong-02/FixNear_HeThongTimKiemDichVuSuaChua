@@ -24,5 +24,6 @@ public class RegisterAccountRequestDto
     [Required]
     [MinLength(8)]
     [MaxLength(128)]
+    [FixNear.Infrastructure.Validation.StrongPassword]
     public string Password { get; set; } = null!;
 }

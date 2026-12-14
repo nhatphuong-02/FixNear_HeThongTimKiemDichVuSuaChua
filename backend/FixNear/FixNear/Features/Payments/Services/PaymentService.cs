@@ -237,53 +237,6 @@ namespace FixNear.Features.Payments.Services
                 Data = response
             };
         }
-        // ============================================
-        // TECHNICIAN - XEM THANH TOAN THEO CONG VIEC
-        // ============================================
-
-        public async Task<GetPaymentResult>
-            GetByRepairRequestForTechnicianAsync(
-                int repairRequestId,
-                int userId)
-        {
-            // 1. Kiem tra du lieu dau vao
-            if (repairRequestId <= 0 || userId <= 0)
-            {
-                return new GetPaymentResult
-                {
-                    Status = GetPaymentStatus.NotFound
-                };
-            }
-
-            // 2. Tim thanh toan va kiem tra quyen Technician
-            var payment = await _context.Payment
-                .AsNoTracking()
-                .Include(p => p.Invoice)
-                .Include(p => p.PaymentTransaction)
-                .Where(p =>
-                    p.Invoice.RepairRequestId == repairRequestId &&
-                    _context.Set<FixNear.Domain.Models.Repairs.RepairAssignment>()
-                        .Any(a =>
-                            a.RepairRequestId == p.Invoice.RepairRequestId &&
-                            a.Technician.UserId == userId &&
-                            a.AssignmentStatus == 2))
-                .FirstOrDefaultAsync();
-
-            // 3. Khong tim thay hoac khong co quyen
-            if (payment == null)
-            {
-                return new GetPaymentResult
-                {
-                    Status = GetPaymentStatus.NotFound
-                };
-            }
-
-            // 4. Chuyen du lieu sang DTO hien co
-            var response = new PaymentResponseDto
-            {
-                PaymentId = payment.PaymentId,
-                InvoiceId = payment.InvoiceId,
-                InvoiceNumber = payment.Invoice.InvoiceNumber,
 
 
         // Manager confirmation of cash or bank transfer.

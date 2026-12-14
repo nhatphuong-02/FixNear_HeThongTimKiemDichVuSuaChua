@@ -5,10 +5,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#151210"
+    android:background="@color/background_dark"
     android:fitsSystemWindows="true">
 
-    <!-- HEADER -->
+    <!-- ==================== HEADER ==================== -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="64dp"
@@ -16,6 +16,7 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="20dp">
 
+        <!-- BACK BUTTON -->
         <TextView
             android:id="@+id/btnBack"
             android:layout_width="44dp"
@@ -23,33 +24,38 @@
             android:background="@drawable/fixnear_role_card"
             android:gravity="center"
             android:text="‹"
-            android:textColor="#FFF4EA"
+            android:textColor="@color/text_primary_dark"
             android:textSize="30sp"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true" />
 
-        <TextView
+        <!-- BRAND LOGO -->
+        <com.example.fixnear.core.ui.BrandTextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
             android:text="FixNear"
-            android:textColor="#D8975B"
-            android:textSize="21sp"
-            android:textStyle="bold"/>
+            android:textColor="@color/accent_gold"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium" />
 
+        <!-- HEADER SPACER -->
         <View
             android:layout_width="44dp"
-            android:layout_height="1dp"/>
+            android:layout_height="1dp" />
+
     </LinearLayout>
 
-    <!-- CONTENT -->
+    <!-- ==================== CONTENT ==================== -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
+        <!-- REQUEST TITLE -->
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="match_parent"
@@ -57,10 +63,11 @@
             android:layout_marginHorizontal="20dp"
             android:layout_marginTop="14dp"
             android:text="Yêu cầu #"
-            android:textColor="#FFF4EA"
+            android:textColor="@color/text_primary_dark"
             android:textSize="24sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
 
+        <!-- REQUEST STATUS -->
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="match_parent"
@@ -68,9 +75,10 @@
             android:layout_marginHorizontal="20dp"
             android:layout_marginTop="8dp"
             android:text="Trạng thái: Đang tải..."
-            android:textColor="#D8975B"
-            android:textSize="13sp"/>
+            android:textColor="@color/accent_gold"
+            android:textSize="13sp" />
 
+        <!-- LOADING INDICATOR -->
         <ProgressBar
             android:id="@+id/progressLoading"
             style="?android:attr/progressBarStyleHorizontal"
@@ -78,8 +86,9 @@
             android:layout_height="3dp"
             android:layout_marginTop="12dp"
             android:indeterminate="true"
-            android:visibility="gone"/>
+            android:visibility="gone" />
 
+        <!-- CONTENT STATE: LOADING / ERROR / EMPTY -->
         <TextView
             android:id="@+id/tvState"
             android:layout_width="match_parent"
@@ -87,9 +96,10 @@
             android:layout_marginHorizontal="20dp"
             android:layout_marginTop="12dp"
             android:text="Đang tải yêu cầu..."
-            android:textColor="#C7B9AF"
-            android:textSize="13sp"/>
+            android:textColor="@color/text_hint_dark"
+            android:textSize="13sp" />
 
+        <!-- SCROLLABLE REQUEST DETAILS -->
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -105,7 +115,7 @@
                 android:paddingTop="16dp"
                 android:paddingBottom="24dp">
 
-                <!-- DETAIL CARD -->
+                <!-- ==================== DETAIL CARD ==================== -->
                 <LinearLayout
                     android:id="@+id/detailCard"
                     android:layout_width="match_parent"
@@ -119,62 +129,68 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Thông tin yêu cầu"
-                        android:textColor="#251A14"
+                        android:textColor="@color/text_primary_card"
                         android:textSize="17sp"
-                        android:textStyle="bold"/>
+                        android:textStyle="bold" />
 
+                    <!-- CUSTOMER INFORMATION -->
                     <TextView
                         android:id="@+id/tvCustomer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="18dp"
                         android:text="Khách hàng:"
-                        android:textColor="#251A14"
-                        android:textSize="14sp"/>
+                        android:textColor="@color/text_primary_card"
+                        android:textSize="14sp" />
 
+                    <!-- REPAIR DESCRIPTION -->
                     <TextView
                         android:id="@+id/tvDescription"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
                         android:text="Mô tả:"
-                        android:textColor="#66442F"
-                        android:textSize="14sp"/>
+                        android:textColor="@color/accent_brown"
+                        android:textSize="14sp" />
 
+                    <!-- REPAIR METHOD -->
                     <TextView
                         android:id="@+id/tvRepairMethod"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
                         android:text="Phương thức sửa chữa:"
-                        android:textColor="#66442F"
-                        android:textSize="14sp"/>
+                        android:textColor="@color/accent_brown"
+                        android:textSize="14sp" />
 
+                    <!-- CREATION DATE -->
                     <TextView
                         android:id="@+id/tvCreatedAt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
                         android:text="Ngày tạo:"
-                        android:textColor="#8B7160"
-                        android:textSize="12sp"/>
+                        android:textColor="@color/text_secondary_card"
+                        android:textSize="12sp" />
 
-                    <!-- Giữ ID để code cũ không lỗi,
-                         nhưng không hiện JSON debug -->
+                    <!-- LEGACY ID: KEEP FOR OLD CODE COMPATIBILITY -->
+                    <!-- Không hiển thị JSON debug -->
                     <TextView
                         android:id="@+id/tvExtra"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:visibility="gone"
-                        android:textColor="#66442F"/>
+                        android:textColor="@color/accent_brown" />
 
                 </LinearLayout>
 
             </LinearLayout>
+
         </ScrollView>
+
     </LinearLayout>
 
-    <!-- BOTTOM ACTIONS -->
+    <!-- ==================== BOTTOM ACTIONS ==================== -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -190,6 +206,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
+            <!-- REJECT REQUEST -->
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnReject"
                 android:layout_width="0dp"
@@ -199,15 +216,17 @@
                 android:backgroundTint="@null"
                 android:text="Từ chối"
                 android:textAllCaps="false"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:visibility="gone"/>
+                android:visibility="gone"
+                android:minHeight="48dp" />
 
             <View
                 android:layout_width="12dp"
-                android:layout_height="1dp"/>
+                android:layout_height="1dp" />
 
+            <!-- ACCEPT REQUEST -->
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnAccept"
                 android:layout_width="0dp"
@@ -220,7 +239,8 @@
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:visibility="gone"/>
+                android:visibility="gone"
+                android:minHeight="48dp" />
 
         </LinearLayout>
 
@@ -237,7 +257,9 @@
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:visibility="gone"/>
+            android:visibility="gone"
+            android:minHeight="48dp" />
 
     </LinearLayout>
+
 </LinearLayout>

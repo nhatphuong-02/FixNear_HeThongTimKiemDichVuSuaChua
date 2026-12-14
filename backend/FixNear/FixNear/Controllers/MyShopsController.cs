@@ -94,14 +94,8 @@ public class MyShopsController(IShopService shops, ITechnicianService technician
     }
 
     [HttpGet, Authorize(Roles = "2,3")]
-    public async Task<IActionResult> Shifts(int? shopId, int? technicianId)
-    {
-        var choices = User.IsInRole("2") ? await Choices() : new List<ShopManagementChoice>();
-        var shop = shopId.HasValue ? choices.FirstOrDefault(s => s.Id == shopId) : choices.FirstOrDefault();
-        if (User.IsInRole("2") && shopId.HasValue && shop is null) return NotFound();
-        ViewBag.TechnicianId = technicianId;
-        return View(new ShopManagementPage(choices, shop));
-    }
+    public IActionResult Shifts(int? shopId, int? technicianId)
+        => RedirectToAction("Index", "ScheduleWeb", new { shopId });
 
     [HttpGet, Authorize(Roles = "3")]
     public IActionResult Invitations(int? id) => View(model: id);

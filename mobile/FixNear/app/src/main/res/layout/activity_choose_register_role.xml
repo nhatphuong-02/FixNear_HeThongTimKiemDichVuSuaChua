@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#151210"
+    android:background="@color/background_dark"
     android:fillViewport="true"
     android:fitsSystemWindows="true">
 
@@ -12,7 +13,7 @@
         android:orientation="vertical"
         android:padding="22dp">
 
-
+        <!-- ==================== BACK BUTTON ==================== -->
         <TextView
             android:id="@+id/btnBack"
             android:layout_width="wrap_content"
@@ -28,35 +29,40 @@
             android:background="@drawable/fixnear_role_card"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Quay lại"/>
+            android:contentDescription="Quay lại" />
 
-        <TextView
+        <!-- ==================== BRAND ==================== -->
+        <com.example.fixnear.core.ui.BrandTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="FixNear"
-            android:textColor="#D8975B"
+            android:textColor="@color/accent_gold"
             android:textSize="28sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium" />
 
+        <!-- ==================== PAGE TITLE ==================== -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="30dp"
             android:text="Đăng ký với tư cách"
-            android:textColor="#FFF4EA"
+            android:textColor="@color/text_primary_dark"
             android:textSize="26sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
 
+        <!-- PAGE DESCRIPTION -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:layout_marginBottom="25dp"
             android:text="Chọn loại tài khoản phù hợp để bắt đầu cùng FixNear."
-            android:textColor="#C7B9AF"
-            android:textSize="14sp"/>
+            android:textColor="@color/text_hint_dark"
+            android:textSize="14sp" />
 
+        <!-- ==================== CUSTOMER ROLE ==================== -->
         <LinearLayout
             android:id="@+id/btnCustomer"
             android:layout_width="match_parent"
@@ -68,6 +74,7 @@
             android:clickable="true"
             android:focusable="true">
 
+            <!-- ROLE NUMBER -->
             <TextView
                 android:layout_width="54dp"
                 android:layout_height="54dp"
@@ -75,8 +82,9 @@
                 android:text="01"
                 android:textSize="22sp"
                 android:textStyle="bold"
-                android:textColor="#D8975B"/>
+                android:textColor="@color/accent_gold" />
 
+            <!-- ROLE INFORMATION -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -87,9 +95,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Khách hàng"
-                    android:textColor="#FFF4EA"
+                    android:textColor="@color/text_primary_dark"
                     android:textSize="18sp"
-                    android:textStyle="bold"/>
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -97,17 +105,21 @@
                     android:layout_marginTop="5dp"
                     android:text="Tìm và đặt dịch vụ sửa chữa"
                     android:textColor="#BBAA9E"
-                    android:textSize="13sp"/>
+                    android:textSize="13sp" />
+
             </LinearLayout>
 
+            <!-- NAVIGATION ARROW -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="›"
-                android:textColor="#D8975B"
-                android:textSize="30sp"/>
+                android:textColor="@color/accent_gold"
+                android:textSize="30sp" />
+
         </LinearLayout>
 
+        <!-- ==================== SHOP ROLE ==================== -->
         <LinearLayout
             android:id="@+id/btnShop"
             android:layout_width="match_parent"
@@ -120,6 +132,7 @@
             android:clickable="true"
             android:focusable="true">
 
+            <!-- ROLE NUMBER -->
             <TextView
                 android:layout_width="54dp"
                 android:layout_height="54dp"
@@ -127,8 +140,9 @@
                 android:text="02"
                 android:textSize="22sp"
                 android:textStyle="bold"
-                android:textColor="#D8975B"/>
+                android:textColor="@color/accent_gold" />
 
+            <!-- ROLE INFORMATION -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -139,9 +153,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Cửa hàng"
-                    android:textColor="#FFF4EA"
+                    android:textColor="@color/text_primary_dark"
                     android:textSize="18sp"
-                    android:textStyle="bold"/>
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -149,17 +163,21 @@
                     android:layout_marginTop="5dp"
                     android:text="Quản lý cửa hàng và dịch vụ"
                     android:textColor="#BBAA9E"
-                    android:textSize="13sp"/>
+                    android:textSize="13sp" />
+
             </LinearLayout>
 
+            <!-- NAVIGATION ARROW -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="›"
-                android:textColor="#D8975B"
-                android:textSize="30sp"/>
+                android:textColor="@color/accent_gold"
+                android:textSize="30sp" />
+
         </LinearLayout>
 
+        <!-- ==================== TECHNICIAN ROLE ==================== -->
         <LinearLayout
             android:id="@+id/btnTechnician"
             android:layout_width="match_parent"
@@ -172,6 +190,7 @@
             android:clickable="true"
             android:focusable="true">
 
+            <!-- ROLE NUMBER -->
             <TextView
                 android:layout_width="54dp"
                 android:layout_height="54dp"
@@ -179,8 +198,9 @@
                 android:text="03"
                 android:textSize="22sp"
                 android:textStyle="bold"
-                android:textColor="#D8975B"/>
+                android:textColor="@color/accent_gold" />
 
+            <!-- ROLE INFORMATION -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -191,9 +211,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Kỹ thuật viên"
-                    android:textColor="#FFF4EA"
+                    android:textColor="@color/text_primary_dark"
                     android:textSize="18sp"
-                    android:textStyle="bold"/>
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -201,15 +221,18 @@
                     android:layout_marginTop="5dp"
                     android:text="Nhận việc và thực hiện sửa chữa"
                     android:textColor="#BBAA9E"
-                    android:textSize="13sp"/>
+                    android:textSize="13sp" />
+
             </LinearLayout>
 
+            <!-- NAVIGATION ARROW -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="›"
-                android:textColor="#D8975B"
-                android:textSize="30sp"/>
+                android:textColor="@color/accent_gold"
+                android:textSize="30sp" />
+
         </LinearLayout>
 
     </LinearLayout>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -15,18 +16,19 @@
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <!-- Tên ứng dụng -->
-        <TextView
+        <!-- TEN UNG DUNG -->
+        <com.example.fixnear.core.ui.BrandTextView
             android:id="@+id/tvHeaderAppName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="FixNear"
             android:textColor="@color/accent_gold"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium" />
 
-        <!-- Nhãn vai trò -->
+        <!-- NHAN VAI TRO -->
         <TextView
             android:id="@+id/tvHeaderRole"
             android:layout_width="wrap_content"
@@ -36,11 +38,12 @@
             android:paddingEnd="12dp"
             android:paddingTop="7dp"
             android:paddingBottom="7dp"
-            android:text="KỸ THUẬT VIÊN"
+            android:text=""
             android:textColor="@color/accent_gold"
             android:textSize="11sp"
             android:textStyle="bold"
-            android:letterSpacing="0.06" />
+            android:letterSpacing="0.06"
+            android:visibility="gone" />
 
     </LinearLayout>
 
@@ -50,7 +53,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:text="Xin chào, Tiến!"
         android:textColor="@color/text_primary_dark"
         android:textSize="26sp"
         android:textStyle="bold" />
@@ -61,7 +63,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="Chúc bạn có một ngày làm việc hiệu quả."
         android:textColor="@color/text_secondary_dark"
         android:textSize="14sp"
         android:lineSpacingExtra="2dp" />

@@ -8,7 +8,7 @@
     android:background="#302925"
     android:paddingStart="14dp"
     android:paddingEnd="14dp"
-    android:textColor="#FFF8F1"
+    android:textColor="@color/card_cream"
     android:textSize="14sp"
     android:singleLine="true"
-    android:ellipsize="end"/>
+    android:ellipsize="end" />

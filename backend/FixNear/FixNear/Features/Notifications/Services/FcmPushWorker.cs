@@ -86,13 +86,9 @@ public sealed class FcmPushWorker(
         // Đọc thông tin xác thực của Firebase Service Account.
         // Private Key cần được lưu trong cấu hình bảo mật,
         // không đưa trực tiếp vào mã nguồn.
-        var email = config["Push:ClientEmail"]
-            ?? throw new InvalidOperationException(
-                "Push credentials missing");
-
-        var pem = config["Push:PrivateKey"]
-            ?? throw new InvalidOperationException(
-                "Push credentials missing");
+        var credentials = FcmCredentials.Load(config);
+        var email = credentials.ClientEmail;
+        var pem = credentials.PrivateKey;
 
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
@@ -205,9 +201,7 @@ public sealed class FcmPushWorker(
             return;
 
         // Lấy Firebase Project ID từ cấu hình.
-        var project = config["Push:ProjectId"]
-            ?? throw new InvalidOperationException(
-                "Push project missing");
+        var project = FcmCredentials.Load(config).ProjectId;
 
         // Kiểm tra Project ID trước khi đưa vào URL của Firebase API.
         if (project.Length > 100 ||
@@ -314,19 +308,7 @@ public sealed class FcmPushWorker(
 
                     // Nội dung Push Notification chỉ chứa thông báo chung.
                     // Không đưa dữ liệu nghiệp vụ nhạy cảm lên màn hình khóa.
-                    request.Content = JsonContent.Create(new
-                    {
-                        message = new
-                        {
-                            token = device.Token,
-
-                            notification = new
-                            {
-                                title = "FixNear",
-                                body = "Bạn có thông báo mới."
-                            }
-                        }
-                    });
+                    request.Content = JsonContent.Create(FcmMessagePayload.Create(device.Token, row.UserId, row.UserNotificationId));
 
                     using var response = await clients
                         .CreateClient("fcm")

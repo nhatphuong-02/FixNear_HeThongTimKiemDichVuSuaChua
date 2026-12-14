@@ -527,8 +527,6 @@ public class ShopService : IShopService
                 "Không tìm thấy kỹ thuật viên đang hợp tác với Shop.");
 
         var now = DateTime.UtcNow;
-        if (await _context.WorkShifts.AnyAsync(s=>s.ShopId==shopId && s.TechnicianId==technicianShop.TechnicianId && !s.IsCancelled && s.EndUtc>now))
-            throw new InvalidOperationException("Hãy xử lý các ca làm việc đang mở trước khi gỡ kỹ thuật viên.");
 
         if (await _context.WarrantyRequest.AnyAsync(w=>w.TechnicianId==technicianShop.TechnicianId&&w.Warranty.RepairRequest.ShopId==shopId&&w.Status>=2&&w.Status<=3))
             throw new InvalidOperationException("Còn bảo hành đang được giao cho kỹ thuật viên.");

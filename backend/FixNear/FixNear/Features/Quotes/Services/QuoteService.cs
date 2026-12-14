@@ -411,7 +411,9 @@ public sealed class QuoteService : IQuoteService
         var query = _db.Quote
             .AsNoTracking()
             .AsSplitQuery()
-            .Include(q => q.QuoteDetail)
+            .Include(q => q.QuoteDetail).ThenInclude(d => d.ServiceRef)
+            .Include(q => q.QuoteDetail).ThenInclude(d => d.RepairItemRef)
+            .Include(q => q.QuoteDetail).ThenInclude(d => d.RepairPartRef)
             .Include(q => q.RepairRequest)
             .Include(q => q.QuoteHistory)
             .Where(q => q.QuoteId == quoteId);
@@ -469,6 +471,7 @@ public sealed class QuoteService : IQuoteService
                     ServiceRefId = d.ServiceRefId,
                     RepairItemRefId = d.RepairItemRefId,
                     RepairPartRefId = d.RepairPartRefId,
+                    ItemName = d.ServiceRef != null ? d.ServiceRef.ServiceName : d.RepairItemRef != null ? d.RepairItemRef.ItemName : d.RepairPartRef != null ? d.RepairPartRef.PartName : d.Description,
                     Description = d.Description,
                     Quantity = d.Quantity,
                     UnitPrice = d.UnitPrice,

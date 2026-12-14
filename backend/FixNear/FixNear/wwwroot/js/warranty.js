@@ -431,7 +431,7 @@
                     const start = field(form, 'Bắt đầu (giờ Việt Nam)', 'start', 'datetime-local');
                     const end = field(form, 'Kết thúc (giờ Việt Nam)', 'end', 'datetime-local');
                     start.addEventListener('change', () => { if (start.value) { const finish = new Date(start.value + ':00+07:00'); finish.setTime(finish.getTime() + 60 * 60 * 1000); end.value = new Date(finish.getTime() + 7 * 3600000).toISOString().slice(0,16); end.min = start.value; } });
-                    form.append(el('p','small','Chọn khung giờ phù hợp. Nếu ngày này có ca làm việc, lịch phải nằm trong ca của kỹ thuật viên.'));
+                    form.append(el('p','small','Chọn khung giờ phù hợp, không trùng lịch sửa chữa hoặc bảo hành khác.'));
                 }, fd => {
                     const startTime = fd.get('start') + ':00+07:00';
                     const endTime = fd.get('end') + ':00+07:00';

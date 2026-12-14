@@ -17,18 +17,18 @@
         android:paddingHorizontal="20dp"
         android:background="@color/background_dark">
 
-        <TextView
+        <com.example.fixnear.core.ui.BrandTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="FixNear"
             android:textSize="28sp"
             android:textStyle="bold"
-            android:fontFamily="sans-serif-black"
+            android:fontFamily="sans-serif-medium"
             android:textColor="@color/accent_gold" />
 
     </LinearLayout>
 
-    <!-- NOI DUNG HO SO -->
+    <!-- NỘI DUNG HỒ SƠ -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -44,12 +44,12 @@
             android:paddingTop="12dp"
             android:paddingBottom="28dp">
 
-            <!-- THE HO SO KY THUAT VIEN -->
+            <!-- THẺ HỒ SƠ KỸ THUẬT VIÊN -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/card_cream"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="18dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/border_card"
                 app:strokeWidth="1dp">
@@ -65,10 +65,11 @@
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="72dp"
                         android:layout_height="72dp"
-                        app:cardCornerRadius="36dp"
+                        app:cardCornerRadius="18dp"
                         app:cardBackgroundColor="@color/accent_gold"
                         app:cardElevation="0dp"
-                        app:strokeWidth="0dp">
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/border_card">
 
                         <TextView
                             android:id="@+id/tvAvatarInitial"
@@ -102,10 +103,11 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
-                            android:text="KỸ THUẬT VIÊN FIXNEAR"
+                            android:text=""
                             android:textSize="10sp"
                             android:textStyle="bold"
-                            android:textColor="@color/accent_brown" />
+                            android:textColor="@color/accent_brown"
+                            android:visibility="gone" />
 
                         <TextView
                             android:id="@+id/tvUserId"
@@ -130,10 +132,7 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- =========================== -->
-            <!-- NHOM 1 - HO SO CA NHAN -->
-            <!-- =========================== -->
-
+            <!-- NHÓM 1 - HỒ SƠ CÁ NHÂN -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -144,7 +143,7 @@
                 android:textStyle="bold"
                 android:textColor="@color/text_primary_dark" />
 
-            <!-- THONG TIN CA NHAN -->
+            <!-- THÔNG TIN CÁ NHÂN -->
             <LinearLayout
                 android:id="@+id/btnPersonalInformation"
                 android:layout_width="match_parent"
@@ -199,7 +198,7 @@
 
             </LinearLayout>
 
-            <!-- HO SO CHUYEN MON -->
+            <!-- HỒ SƠ CHUYÊN MÔN -->
             <LinearLayout
                 android:id="@+id/btnProfessionalProfile"
                 android:layout_width="match_parent"
@@ -254,10 +253,7 @@
 
             </LinearLayout>
 
-            <!-- =========================== -->
-            <!-- NHOM 2 - CONG VIEC VA KET NOI -->
-            <!-- =========================== -->
-
+            <!-- NHÓM 2 - CÔNG VIỆC VÀ KẾT NỐI -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -268,7 +264,7 @@
                 android:textStyle="bold"
                 android:textColor="@color/text_primary_dark" />
 
-            <!-- CUA HANG CUA TOI -->
+            <!-- CỬA HÀNG CỦA TÔI -->
             <LinearLayout
                 android:id="@+id/btnMyShop"
                 android:layout_width="match_parent"
@@ -322,7 +318,7 @@
 
             </LinearLayout>
 
-            <!-- LOI MOI HOP TAC -->
+            <!-- LỜI MỜI HỢP TÁC -->
             <LinearLayout
                 android:id="@+id/btnShopInvitations"
                 android:layout_width="match_parent"
@@ -377,7 +373,7 @@
 
             </LinearLayout>
 
-            <!-- TIN NHAN -->
+            <!-- TIN NHẮN -->
             <LinearLayout
                 android:id="@+id/btnMessages"
                 android:layout_width="match_parent"
@@ -391,11 +387,13 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <com.google.android.material.tabs.TabItem
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:icon="@drawable/ic_profile_calendar"
-                    android:text="Lịch làm việc" />
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:padding="10dp"
+                    android:background="@drawable/bg_profile_menu_icon"
+                    android:src="@drawable/ic_profile_calendar"
+                    android:importantForAccessibility="no" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -430,7 +428,7 @@
 
             </LinearLayout>
 
-            <!-- LICH LAM VIEC -->
+            <!-- LỊCH LÀM VIỆC -->
             <LinearLayout
                 android:id="@+id/btnWorkSchedule"
                 android:layout_width="match_parent"
@@ -485,10 +483,7 @@
 
             </LinearLayout>
 
-            <!-- =========================== -->
-            <!-- NHOM 3 - CAI DAT VA HO TRO -->
-            <!-- =========================== -->
-
+            <!-- NHÓM 3 - CÀI ĐẶT VÀ HỖ TRỢ -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -499,7 +494,7 @@
                 android:textStyle="bold"
                 android:textColor="@color/text_primary_dark" />
 
-            <!-- BAO MAT TAI KHOAN -->
+            <!-- BẢO MẬT TÀI KHOẢN -->
             <LinearLayout
                 android:id="@+id/btnAccountSecurity"
                 android:layout_width="match_parent"
@@ -553,7 +548,7 @@
 
             </LinearLayout>
 
-            <!-- HO TRO VA TRO GIUP -->
+            <!-- HỖ TRỢ VÀ TRỢ GIÚP -->
             <LinearLayout
                 android:id="@+id/btnHelpSupport"
                 android:layout_width="match_parent"
@@ -608,7 +603,7 @@
 
             </LinearLayout>
 
-            <!-- DANG XUAT -->
+            <!-- ĐĂNG XUẤT -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLogout"
                 android:layout_width="match_parent"
@@ -618,9 +613,10 @@
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 app:backgroundTint="@color/accent_gold"
-                app:cornerRadius="14dp" />
+                app:cornerRadius="14dp"
+                android:minHeight="48dp" />
 
             <!-- FOOTER -->
             <TextView
@@ -636,14 +632,14 @@
 
     </ScrollView>
 
-    <!-- DUONG PHAN CACH -->
+    <!-- ĐƯỜNG PHÂN CÁCH -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/accent_gold"
         android:alpha="0.25" />
 
-    <!-- THANH DIEU HUONG CO DINH -->
+    <!-- THANH ĐIỀU HƯỚNG CỐ ĐỊNH -->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabAccountSection"
         android:layout_width="match_parent"
@@ -679,7 +675,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:icon="@drawable/ic_profile_calendar"
-            android:text="Lịch làm việc" /> />
+            android:text="Lịch làm việc" />
 
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
