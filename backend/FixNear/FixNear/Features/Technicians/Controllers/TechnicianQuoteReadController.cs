@@ -1,94 +1,31 @@
-﻿using System.Security.Claims;
-using FixNear.Infrastructure.Persistence;
-using FixNear.Domain.Enums;
-using FixNear.Enums;
+using System.Security.Claims;
+using FixNear.Features.Technicians.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace FixNear.Features.Technicians.Controllers;
 
 [ApiController]
 [Authorize(Roles = "3")]
-[Route("api/technician/repairs")]
-public sealed class TechnicianQuoteReadController(
-    FixNearDbContext db) : ControllerBase
+[Route("api/technician/repairs/{repairRequestId:int}/quotes")]
+public sealed class TechnicianQuoteReadController(ITechnicianRepairService service) : ControllerBase
 {
-    [HttpGet("{repairRequestId:int}/quotes")]
-    public async Task<IActionResult> GetQuotes(
-        int repairRequestId)
+    [HttpGet]
+    public async Task<IActionResult> Get(int repairRequestId)
     {
-        if (repairRequestId <= 0)
-            return BadRequest(new
-            {
-                message = "Mã yêu cầu không hợp lệ."
-            });
-
-        if (!int.TryParse(
-            User.FindFirstValue(
-                ClaimTypes.NameIdentifier),
-            out var userId))
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Unauthorized();
+        if (repairRequestId <= 0) return BadRequest(new { message = "Yêu cầu không hợp lệ." });
+        try
         {
-            return Unauthorized();
+            return Ok(await service.GetQuotesAsync(userId, repairRequestId));
         }
-
-        var assignment = await db.RepairAssignment
-            .AsNoTracking()
-            .Where(a =>
-                a.RepairRequestId == repairRequestId &&
-                a.Technician.UserId == userId &&
-                a.AssignmentStatus ==
-                    (int)RepairAssignmentStatus.Accepted &&
-                a.Technician.User.Status == 1 &&
-                a.Technician.TechnicianStatus == 1)
-            .OrderByDescending(a =>
-                a.RepairAssignmentId)
-            .Select(a => new
-            {
-                a.TechnicianId,
-                a.RepairRequest.ShopId
-            })
-            .FirstOrDefaultAsync();
-
-        if (assignment == null)
+        catch (KeyNotFoundException error)
         {
-            return NotFound(new
-            {
-                message = "Không tìm thấy công việc đã nhận."
-            });
+            return NotFound(new { message = error.Message });
         }
-
-        var isActiveMember = await db.TechnicianShop
-            .AnyAsync(ts =>
-                ts.ShopId == assignment.ShopId &&
-                ts.TechnicianId ==
-                    assignment.TechnicianId &&
-                ts.Status == TechnicianShopStatus.Active &&
-                ts.LeftAt == null);
-
-        if (!isActiveMember)
-            return Forbid();
-
-        var quotes = await db.Quote
-            .AsNoTracking()
-            .Where(q =>
-                q.RepairRequestId == repairRequestId &&
-                q.TechnicianId == assignment.TechnicianId)
-            .OrderByDescending(q => q.QuoteId)
-            .Select(q => new
-            {
-                q.QuoteId,
-                q.RepairRequestId,
-                q.Status,
-                q.CustomerResponse,
-                q.IsSupplemental
-            })
-            .ToListAsync();
-
-        return Ok(new
+        catch (UnauthorizedAccessException error)
         {
-            message = "Lấy danh sách báo giá thành công.",
-            data = quotes
-        });
+            return StatusCode(403, new { message = error.Message });
+        }
     }
 }

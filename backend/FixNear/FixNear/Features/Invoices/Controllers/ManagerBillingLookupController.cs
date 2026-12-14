@@ -42,6 +42,8 @@ public sealed class ManagerBillingLookupController(FixNearDbContext db) : Contro
                 i.InvoiceId,
                 i.InvoiceNumber,
                 i.TotalAmount,
+                i.TravelFee,
+                i.PlatformFee,
                 i.Status,
                 i.IssuedAt,
                 i.PaidAt,

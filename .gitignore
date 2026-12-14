@@ -80,6 +80,7 @@ output-metadata.json
 
 # Package files
 *.jar
+!mobile/FixNear/gradle/wrapper/gradle-wrapper.jar
 *.war
 *.ear
 
@@ -126,6 +127,10 @@ packages/
 project.lock.json
 project.fragment.lock.json
 artifacts/
+.artifacts/
+google-services.json
+*firebase-adminsdk*.json
+*service-account*.json
 
 # ASP.NET generated files
 wwwroot/lib/

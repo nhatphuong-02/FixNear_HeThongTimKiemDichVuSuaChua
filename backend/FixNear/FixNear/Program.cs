@@ -31,6 +31,7 @@ builder.Services.AddControllersWithViews(o => o.Filters.AddService<FixNear.Featu
 builder.Services.AddSignalR();
 builder.Services.AddHttpClient("fcm", c => c.Timeout=TimeSpan.FromSeconds(20));
 builder.Services.AddHostedService<FcmPushWorker>();
+builder.Services.AddHostedService<OverdueScheduleWorker>();
 
 builder.Services.AddScoped<FixNear.Features.Partners.Services.PartnerWorkflowService>();
 builder.Services.AddRateLimiter(options => { options.RejectionStatusCode = 429;

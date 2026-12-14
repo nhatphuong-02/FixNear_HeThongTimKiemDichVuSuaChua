@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background_dark"
+    android:fitsSystemWindows="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp">
+        <com.example.fixnear.core.ui.BrandTextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="FixNear"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:textColor="@color/accent_gold"
+            android:fontFamily="sans-serif-medium" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_secondary_dark"  android:visibility="gone"/>
+    </LinearLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="24dp">
+            <TextView
+                style="@style/FnHeadline"
+                android:text="Không gian chủ cửa hàng"
+                android:layout_marginTop="12dp" />
+            <TextView
+                style="@style/FnBody"
+                android:text="Theo dõi cửa hàng, hồ sơ xác minh và các yêu cầu sở hữu."
+                android:layout_marginTop="8dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_action_surface"
+                android:padding="20dp"
+                android:layout_marginTop="24dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Phát triển cửa hàng của bạn"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_primary_card" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Đăng ký cửa hàng mới và hoàn thiện hồ sơ để được xác minh."
+                    android:textSize="14sp"
+                    android:textColor="@color/text_secondary_card"
+                    android:lineSpacingExtra="4dp"
+                    android:layout_marginTop="8dp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPartnerCreate"
+                    style="@style/FnAction"
+                    android:text="Đăng ký cửa hàng mới"
+                    android:layout_marginTop="12dp"
+                    android:minHeight="48dp"
+                    android:textAllCaps="false" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/partnerContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/partnerNavigation"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="@color/input_background"
+        app:tabMode="fixed"
+        app:tabIndicatorGravity="top"
+        app:tabIndicatorColor="@color/accent_gold"
+        app:tabIconTint="@color/technician_nav_icon"
+        app:tabTextColor="@color/text_secondary_dark"
+        app:tabSelectedTextColor="@color/accent_gold">
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cửa hàng"
+            android:icon="@drawable/ic_profile_shop" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Yêu cầu"
+            android:icon="@drawable/ic_profile_invitation" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Vận hành"
+            android:icon="@drawable/ic_tech_work" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tài khoản"
+            android:icon="@drawable/ic_tech_account" />
+    </com.google.android.material.tabs.TabLayout>
+</LinearLayout>

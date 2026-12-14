@@ -18,14 +18,6 @@ public class TechnicianProfileResponseDto
 
     public bool? Gender { get; set; }
 
-    public int Status { get; set; }
-
-    public DateTime CreatedAt { get; set; }
-
-    public DateTime? UpdatedAt { get; set; }
-
-    public DateTime? LastLoginAt { get; set; }
-
     public int? ExperienceYears { get; set; }
 
     public string? Introduction { get; set; }

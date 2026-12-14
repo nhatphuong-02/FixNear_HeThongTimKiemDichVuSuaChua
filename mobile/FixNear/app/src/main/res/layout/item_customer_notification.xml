@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
@@ -29,7 +30,7 @@
             android:layout_marginStart="8dp"
             android:background="@drawable/fixnear_pill_gold"
             android:padding="7dp"
-            android:textColor="#66442F"
+            android:textColor="@color/accent_brown"
             android:textSize="11sp" />
     </LinearLayout>
     <TextView
@@ -37,7 +38,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="9dp"
-        android:textColor="#66442F"
+        android:textColor="@color/accent_brown"
         android:textSize="14sp" />
     <TextView
         android:id="@+id/tvTimestamp"
@@ -46,4 +47,15 @@
         android:layout_marginTop="10dp"
         android:textColor="#96725B"
         android:textSize="12sp" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnOpenNotification"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:minHeight="48dp"
+        android:text="Đọc &amp; xem hồ sơ"
+        android:textAllCaps="false"
+        android:textSize="14sp"
+        android:textColor="@color/text_primary_card"
+        android:backgroundTint="@color/accent_gold" />
 </LinearLayout>

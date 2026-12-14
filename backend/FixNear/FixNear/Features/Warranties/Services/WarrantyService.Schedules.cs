@@ -139,13 +139,6 @@ public sealed partial class WarrantyService
             !await db.TechnicianShop.AnyAsync(t => t.ShopId == shopId && t.TechnicianId == tech &&
                 t.Status == TechnicianShopStatus.Active && t.LeftAt == null && t.Technician.IsVerified && t.Technician.User.Status == 1))
             return "Cửa hàng hoặc kỹ thuật viên không còn hợp lệ.";
-        // Khi ngày hẹn đã có ca, lịch phải nằm trong ca tại đúng cửa hàng.
-        var dayStart = start.AddHours(7).Date.AddHours(-7);
-        var dayEnd = end.AddTicks(-1).AddHours(7).Date.AddDays(1).AddHours(-7);
-        if (await db.WorkShifts.AnyAsync(w => w.TechnicianId == tech && !w.IsCancelled && w.StartUtc < dayEnd && w.EndUtc > dayStart) &&
-            !await db.WorkShifts.AnyAsync(w => w.ShopId == shopId && w.TechnicianId == tech &&
-            !w.IsCancelled && w.StartUtc <= start && w.EndUtc >= end))
-            return "Lịch bảo hành phải nằm trong ca làm việc của kỹ thuật viên tại cửa hàng.";
         if (await db.RepairSchedule.AnyAsync(s => s.TechnicianId == tech && s.IsCurrent && s.CancelledAt == null &&
                 (s.Status == (int)RepairScheduleStatus.Scheduled || s.Status == (int)RepairScheduleStatus.Rescheduled) && s.StartTime < end && s.EndTime > start) ||
             await db.WarrantySchedule.AnyAsync(s => (!exceptId.HasValue || s.WarrantyScheduleId != exceptId.Value) && s.TechnicianId == tech &&

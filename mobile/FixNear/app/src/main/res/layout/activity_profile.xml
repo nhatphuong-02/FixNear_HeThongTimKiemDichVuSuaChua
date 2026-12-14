@@ -1,402 +1,439 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#151210"
+    android:background="@color/background_dark"
     android:fitsSystemWindows="true"
-    tools:context=".ui.profile.ProfileActivity">
+    tools:context=".features.customer.profile.ProfileActivity">
+
+  <!-- ==================== HEADER ==================== -->
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="56dp"
+      android:paddingStart="20dp"
+      android:paddingEnd="20dp"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="Hồ sơ cá nhân"
+        android:textColor="@color/text_primary_dark"
+        android:textSize="19sp"
+        android:textStyle="bold" />
+
+    <View
+        android:layout_width="48dp"
+        android:layout_height="1dp" />
+
+  </LinearLayout>
+
+  <!-- ==================== PROFILE CONTENT ==================== -->
+  <ScrollView
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:fillViewport="true"
+      android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:paddingBottom="32dp">
+
+      <!-- ==================== PROFILE HEADER ==================== -->
+      <ImageView
+          android:id="@+id/tvProfileAvatar"
+          android:layout_width="86dp"
+          android:layout_height="86dp"
+          android:layout_gravity="center_horizontal"
+          android:layout_marginTop="20dp"
+          android:padding="20dp"
+          android:background="@drawable/fixnear_role_card"
+          android:src="@android:drawable/ic_menu_myplaces"
+          app:tint="#D8975B"
+          android:contentDescription="Ảnh đại diện" />
+
+      <TextView
+          android:id="@+id/tvProfileName"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="12dp"
+          android:gravity="center"
+          android:text="Đang tải..."
+          android:textColor="@color/text_primary_dark"
+          android:textSize="23sp"
+          android:textStyle="bold" />
+
+      <!-- OPTIONAL PROFILE LABEL -->
+      <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="5dp"
+          android:gravity="center"
+          android:text=""
+          android:textColor="@color/accent_gold"
+          android:textSize="12sp"
+          android:visibility="gone" />
+
+      <!-- PROFILE LOADING / ERROR STATE -->
+      <TextView
+          android:id="@+id/tvProfileState"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="10dp"
+          android:gravity="center"
+          android:text="Đang tải hồ sơ..."
+          android:textColor="@color/text_secondary_dark"
+          android:textSize="12sp" />
+
+      <!-- ==================== PERSONAL INFORMATION ==================== -->
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="22dp"
+          android:background="@drawable/fixnear_customer_cream"
+          android:orientation="vertical"
+          android:padding="18dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Thông tin cá nhân"
+            android:textColor="@color/text_primary_card"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <!-- EMAIL -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Email"
+            android:textColor="@color/text_secondary_card"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvProfileEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="—"
+            android:textColor="@color/text_primary_card"
+            android:textSize="15sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="15dp"
+            android:background="#E9DED4" />
+
+        <!-- PHONE -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Số điện thoại"
+            android:textColor="@color/text_secondary_card"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvProfilePhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="—"
+            android:textColor="@color/text_primary_card"
+            android:textSize="15sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="15dp"
+            android:background="#E9DED4" />
+
+        <!-- DATE OF BIRTH -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Ngày sinh"
+            android:textColor="@color/text_secondary_card"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvDateOfBirth"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="—"
+            android:textColor="@color/text_primary_card"
+            android:textSize="15sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="15dp"
+            android:background="#E9DED4" />
+
+        <!-- GENDER -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Giới tính"
+            android:textColor="@color/text_secondary_card"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvGender"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="—"
+            android:textColor="@color/text_primary_card"
+            android:textSize="15sp" />
+
+      </LinearLayout>
+
+      <!-- EDIT PROFILE -->
+      <androidx.appcompat.widget.AppCompatButton
+          android:id="@+id/btnEditProfile"
+          android:layout_width="match_parent"
+          android:layout_height="52dp"
+          android:layout_marginTop="14dp"
+          android:background="@drawable/fixnear_register_button"
+          android:backgroundTint="@null"
+          android:text="Chỉnh sửa hồ sơ"
+          android:textAllCaps="false"
+          android:textColor="#FFFFFF"
+          android:textSize="15sp"
+          android:textStyle="bold"
+          android:minHeight="48dp" />
+
+      <!-- ==================== ADDRESS MANAGEMENT ==================== -->
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="26dp"
+          android:gravity="center_vertical"
+          android:orientation="horizontal">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="center"
-            android:text="Hồ sơ cá nhân"
-            android:textColor="#FFF4EA"
+            android:text="Địa chỉ của tôi"
+            android:textColor="@color/text_primary_dark"
             android:textSize="19sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
 
-        <View
-            android:layout_width="48dp"
-            android:layout_height="1dp"/>
+        <!-- ADD ADDRESS -->
+        <TextView
+            android:id="@+id/btnAddAddress"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="+ Thêm địa chỉ"
+            android:textColor="@color/accent_gold"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+
+      </LinearLayout>
+
+      <!-- ADDRESS LOADING / EMPTY / ERROR STATE -->
+      <TextView
+          android:id="@+id/tvAddressState"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="8dp"
+          android:text="Đang tải địa chỉ..."
+          android:textColor="@color/text_secondary_dark"
+          android:textSize="13sp" />
+
+      <!-- ADDRESS LIST -->
+      <androidx.recyclerview.widget.RecyclerView
+          android:id="@+id/rvAddresses"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="12dp"
+          android:nestedScrollingEnabled="false"
+          android:clipToPadding="false"
+          android:overScrollMode="never"
+          tools:listitem="@layout/item_customer_address" />
+
+      <!-- LOGOUT -->
+      <androidx.appcompat.widget.AppCompatButton
+          android:id="@+id/btnLogout"
+          android:layout_width="match_parent"
+          android:layout_height="52dp"
+          android:layout_marginTop="28dp"
+          android:background="@drawable/fixnear_customer_cream"
+          android:backgroundTint="@null"
+          android:text="Đăng xuất"
+          android:textAllCaps="false"
+          android:textColor="@color/accent_brown"
+          android:textSize="15sp"
+          android:textStyle="bold"
+          android:minHeight="48dp" />
+
     </LinearLayout>
 
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true"
-        android:clipToPadding="false">
+  </ScrollView>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="32dp">
+  <!-- ==================== CUSTOMER BOTTOM NAVIGATION ==================== -->
+  <LinearLayout
+      android:id="@+id/bottomNavigation"
+      android:layout_width="match_parent"
+      android:layout_height="64dp"
+      android:background="#302925"
+      android:elevation="8dp"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
 
-            <ImageView
-                android:id="@+id/tvProfileAvatar"
-                android:layout_width="86dp"
-                android:layout_height="86dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="20dp"
-                android:padding="20dp"
-                android:background="@drawable/fixnear_role_card"
-                android:src="@android:drawable/ic_menu_myplaces"
-                android:tint="#D8975B"
-                android:contentDescription="Ảnh đại diện"/>
-
-            <TextView
-                android:id="@+id/tvProfileName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:text="Đang tải..."
-                android:textColor="#FFF4EA"
-                android:textSize="23sp"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:gravity="center"
-                android:text="KHÁCH HÀNG FIXNEAR"
-                android:textColor="#D8975B"
-                android:textSize="12sp"/>
-
-            <TextView
-                android:id="@+id/tvProfileState"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center"
-                android:text="Đang tải hồ sơ..."
-                android:textColor="#B9A79B"
-                android:textSize="12sp"/>
-
-            <!-- THÔNG TIN CÁ NHÂN -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:background="@drawable/fixnear_customer_cream"
-                android:orientation="vertical"
-                android:padding="18dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Thông tin cá nhân"
-                    android:textColor="#251A14"
-                    android:textSize="18sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
-                    android:text="Email"
-                    android:textColor="#8B7160"
-                    android:textSize="12sp"/>
-
-                <TextView
-                    android:id="@+id/tvProfileEmail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="—"
-                    android:textColor="#251A14"
-                    android:textSize="15sp"/>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="15dp"
-                    android:background="#E9DED4"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="Số điện thoại"
-                    android:textColor="#8B7160"
-                    android:textSize="12sp"/>
-
-                <TextView
-                    android:id="@+id/tvProfilePhone"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="—"
-                    android:textColor="#251A14"
-                    android:textSize="15sp"/>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="15dp"
-                    android:background="#E9DED4"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="Ngày sinh"
-                    android:textColor="#8B7160"
-                    android:textSize="12sp"/>
-
-                <TextView
-                    android:id="@+id/tvDateOfBirth"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="—"
-                    android:textColor="#251A14"
-                    android:textSize="15sp"/>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="15dp"
-                    android:background="#E9DED4"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="Giới tính"
-                    android:textColor="#8B7160"
-                    android:textSize="12sp"/>
-
-                <TextView
-                    android:id="@+id/tvGender"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="—"
-                    android:textColor="#251A14"
-                    android:textSize="15sp"/>
-
-            </LinearLayout>
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnEditProfile"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/fixnear_register_button"
-                android:backgroundTint="@null"
-                android:text="Chỉnh sửa hồ sơ"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold"/>
-
-            <!-- ĐỊA CHỈ -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="26dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Địa chỉ của tôi"
-                    android:textColor="#FFF4EA"
-                    android:textSize="19sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:id="@+id/btnAddAddress"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:gravity="center"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
-                    android:text="+ Thêm địa chỉ"
-                    android:textColor="#D8975B"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:clickable="true"
-                    android:focusable="true"/>
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvAddressState"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Đang tải địa chỉ..."
-                android:textColor="#B9A79B"
-                android:textSize="13sp"/>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvAddresses"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:nestedScrollingEnabled="false"
-                android:clipToPadding="false"
-                android:overScrollMode="never"
-                tools:listitem="@layout/item_customer_address"/>
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnLogout"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="28dp"
-                android:background="@drawable/fixnear_customer_cream"
-                android:backgroundTint="@null"
-                android:text="Đăng xuất"
-                android:textAllCaps="false"
-                android:textColor="#66442F"
-                android:textSize="15sp"
-                android:textStyle="bold"/>
-
-
-
-        </LinearLayout>
-    </ScrollView>
-
-    <!-- BOTTOM NAVIGATION CUSTOMER -->
+    <!-- HOME -->
     <LinearLayout
-        android:id="@+id/bottomNavigation"
-        android:layout_width="match_parent"
-        android:layout_height="68dp"
-        android:background="#302925"
-        android:elevation="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:id="@+id/navHome"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:clickable="true"
+        android:focusable="true">
 
-        <!-- TRANG CHỦ -->
-        <LinearLayout
-            android:id="@+id/navHome"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true">
+      <TextView
+          android:layout_width="24dp"
+          android:layout_height="24dp"
+          android:gravity="center"
+          android:text=""
+          android:textColor="@color/text_hint_dark"
+          android:textSize="23sp"
+          android:background="@drawable/fn_ic_home"
+          android:backgroundTint="@color/text_secondary_dark"
+          android:importantForAccessibility="no" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="⌂"
-                android:textColor="#C7B9AF"
-                android:textSize="23sp"/>
+      <TextView
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="5dp"
+          android:text="Trang chủ"
+          android:textColor="@color/text_secondary_dark"
+          android:textSize="12sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Trang chủ"
-                android:textColor="#C7B9AF"
-                android:textSize="11sp"/>
-        </LinearLayout>
-
-        <!-- TÌM KIẾM -->
-        <LinearLayout
-            android:id="@+id/navSearch"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="⌕"
-                android:textColor="#C7B9AF"
-                android:textSize="23sp"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Tìm kiếm"
-                android:textColor="#C7B9AF"
-                android:textSize="11sp"/>
-        </LinearLayout>
-
-        <!-- TIN NHẮN -->
-        <LinearLayout
-            android:id="@+id/navMessages"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="✉"
-                android:textColor="#C7B9AF"
-                android:textSize="21sp"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Tin nhắn"
-                android:textColor="#C7B9AF"
-                android:textSize="11sp"/>
-        </LinearLayout>
-
-        <!-- TÀI KHOẢN: TAB ĐANG CHỌN -->
-        <LinearLayout
-            android:id="@+id/navAccount"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="●"
-                android:textColor="#D8975B"
-                android:textSize="21sp"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Tài khoản"
-                android:textColor="#D8975B"
-                android:textSize="11sp"
-                android:textStyle="bold"/>
-        </LinearLayout>
     </LinearLayout>
+
+    <!-- SEARCH -->
+    <LinearLayout
+        android:id="@+id/navSearch"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:clickable="true"
+        android:focusable="true">
+
+      <TextView
+          android:layout_width="24dp"
+          android:layout_height="24dp"
+          android:gravity="center"
+          android:text=""
+          android:textColor="@color/text_hint_dark"
+          android:textSize="23sp"
+          android:background="@drawable/fn_ic_search"
+          android:backgroundTint="@color/text_secondary_dark"
+          android:importantForAccessibility="no" />
+
+      <TextView
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="5dp"
+          android:text="Tìm kiếm"
+          android:textColor="@color/text_secondary_dark"
+          android:textSize="12sp" />
+
+    </LinearLayout>
+
+    <!-- MESSAGES -->
+    <LinearLayout
+        android:id="@+id/navMessages"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:clickable="true"
+        android:focusable="true">
+
+      <TextView
+          android:layout_width="24dp"
+          android:layout_height="24dp"
+          android:gravity="center"
+          android:text=""
+          android:textColor="@color/text_hint_dark"
+          android:textSize="21sp"
+          android:background="@drawable/fn_ic_chat"
+          android:backgroundTint="@color/text_secondary_dark"
+          android:importantForAccessibility="no" />
+
+      <TextView
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="5dp"
+          android:text="Tin nhắn"
+          android:textColor="@color/text_secondary_dark"
+          android:textSize="12sp" />
+
+    </LinearLayout>
+
+    <!-- ACCOUNT: CURRENTLY SELECTED -->
+    <LinearLayout
+        android:id="@+id/navAccount"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:clickable="true"
+        android:focusable="true">
+
+      <TextView
+          android:layout_width="24dp"
+          android:layout_height="24dp"
+          android:gravity="center"
+          android:text=""
+          android:textColor="@color/accent_gold"
+          android:textSize="21sp"
+          android:background="@drawable/ic_tech_account"
+          android:backgroundTint="@color/accent_gold"
+          android:importantForAccessibility="no" />
+
+      <TextView
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="5dp"
+          android:text="Tài khoản"
+          android:textColor="@color/accent_gold"
+          android:textSize="12sp"
+          android:textStyle="bold" />
+
+    </LinearLayout>
+
+  </LinearLayout>
+
 </LinearLayout>

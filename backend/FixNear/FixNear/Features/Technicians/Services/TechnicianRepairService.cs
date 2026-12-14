@@ -11,7 +11,7 @@ using Microsoft.Data.SqlClient;
 
 namespace FixNear.Features.Technicians.Services;
 
-public sealed class TechnicianRepairService
+public sealed partial class TechnicianRepairService
     : ITechnicianRepairService
 {
     private readonly FixNearDbContext _db;

@@ -2,6 +2,46 @@
 :root {
     --ux-content-width: 1320px;
     --ux-gutter: clamp(20px, 3.5vw, 64px);
+    --ux-focus: #f2bd83;
+}
+
+/* Shared interaction rules belong here rather than in another versioned stylesheet. */
+.skip-to-content {
+    position: fixed;
+    inset: 12px auto auto 12px;
+    z-index: 1100;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: var(--card-bg);
+    color: var(--text-dark);
+    font-weight: 700;
+    transform: translateY(-160%);
+}
+.skip-to-content:focus { transform: translateY(0); }
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--ux-focus);
+    outline-offset: 4px;
+}
+.main-content .fixnear-card {
+    border-radius: 20px;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 8%);
+}
+.main-content :where(.btn, .form-control, .form-select) { min-height: 44px; }
+.main-content :where(.form-control, .form-select) { border-radius: 12px; }
+.main-content .btn { border-radius: 12px; font-weight: 600; }
+.main-content :where(.table-responsive, .chat-messages) { overscroll-behavior: contain; }
+@media (max-width: 575.98px) {
+    .main-content { padding-block: 16px 28px; }
+    .main-content :where(.form-control, .form-select) { font-size: 16px; }
+    .main-content .table-responsive { border-radius: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html:focus-within { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
 }
 .fixnear-header .fixnear-nav-shell { padding-inline: var(--ux-gutter); }
 .fixnear-header .header-account { max-width: 210px; }

@@ -68,6 +68,11 @@ public sealed class PartnerWorkflowController(
         => Run(() => workflow.OwnedShops(Uid, page, pageSize, status));
 
     // Đăng ký tạo cửa hàng mới.
+    [HttpGet("shops/{id:int}/application")]
+    [Authorize(Roles = "2")]
+    public Task<IActionResult> ReadApplication(int id)
+        => Run(() => workflow.ReadShopApplication(Uid, id));
+
     // Duy trì cả hai đường dẫn API hiện có.
     [HttpPost("shops")]
     [HttpPost("/api/partners/shops")]

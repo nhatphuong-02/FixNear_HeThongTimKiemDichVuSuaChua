@@ -49,7 +49,10 @@ public sealed class CatalogProposalsController(
     // Hạng mục và linh kiện phải có mã, không sử dụng CategoryId.
     // Giá đề xuất không được âm và có tối đa 2 chữ số thập phân.
     private async Task<bool> Valid(ProposalInput d)
-        => d.Kind is >= 1 and <= 3 &&
+    {
+        // Người đề xuất không thao tác với mã danh mục nội bộ; admin quản lý mã khi duyệt.
+        if (!User.IsInRole("4")) d.Code = d.Kind == 1 ? null : "P-" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
+        return d.Kind is >= 1 and <= 3 &&
            !string.IsNullOrWhiteSpace(d.Name) &&
            !string.IsNullOrWhiteSpace(d.Description) &&
            d.SuggestedPrice >= 0 &&
@@ -64,6 +67,7 @@ public sealed class CatalogProposalsController(
                    : d.CategoryId == null &&
                      !string.IsNullOrWhiteSpace(d.Code)
            );
+    }
 
     // Ánh xạ dữ liệu từ DTO vào đối tượng CatalogProposal.
     // Dùng chung khi tạo mới và chỉnh sửa đề xuất.

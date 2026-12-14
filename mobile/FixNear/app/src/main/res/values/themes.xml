@@ -1,54 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <!-- Theme chính FixNear: Dark Mode cố định -->
-    <style name="Base.Theme.Fixnear"
+    <style
+        name="Base.Theme.Fixnear"
         parent="Theme.Material3.Dark.NoActionBar">
-
+        <item
+            name="android:fontFamily">sans-serif</item>
+        <item
+            name="alertDialogTheme">@style/Theme.FixNear.CreamDialog</item>
+        <item
+            name="android:alertDialogTheme">@style/Theme.FixNear.PlatformDialog</item>
+        <item
+            name="android:datePickerDialogTheme">@style/Theme.FixNear.PlatformDialog</item>
+        <item
+            name="android:timePickerDialogTheme">@style/Theme.FixNear.PlatformDialog</item>
+        <item
+            name="materialAlertDialogTheme">@style/Theme.FixNear.CreamDialog</item>
+        <item
+            name="android:windowAnimationStyle">@style/FixNear.WindowAnimation</item>
+        <item
+            name="materialButtonStyle">@style/Widget.FixNear.PrimaryButton</item>
+        <item
+            name="editTextStyle">@style/Widget.FixNear.Input</item>
         <!-- Màu thương hiệu -->
-        <item name="colorPrimary">@color/accent_gold</item>
-        <item name="colorOnPrimary">@color/text_primary_card</item>
-        <item name="colorSecondary">@color/accent_gold_dark</item>
-        <item name="colorOnSecondary">@color/white</item>
-
+        <item
+            name="colorPrimary">@color/accent_gold</item>
+        <item
+            name="colorOnPrimary">@color/text_primary_card</item>
+        <item
+            name="colorSecondary">@color/accent_gold_dark</item>
+        <item
+            name="colorOnSecondary">@color/white</item>
         <!-- Nền ứng dụng -->
-        <item name="android:colorBackground">@color/background_dark</item>
-        <item name="colorSurface">@color/background_dark_secondary</item>
-        <item name="colorOnSurface">@color/text_primary_dark</item>
-
+        <item
+            name="android:colorBackground">@color/background_dark</item>
+        <item
+            name="colorSurface">@color/background_dark_secondary</item>
+        <item
+            name="colorOnSurface">@color/text_primary_dark</item>
         <!-- Màu chữ -->
-        <item name="android:textColor">@color/text_primary_dark</item>
-
+        <item
+            name="android:textColor">@color/text_primary_dark</item>
         <!-- Thanh trạng thái -->
-        <item name="android:statusBarColor">@color/background_dark</item>
-        <item name="android:navigationBarColor">@color/background_dark</item>
-
+        <item
+            name="android:statusBarColor">@color/background_dark</item>
+        <item
+            name="android:navigationBarColor">@color/background_dark</item>
         <!-- Icon trên thanh trạng thái -->
-        <item name="android:windowLightStatusBar">false</item>
-
+        <item
+            name="android:windowLightStatusBar">false</item>
         <!-- Không dùng màu nền sáng khi chuyển màn hình -->
-        <item name="android:windowBackground">@color/background_dark</item>
-
+        <item
+            name="android:windowBackground">@color/background_dark</item>
     </style>
-
     <!-- Theme mặc định toàn ứng dụng -->
-    <style name="Theme.Fixnear"
+    <style
+        name="Theme.Fixnear"
         parent="Base.Theme.Fixnear" />
-
     <!-- Theme màn hình Splash -->
-    <style name="Theme.Fixnear.Starting"
+    <style
+        name="Theme.Fixnear.Starting"
         parent="Theme.SplashScreen">
-
-        <item name="windowSplashScreenBackground">@color/background_dark</item>
-
+        <item
+            name="windowSplashScreenBackground">@color/background_dark</item>
         <!-- Logo FixNear -->
-        <item name="windowSplashScreenAnimatedIcon">@drawable/logo_mark</item>
-
-        <item name="windowSplashScreenIconBackgroundColor">@color/background_dark</item>
-
+        <item
+            name="windowSplashScreenAnimatedIcon">@drawable/logo_mark</item>
+        <item
+            name="windowSplashScreenIconBackgroundColor">@color/background_dark</item>
         <!-- Theme chuyển tiếp sau Splash -->
-        <item name="postSplashScreenTheme">@style/Theme.Fixnear</item>
-
+        <item
+            name="postSplashScreenTheme">@style/Theme.Fixnear</item>
     </style>
-
 </resources>

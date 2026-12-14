@@ -8,7 +8,9 @@
     android:background="@color/background_dark"
     android:fitsSystemWindows="true">
 
+    <!-- ========================= -->
     <!-- HEADER -->
+    <!-- ========================= -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="64dp"
@@ -17,11 +19,11 @@
         android:paddingHorizontal="20dp">
 
         <TextView
-            android:id="@+id/btnBackProfessionalProfile"
+            android:id="@+id/btnBackPersonalInfo"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:gravity="center"
-            android:text="&#x2039;"
+            android:text="‹"
             android:textSize="34sp"
             android:textColor="@color/accent_gold"
             android:background="?attr/selectableItemBackgroundBorderless"
@@ -34,21 +36,26 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
-            android:text="Hồ sơ chuyên môn"
+            android:text="Thông tin cá nhân"
             android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary_dark" />
 
     </LinearLayout>
 
+    <!-- ========================= -->
+    <!-- NỘI DUNG CHÍNH -->
+    <!-- ========================= -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- NOI DUNG CHINH -->
+        <!-- ========================= -->
+        <!-- PERSONAL INFO CONTENT -->
+        <!-- ========================= -->
         <ScrollView
-            android:id="@+id/layoutProfessionalContent"
+            android:id="@+id/layoutPersonalInfoContent"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:fillViewport="true"
@@ -61,12 +68,14 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- TONG QUAN HO SO -->
+                <!-- ========================= -->
+                <!-- THẺ THÔNG TIN TÀI KHOẢN -->
+                <!-- ========================= -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardBackgroundColor="@color/card_cream"
-                    app:cardCornerRadius="20dp"
+                    app:cardCornerRadius="18dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/border_card"
                     app:strokeWidth="1dp">
@@ -78,19 +87,46 @@
                         android:gravity="center"
                         android:padding="24dp">
 
-                        <ImageView
-                            android:layout_width="64dp"
-                            android:layout_height="64dp"
-                            android:padding="16dp"
-                            android:background="@drawable/bg_profile_menu_icon"
-                            android:src="@drawable/ic_profile_expertise"
-                            android:importantForAccessibility="no" />
+                        <!-- AVATAR -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="88dp"
+                            android:layout_height="88dp"
+                            app:cardCornerRadius="18dp"
+                            app:cardBackgroundColor="@color/accent_gold"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="1dp"
+                            app:strokeColor="@color/border_card">
+
+                            <FrameLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent">
+
+                                <TextView
+                                    android:id="@+id/tvPersonalAvatarInitial"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center"
+                                    android:text="K"
+                                    android:textSize="36sp"
+                                    android:textStyle="bold"
+                                    android:textColor="@color/button_primary_text" />
+
+                                <ImageView
+                                    android:id="@+id/imgPersonalAvatar"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:scaleType="centerCrop"
+                                    android:contentDescription="Ảnh đại diện"
+                                    android:visibility="gone" />
+
+                            </FrameLayout>
+                        </com.google.android.material.card.MaterialCardView>
 
                         <TextView
-                            android:id="@+id/tvProfessionalFullName"
+                            android:id="@+id/tvPersonalDisplayName"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
+                            android:layout_marginTop="16dp"
                             android:gravity="center"
                             android:text="Kỹ thuật viên"
                             android:textSize="22sp"
@@ -101,126 +137,41 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:text="HỒ SƠ NĂNG LỰC"
+                            android:text=""
                             android:textSize="12sp"
                             android:textStyle="bold"
-                            android:textColor="@color/accent_brown" />
+                            android:textColor="@color/accent_brown"
+                            android:visibility="gone" />
 
-                        <!-- THONG KE -->
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:id="@+id/tvPersonalUserId"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="24dp"
-                            android:orientation="horizontal"
-                            android:gravity="center">
+                            android:layout_marginTop="8dp"
+                            android:textSize="13sp"
+                            android:textColor="@color/text_secondary_card" />
 
-                            <!-- DIEM DANH GIA -->
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical"
-                                android:gravity="center">
-
-                                <TextView
-                                    android:id="@+id/tvProfessionalRating"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="--"
-                                    android:textSize="28sp"
-                                    android:textStyle="bold"
-                                    android:textColor="@color/accent_gold_dark" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:gravity="center"
-                                    android:text="Điểm đánh giá"
-                                    android:textSize="12sp"
-                                    android:textColor="@color/text_secondary_card" />
-
-                            </LinearLayout>
-
-                            <View
-                                android:layout_width="1dp"
-                                android:layout_height="48dp"
-                                android:background="@color/border_card" />
-
-                            <!-- KINH NGHIEM -->
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical"
-                                android:gravity="center">
-
-                                <TextView
-                                    android:id="@+id/tvProfessionalExperience"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="--"
-                                    android:textSize="28sp"
-                                    android:textStyle="bold"
-                                    android:textColor="@color/accent_gold_dark" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:gravity="center"
-                                    android:text="Năm kinh nghiệm"
-                                    android:textSize="12sp"
-                                    android:textColor="@color/text_secondary_card" />
-
-                            </LinearLayout>
-
-                            <View
-                                android:layout_width="1dp"
-                                android:layout_height="48dp"
-                                android:background="@color/border_card" />
-
-                            <!-- SO CHUYEN MON -->
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical"
-                                android:gravity="center">
-
-                                <TextView
-                                    android:id="@+id/tvProfessionalSpecializationCount"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="--"
-                                    android:textSize="28sp"
-                                    android:textStyle="bold"
-                                    android:textColor="@color/accent_gold_dark" />
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:gravity="center"
-                                    android:text="Chuyên môn"
-                                    android:textSize="12sp"
-                                    android:textColor="@color/text_secondary_card" />
-
-                            </LinearLayout>
-
-                        </LinearLayout>
+                        <TextView
+                            android:id="@+id/tvPersonalAccountStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_secondary_card" />
 
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- KINH NGHIEM VA GIOI THIEU -->
+                <!-- ========================= -->
+                <!-- THÔNG TIN CÓ THỂ CHỈNH SỬA -->
+                <!-- ========================= -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="26dp"
                     android:layout_marginBottom="12dp"
-                    android:text="Thông tin năng lực"
+                    android:text="Thông tin cá nhân"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary_dark" />
@@ -240,42 +191,13 @@
                         android:orientation="vertical"
                         android:padding="18dp">
 
-                        <!-- SO NAM KINH NGHIEM -->
+                        <!-- HỌ VÀ TÊN -->
                         <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/tilProfessionalExperience"
+                            android:id="@+id/tilPersonalFullName"
                             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="Số năm kinh nghiệm"
-                            app:boxStrokeColor="@color/accent_gold_dark"
-                            app:hintTextColor="@color/accent_brown"
-                            app:boxCornerRadiusTopStart="12dp"
-                            app:boxCornerRadiusTopEnd="12dp"
-                            app:boxCornerRadiusBottomStart="12dp"
-                            app:boxCornerRadiusBottomEnd="12dp"
-                            app:helperText="Từ 0 đến 60 năm hoặc để trống"
-                            app:suffixText="năm">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/edtProfessionalExperience"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="number"
-                                android:maxLength="2"
-                                android:singleLine="true"
-                                android:textSize="16sp"
-                                android:textColor="@color/text_primary_card" />
-
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <!-- GIOI THIEU BAN THAN -->
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/tilProfessionalIntroduction"
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="20dp"
-                            android:hint="Giới thiệu bản thân"
+                            android:hint="Họ và tên"
                             app:boxStrokeColor="@color/accent_gold_dark"
                             app:hintTextColor="@color/accent_brown"
                             app:boxCornerRadiusTopStart="12dp"
@@ -283,41 +205,118 @@
                             app:boxCornerRadiusBottomStart="12dp"
                             app:boxCornerRadiusBottomEnd="12dp"
                             app:counterEnabled="true"
-                            app:counterMaxLength="2000">
+                            app:counterMaxLength="200">
 
                             <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/edtProfessionalIntroduction"
+                                android:id="@+id/edtPersonalFullName"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:minHeight="140dp"
-                                android:gravity="top|start"
-                                android:inputType="textMultiLine|textCapSentences"
-                                android:minLines="5"
-                                android:maxLength="2000"
-                                android:textSize="15sp"
-                                android:textColor="@color/text_primary_card" />
+                                android:inputType="textPersonName|textCapWords"
+                                android:maxLength="200"
+                                android:singleLine="true"
+                                android:textColor="@color/text_primary_card"
+                                android:textSize="15sp" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <!-- NGÀY SINH -->
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilPersonalDateOfBirth"
+                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:hint="Ngày sinh"
+                            app:boxStrokeColor="@color/accent_gold_dark"
+                            app:hintTextColor="@color/accent_brown"
+                            app:boxCornerRadiusTopStart="12dp"
+                            app:boxCornerRadiusTopEnd="12dp"
+                            app:boxCornerRadiusBottomStart="12dp"
+                            app:boxCornerRadiusBottomEnd="12dp"
+                            app:endIconMode="custom"
+                            app:endIconDrawable="@drawable/ic_profile_calendar"
+                            app:endIconTint="@color/accent_gold_dark"
+                            app:endIconContentDescription="Chọn ngày sinh">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/edtPersonalDateOfBirth"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:focusable="false"
+                                android:cursorVisible="false"
+                                android:clickable="true"
+                                android:textColor="@color/text_primary_card"
+                                android:textSize="15sp" />
 
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <TextView
+                            android:id="@+id/btnClearPersonalDateOfBirth"
+                            android:layout_width="wrap_content"
+                            android:layout_height="48dp"
+                            android:layout_gravity="end"
+                            android:gravity="center"
+                            android:paddingHorizontal="8dp"
+                            android:text="Xóa ngày sinh"
+                            android:textSize="12sp"
+                            android:textColor="@color/accent_brown"
+                            android:clickable="true"
+                            android:focusable="true" />
+
+                        <!-- GIỚI TÍNH -->
+                        <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="Giới thiệu kinh nghiệm, kỹ năng và lĩnh vực sửa chữa của bạn."
-                            android:textSize="12sp"
-                            android:textColor="@color/text_secondary_card" />
+                            android:layout_marginTop="6dp"
+                            android:text="Giới tính"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary_card" />
 
+                        <RadioGroup
+                            android:id="@+id/rgPersonalGender"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:orientation="vertical">
+
+                            <RadioButton
+                                android:id="@+id/rbPersonalMale"
+                                android:layout_width="wrap_content"
+                                android:layout_height="48dp"
+                                android:text="Nam"
+                                android:buttonTint="@color/accent_gold_dark"
+                                android:textColor="@color/text_primary_card" />
+
+                            <RadioButton
+                                android:id="@+id/rbPersonalFemale"
+                                android:layout_width="wrap_content"
+                                android:layout_height="48dp"
+                                android:text="Nữ"
+                                android:buttonTint="@color/accent_gold_dark"
+                                android:textColor="@color/text_primary_card" />
+
+                            <RadioButton
+                                android:id="@+id/rbPersonalUnspecified"
+                                android:layout_width="wrap_content"
+                                android:layout_height="48dp"
+                                android:text="Không cung cấp"
+                                android:buttonTint="@color/accent_gold_dark"
+                                android:textColor="@color/text_primary_card" />
+
+                        </RadioGroup>
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- DANH SACH CHUYEN MON -->
+                <!-- ========================= -->
+                <!-- THÔNG TIN LIÊN HỆ -->
+                <!-- ========================= -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="26dp"
                     android:layout_marginBottom="12dp"
-                    android:text="Lĩnh vực chuyên môn"
+                    android:text="Thông tin liên hệ"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary_dark" />
@@ -340,158 +339,167 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Chuyên môn đã chọn"
-                            android:textSize="15sp"
-                            android:textStyle="bold"
-                            android:textColor="@color/text_primary_card" />
+                            android:text="Email"
+                            android:textSize="13sp"
+                            android:textColor="@color/text_secondary_card" />
 
                         <TextView
-                            android:id="@+id/tvProfessionalSelectedCount"
+                            android:id="@+id/tvPersonalEmail"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:text="Đã chọn 0 chuyên môn"
-                            android:textSize="13sp"
-                            android:textColor="@color/accent_brown" />
-
-                        <!-- CHIP CHUYEN MON DA CHON -->
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/chipGroupProfessionalSelected"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            app:chipSpacingHorizontal="8dp"
-                            app:chipSpacingVertical="6dp"
-                            app:singleLine="false"
-                            app:singleSelection="false" />
-
-                        <TextView
-                            android:id="@+id/tvProfessionalNoSelected"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:gravity="center"
-                            android:padding="12dp"
-                            android:text="Chưa lựa chọn chuyên môn nào."
-                            android:textSize="13sp"
-                            android:textColor="@color/text_secondary_card"
-                            android:visibility="gone" />
-
-                        <!-- CANH BAO CHUYEN MON KHONG CON HOP LE -->
-                        <TextView
-                            android:id="@+id/tvProfessionalUnavailableWarning"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:textSize="13sp"
-                            android:textColor="@color/accent_brown"
-                            android:visibility="gone" />
+                            android:text="Chưa cập nhật"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary_card" />
 
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:layout_marginVertical="18dp"
+                            android:layout_marginVertical="16dp"
                             android:background="@color/border_card" />
 
-                        <!-- TIM KIEM CHUYEN MON -->
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Lựa chọn chuyên môn"
-                            android:textSize="15sp"
+                            android:text="Số điện thoại"
+                            android:textSize="13sp"
+                            android:textColor="@color/text_secondary_card" />
+
+                        <TextView
+                            android:id="@+id/tvPersonalPhone"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Chưa cập nhật"
+                            android:textSize="16sp"
                             android:textStyle="bold"
                             android:textColor="@color/text_primary_card" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:text="Bạn có thể chọn nhiều lĩnh vực sửa chữa phù hợp với năng lực."
-                            android:textSize="12sp"
-                            android:textColor="@color/text_secondary_card" />
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/tilProfessionalSearch"
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
                             android:layout_marginTop="16dp"
-                            android:hint="Tìm kiếm chuyên môn"
-                            app:boxStrokeColor="@color/accent_gold_dark"
-                            app:hintTextColor="@color/accent_brown"
-                            app:boxCornerRadiusTopStart="12dp"
-                            app:boxCornerRadiusTopEnd="12dp"
-                            app:boxCornerRadiusBottomStart="12dp"
-                            app:boxCornerRadiusBottomEnd="12dp"
-                            app:endIconMode="clear_text">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/edtProfessionalSearch"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="text"
-                                android:singleLine="true"
-                                android:maxLength="100"
-                                android:textSize="14sp"
-                                android:textColor="@color/text_primary_card" />
-
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <TextView
-                            android:id="@+id/tvProfessionalCatalogCount"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
+                            android:text="Thông tin liên hệ hiện chỉ được phép xem."
                             android:textSize="12sp"
                             android:textColor="@color/text_secondary_card" />
-
-                        <!-- DANH SACH DICH VU DUOC TAO TU KOTLIN -->
-                        <LinearLayout
-                            android:id="@+id/layoutProfessionalServiceList"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:orientation="vertical" />
-
-                        <!-- KHONG TIM THAY DICH VU -->
-                        <TextView
-                            android:id="@+id/tvProfessionalNoServices"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:padding="20dp"
-                            android:gravity="center"
-                            android:text="Không tìm thấy chuyên môn phù hợp."
-                            android:textSize="13sp"
-                            android:textColor="@color/text_secondary_card"
-                            android:visibility="gone" />
 
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- LUU Y -->
+                <!-- ========================= -->
+                <!-- THÔNG TIN HỆ THỐNG -->
+                <!-- ========================= -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="26dp"
+                    android:layout_marginBottom="12dp"
+                    android:text="Thông tin tài khoản"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_primary_dark" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/card_cream"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/border_card"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Ngày tham gia"
+                            android:textSize="13sp"
+                            android:textColor="@color/text_secondary_card" />
+
+                        <TextView
+                            android:id="@+id/tvPersonalCreatedAt"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary_card" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="16dp"
+                            android:background="@color/border_card" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Cập nhật gần nhất"
+                            android:textSize="13sp"
+                            android:textColor="@color/text_secondary_card" />
+
+                        <TextView
+                            android:id="@+id/tvPersonalUpdatedAt"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary_card" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginVertical="16dp"
+                            android:background="@color/border_card" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Đăng nhập gần nhất"
+                            android:textSize="13sp"
+                            android:textColor="@color/text_secondary_card" />
+
+                        <TextView
+                            android:id="@+id/tvPersonalLastLoginAt"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary_card" />
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- FOOTER -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    android:paddingBottom="12dp"
                     android:gravity="center"
-                    android:text="Hồ sơ chuyên môn giúp cửa hàng và khách hàng hiểu rõ năng lực của bạn."
+                    android:text="Thông tin cá nhân của bạn được bảo mật bởi FixNear."
                     android:textSize="12sp"
                     android:textColor="@color/text_secondary_dark" />
 
             </LinearLayout>
-
         </ScrollView>
 
-        <!-- TRANG THAI DANG TAI -->
+        <!-- ========================= -->
+        <!-- LOADING STATE -->
+        <!-- ========================= -->
         <LinearLayout
-            android:id="@+id/layoutProfessionalLoading"
+            android:id="@+id/layoutPersonalInfoLoading"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical"
             android:gravity="center"
-            android:padding="24dp">
+            android:orientation="vertical">
 
             <ProgressBar
                 android:layout_width="44dp"
@@ -499,24 +507,24 @@
                 android:indeterminateTint="@color/accent_gold" />
 
             <TextView
-                android:id="@+id/tvProfessionalLoadingMessage"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:gravity="center"
-                android:text="Đang tải hồ sơ chuyên môn..."
+                android:text="Đang tải thông tin cá nhân..."
                 android:textSize="14sp"
                 android:textColor="@color/text_secondary_dark" />
 
         </LinearLayout>
 
-        <!-- TRANG THAI LOI -->
+        <!-- ========================= -->
+        <!-- ERROR STATE -->
+        <!-- ========================= -->
         <LinearLayout
-            android:id="@+id/layoutProfessionalError"
+            android:id="@+id/layoutPersonalInfoError"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical"
             android:gravity="center"
+            android:orientation="vertical"
             android:padding="24dp"
             android:visibility="gone">
 
@@ -528,33 +536,35 @@
                 android:importantForAccessibility="no" />
 
             <TextView
-                android:id="@+id/tvProfessionalError"
+                android:id="@+id/tvPersonalInfoError"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:gravity="center"
-                android:text="Không thể tải hồ sơ chuyên môn."
+                android:text="Không thể tải thông tin cá nhân."
                 android:textSize="15sp"
                 android:textColor="@color/text_primary_dark" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRetryProfessionalProfile"
+                android:id="@+id/btnRetryPersonalInfo"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:layout_marginTop="20dp"
                 android:text="Thử lại"
                 android:textAllCaps="false"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 app:backgroundTint="@color/accent_gold"
-                app:cornerRadius="12dp" />
+                app:cornerRadius="12dp"
+                android:minHeight="48dp" />
 
         </LinearLayout>
-
     </FrameLayout>
 
-    <!-- THANH LUU THAY DOI -->
+    <!-- ========================= -->
+    <!-- THANH LƯU THAY ĐỔI CỐ ĐỊNH -->
+    <!-- ========================= -->
     <LinearLayout
-        android:id="@+id/layoutProfessionalActions"
+        android:id="@+id/layoutPersonalInfoActions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -574,30 +584,30 @@
             android:padding="16dp">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSaveProfessionalProfile"
+                android:id="@+id/btnSavePersonalInfo"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:text="Lưu thay đổi"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 android:enabled="false"
                 app:backgroundTint="@color/accent_gold"
-                app:cornerRadius="14dp" />
+                app:cornerRadius="14dp"
+                android:minHeight="48dp" />
 
             <ProgressBar
-                android:id="@+id/progressSaveProfessionalProfile"
-                style="?android:attr/progressBarStyleHorizontal"
+                android:id="@+id/progressSavePersonalInfo"
                 android:layout_width="match_parent"
                 android:layout_height="4dp"
                 android:layout_marginTop="8dp"
+                style="?android:attr/progressBarStyleHorizontal"
                 android:indeterminate="true"
                 android:indeterminateTint="@color/accent_gold"
                 android:visibility="gone" />
 
         </LinearLayout>
-
     </LinearLayout>
 
 </LinearLayout>

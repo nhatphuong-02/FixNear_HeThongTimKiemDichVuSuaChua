@@ -6,24 +6,21 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     app:cardBackgroundColor="@color/card_cream"
-    app:cardCornerRadius="16dp"
+    app:cardCornerRadius="18dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/border_card"
     app:strokeWidth="1dp">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp">
-
         <!-- TIME AND STATUS -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical">
-
             <TextView
                 android:id="@+id/tvScheduleTime"
                 android:layout_width="0dp"
@@ -32,7 +29,6 @@
                 android:textSize="19sp"
                 android:textStyle="bold"
                 android:textColor="@color/accent_gold_dark" />
-
             <TextView
                 android:id="@+id/tvScheduleStatus"
                 android:layout_width="wrap_content"
@@ -43,15 +39,12 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:textColor="@color/accent_brown" />
-
         </LinearLayout>
-
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginVertical="12dp"
             android:background="@color/border_card" />
-
         <!-- REQUEST ID -->
         <TextView
             android:id="@+id/tvScheduleRequestId"
@@ -60,7 +53,6 @@
             android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary_card" />
-
         <!-- SHOP -->
         <TextView
             android:layout_width="match_parent"
@@ -69,7 +61,6 @@
             android:text="Cửa hàng phụ trách"
             android:textSize="12sp"
             android:textColor="@color/text_secondary_card" />
-
         <TextView
             android:id="@+id/tvScheduleShopName"
             android:layout_width="match_parent"
@@ -78,7 +69,6 @@
             android:textSize="14sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary_card" />
-
         <!-- DESCRIPTION -->
         <TextView
             android:layout_width="match_parent"
@@ -87,7 +77,6 @@
             android:text="Nội dung lịch hẹn"
             android:textSize="12sp"
             android:textColor="@color/text_secondary_card" />
-
         <TextView
             android:id="@+id/tvScheduleDescription"
             android:layout_width="match_parent"
@@ -96,7 +85,6 @@
             android:lineSpacingExtra="3dp"
             android:textSize="14sp"
             android:textColor="@color/text_primary_card" />
-
         <!-- DETAIL BUTTON -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnScheduleDetail"
@@ -106,10 +94,9 @@
             android:text="Xem chi tiết công việc"
             android:textAllCaps="false"
             android:textStyle="bold"
-            android:textColor="@color/button_primary_text"
+            android:textColor="@color/text_primary_card"
             app:backgroundTint="@color/accent_gold"
-            app:cornerRadius="12dp" />
-
+            app:cornerRadius="12dp"
+            android:minHeight="48dp" />
     </LinearLayout>
-
 </com.google.android.material.card.MaterialCardView>

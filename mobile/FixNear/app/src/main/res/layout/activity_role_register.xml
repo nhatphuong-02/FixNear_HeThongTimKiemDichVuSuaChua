@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#151210"
+    android:background="@color/background_dark"
     android:fillViewport="true"
     android:fitsSystemWindows="true"
     android:clipToPadding="false">
@@ -32,25 +32,26 @@
                 android:gravity="center"
                 android:text="‹"
                 android:textSize="32sp"
-                android:textColor="#FFF4EA"
+                android:textColor="@color/text_primary_dark"
                 android:background="@drawable/fixnear_role_card"
                 android:clickable="true"
                 android:focusable="true"
-                android:contentDescription="Quay lại"/>
+                android:contentDescription="Quay lại" />
 
-            <TextView
+            <com.example.fixnear.core.ui.BrandTextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="FixNear"
-                android:textSize="20sp"
-                android:textColor="#D8975B"
-                android:textStyle="bold"/>
+                android:textSize="28sp"
+                android:textColor="@color/accent_gold"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif-medium" />
 
             <View
                 android:layout_width="48dp"
-                android:layout_height="1dp"/>
+                android:layout_height="1dp" />
         </LinearLayout>
 
         <!-- BADGE VAI TRÒ -->
@@ -66,8 +67,9 @@
             android:background="@drawable/fixnear_role_card"
             android:text="Đăng ký tài khoản"
             android:textColor="#E8AE7A"
-            android:textSize="12sp"/>
+            android:textSize="12sp" />
 
+        <!-- TIÊU ĐỀ -->
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="match_parent"
@@ -76,8 +78,9 @@
             android:text="Tạo tài khoản"
             android:textSize="27sp"
             android:textStyle="bold"
-            android:textColor="#FFF4EA"/>
+            android:textColor="@color/text_primary_dark" />
 
+        <!-- MÔ TẢ -->
         <TextView
             android:id="@+id/tvSubtitle"
             android:layout_width="match_parent"
@@ -87,7 +90,7 @@
             android:text="Tham gia FixNear để kết nối với dịch vụ sửa chữa gần bạn."
             android:textSize="13sp"
             android:lineSpacingExtra="3dp"
-            android:textColor="#C7B9AF"/>
+            android:textColor="@color/text_hint_dark" />
 
         <!-- CARD FORM -->
         <LinearLayout
@@ -103,9 +106,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Họ và tên"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textStyle="bold"
-                android:textSize="13sp"/>
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/edtFullName"
@@ -118,9 +121,10 @@
                 android:singleLine="true"
                 android:paddingStart="15dp"
                 android:paddingEnd="15dp"
-                android:textColor="#FFF8F1"
+                android:textColor="@color/card_cream"
                 android:textColorHint="#B5A59B"
-                android:textSize="14sp"/>
+                android:textSize="16sp"
+                android:minHeight="52dp" />
 
             <!-- EMAIL -->
             <TextView
@@ -128,9 +132,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:text="Email"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textStyle="bold"
-                android:textSize="13sp"/>
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/edtEmail"
@@ -143,9 +147,10 @@
                 android:singleLine="true"
                 android:paddingStart="15dp"
                 android:paddingEnd="15dp"
-                android:textColor="#FFF8F1"
+                android:textColor="@color/card_cream"
                 android:textColorHint="#B5A59B"
-                android:textSize="14sp"/>
+                android:textSize="16sp"
+                android:minHeight="52dp" />
 
             <!-- SỐ ĐIỆN THOẠI -->
             <TextView
@@ -153,9 +158,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:text="Số điện thoại"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textStyle="bold"
-                android:textSize="13sp"/>
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/edtPhone"
@@ -169,9 +174,10 @@
                 android:singleLine="true"
                 android:paddingStart="15dp"
                 android:paddingEnd="15dp"
-                android:textColor="#FFF8F1"
+                android:textColor="@color/card_cream"
                 android:textColorHint="#B5A59B"
-                android:textSize="14sp"/>
+                android:textSize="16sp"
+                android:minHeight="52dp" />
 
             <!-- RIÊNG CHO SHOP -->
             <LinearLayout
@@ -186,7 +192,7 @@
                     android:layout_height="1dp"
                     android:layout_marginTop="22dp"
                     android:layout_marginBottom="18dp"
-                    android:background="#E7D8CA"/>
+                    android:background="#E7D8CA" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -194,16 +200,17 @@
                     android:text="THÔNG TIN CỬA HÀNG"
                     android:textColor="#A36A43"
                     android:textStyle="bold"
-                    android:textSize="12sp"/>
+                    android:textSize="12sp" />
 
+                <!-- TÊN CỬA HÀNG -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
                     android:text="Tên cửa hàng"
-                    android:textColor="#66442F"
+                    android:textColor="@color/accent_brown"
                     android:textStyle="bold"
-                    android:textSize="13sp"/>
+                    android:textSize="13sp" />
 
                 <EditText
                     android:id="@+id/edtShopName"
@@ -216,9 +223,10 @@
                     android:singleLine="true"
                     android:paddingStart="15dp"
                     android:paddingEnd="15dp"
-                    android:textColor="#FFF8F1"
+                    android:textColor="@color/card_cream"
                     android:textColorHint="#B5A59B"
-                    android:textSize="14sp"/>
+                    android:textSize="16sp"
+                    android:minHeight="52dp" />
 
                 <!-- TỈNH / THÀNH PHỐ -->
                 <TextView
@@ -226,9 +234,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="Tỉnh / Thành phố"
-                    android:textColor="#66442F"
+                    android:textColor="@color/accent_brown"
                     android:textStyle="bold"
-                    android:textSize="13sp"/>
+                    android:textSize="13sp" />
 
                 <Spinner
                     android:id="@+id/spShopProvince"
@@ -237,7 +245,7 @@
                     android:layout_marginTop="7dp"
                     android:background="@drawable/fixnear_auth_input"
                     android:paddingStart="15dp"
-                    android:paddingEnd="15dp"/>
+                    android:paddingEnd="15dp" />
 
                 <!-- PHƯỜNG / XÃ -->
                 <TextView
@@ -245,9 +253,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="Phường / Xã"
-                    android:textColor="#66442F"
+                    android:textColor="@color/accent_brown"
                     android:textStyle="bold"
-                    android:textSize="13sp"/>
+                    android:textSize="13sp" />
 
                 <Spinner
                     android:id="@+id/spShopWard"
@@ -256,16 +264,17 @@
                     android:layout_marginTop="7dp"
                     android:background="@drawable/fixnear_auth_input"
                     android:paddingStart="15dp"
-                    android:paddingEnd="15dp"/>
+                    android:paddingEnd="15dp" />
 
+                <!-- ĐỊA CHỈ CHI TIẾT -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
                     android:text="Địa chỉ chi tiết"
-                    android:textColor="#66442F"
+                    android:textColor="@color/accent_brown"
                     android:textStyle="bold"
-                    android:textSize="13sp"/>
+                    android:textSize="13sp" />
 
                 <EditText
                     android:id="@+id/edtShopAddress"
@@ -277,9 +286,10 @@
                     android:inputType="textPostalAddress|textMultiLine"
                     android:gravity="top"
                     android:padding="15dp"
-                    android:textColor="#FFF8F1"
+                    android:textColor="@color/card_cream"
                     android:textColorHint="#B5A59B"
-                    android:textSize="14sp"/>
+                    android:textSize="16sp"
+                    android:minHeight="52dp" />
             </LinearLayout>
 
             <!-- RIÊNG CHO TECHNICIAN -->
@@ -295,7 +305,7 @@
                     android:layout_height="1dp"
                     android:layout_marginTop="22dp"
                     android:layout_marginBottom="18dp"
-                    android:background="#E7D8CA"/>
+                    android:background="#E7D8CA" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -303,16 +313,17 @@
                     android:text="THÔNG TIN KỸ THUẬT"
                     android:textColor="#A36A43"
                     android:textStyle="bold"
-                    android:textSize="12sp"/>
+                    android:textSize="12sp" />
 
+                <!-- SỐ NĂM KINH NGHIỆM -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
                     android:text="Số năm kinh nghiệm"
-                    android:textColor="#66442F"
+                    android:textColor="@color/accent_brown"
                     android:textStyle="bold"
-                    android:textSize="13sp"/>
+                    android:textSize="13sp" />
 
                 <EditText
                     android:id="@+id/edtExperience"
@@ -326,18 +337,20 @@
                     android:singleLine="true"
                     android:paddingStart="15dp"
                     android:paddingEnd="15dp"
-                    android:textColor="#FFF8F1"
+                    android:textColor="@color/card_cream"
                     android:textColorHint="#B5A59B"
-                    android:textSize="14sp"/>
+                    android:textSize="16sp"
+                    android:minHeight="52dp" />
 
+                <!-- CHUYÊN MÔN -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
                     android:text="Chuyên môn"
-                    android:textColor="#66442F"
+                    android:textColor="@color/accent_brown"
                     android:textStyle="bold"
-                    android:textSize="13sp"/>
+                    android:textSize="13sp" />
 
                 <EditText
                     android:id="@+id/edtSpecialization"
@@ -350,9 +363,10 @@
                     android:singleLine="true"
                     android:paddingStart="15dp"
                     android:paddingEnd="15dp"
-                    android:textColor="#FFF8F1"
+                    android:textColor="@color/card_cream"
                     android:textColorHint="#B5A59B"
-                    android:textSize="14sp"/>
+                    android:textSize="16sp"
+                    android:minHeight="52dp" />
             </LinearLayout>
 
             <!-- MẬT KHẨU -->
@@ -361,9 +375,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="Mật khẩu"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textStyle="bold"
-                android:textSize="13sp"/>
+                android:textSize="13sp" />
 
             <FrameLayout
                 android:layout_width="match_parent"
@@ -381,9 +395,10 @@
                     android:singleLine="true"
                     android:paddingStart="15dp"
                     android:paddingEnd="65dp"
-                    android:textColor="#FFF8F1"
+                    android:textColor="@color/card_cream"
                     android:textColorHint="#B5A59B"
-                    android:textSize="14sp"/>
+                    android:textSize="16sp"
+                    android:minHeight="52dp" />
 
                 <TextView
                     android:id="@+id/btnShowPassword"
@@ -395,7 +410,7 @@
                     android:textColor="#E0A16D"
                     android:textSize="12sp"
                     android:clickable="true"
-                    android:focusable="true"/>
+                    android:focusable="true" />
             </FrameLayout>
 
             <!-- XÁC NHẬN MẬT KHẨU -->
@@ -404,9 +419,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:text="Xác nhận mật khẩu"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textStyle="bold"
-                android:textSize="13sp"/>
+                android:textSize="13sp" />
 
             <FrameLayout
                 android:layout_width="match_parent"
@@ -424,9 +439,10 @@
                     android:singleLine="true"
                     android:paddingStart="15dp"
                     android:paddingEnd="65dp"
-                    android:textColor="#FFF8F1"
+                    android:textColor="@color/card_cream"
                     android:textColorHint="#B5A59B"
-                    android:textSize="14sp"/>
+                    android:textSize="16sp"
+                    android:minHeight="52dp" />
 
                 <TextView
                     android:id="@+id/btnShowConfirmPassword"
@@ -438,7 +454,7 @@
                     android:textColor="#E0A16D"
                     android:textSize="12sp"
                     android:clickable="true"
-                    android:focusable="true"/>
+                    android:focusable="true" />
             </FrameLayout>
 
             <!-- ĐIỀU KHOẢN -->
@@ -449,11 +465,11 @@
                 android:layout_marginTop="18dp"
                 android:buttonTint="#C47D42"
                 android:text="Tôi đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của FixNear."
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="12sp"
                 android:lineSpacingExtra="2dp"
                 android:paddingTop="4dp"
-                android:paddingBottom="4dp"/>
+                android:paddingBottom="4dp" />
 
             <!-- NÚT ĐĂNG KÝ -->
             <androidx.appcompat.widget.AppCompatButton
@@ -468,7 +484,8 @@
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:stateListAnimator="@null"/>
+                android:stateListAnimator="@null"
+                android:minHeight="48dp" />
         </LinearLayout>
 
         <!-- ĐÃ CÓ TÀI KHOẢN -->
@@ -482,7 +499,7 @@
             android:textColor="#E0A16D"
             android:textSize="14sp"
             android:clickable="true"
-            android:focusable="true"/>
+            android:focusable="true" />
 
         <!-- CHÂN TRANG -->
         <TextView
@@ -493,6 +510,6 @@
             android:text="Kỹ thuật viên chuyên nghiệp  •  Dịch vụ minh bạch"
             android:textColor="#9C8778"
             android:textSize="11sp"
-            android:paddingBottom="10dp"/>
+            android:paddingBottom="10dp" />
     </LinearLayout>
 </ScrollView>

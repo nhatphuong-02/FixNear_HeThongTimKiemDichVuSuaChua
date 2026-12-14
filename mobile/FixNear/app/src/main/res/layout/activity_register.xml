@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#151210"
+    android:background="@color/background_dark"
     android:fillViewport="true"
     android:clipToPadding="false"
     android:fitsSystemWindows="true">
@@ -19,15 +18,14 @@
         android:paddingTop="20dp"
         android:paddingBottom="28dp">
 
-
-        <!-- THANH TRÊN: GIỐNG SHOP / TECH -->
+        <!-- ==================== HEADER ==================== -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <!-- Nút quay lại -->
+            <!-- BACK BUTTON -->
             <TextView
                 android:id="@+id/btnBack"
                 android:layout_width="48dp"
@@ -35,31 +33,32 @@
                 android:gravity="center"
                 android:text="‹"
                 android:textSize="32sp"
-                android:textColor="#FFF4EA"
+                android:textColor="@color/text_primary_dark"
                 android:background="@drawable/fixnear_role_card"
                 android:clickable="true"
                 android:focusable="true"
-                android:contentDescription="Quay lại"/>
+                android:contentDescription="Quay lại" />
 
-            <!-- Logo căn giữa -->
-            <TextView
+            <!-- BRAND LOGO -->
+            <com.example.fixnear.core.ui.BrandTextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="FixNear"
-                android:textSize="20sp"
-                android:textColor="#D8975B"
-                android:textStyle="bold"/>
+                android:textSize="28sp"
+                android:textColor="@color/accent_gold"
+                android:textStyle="bold"
+                android:fontFamily="sans-serif-medium" />
 
-            <!-- Cân bằng với nút bên trái -->
+            <!-- BALANCE SPACE -->
             <View
                 android:layout_width="48dp"
-                android:layout_height="1dp"/>
+                android:layout_height="1dp" />
 
         </LinearLayout>
 
-        <!-- NHÃN VAI TRÒ -->
+        <!-- ==================== ACCOUNT ROLE ==================== -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -71,9 +70,9 @@
             android:background="@drawable/fixnear_role_card"
             android:text="Tài khoản khách hàng"
             android:textColor="#E8AE7A"
-            android:textSize="12sp"/>
+            android:textSize="12sp" />
 
-        <!-- TIÊU ĐỀ -->
+        <!-- ==================== TITLE ==================== -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -81,9 +80,9 @@
             android:text="Tạo tài khoản"
             android:textSize="27sp"
             android:textStyle="bold"
-            android:textColor="#FFF4EA"/>
+            android:textColor="@color/text_primary_dark" />
 
-        <!-- MÔ TẢ -->
+        <!-- DESCRIPTION -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -92,10 +91,9 @@
             android:text="Tham gia FixNear để kết nối với dịch vụ sửa chữa gần bạn."
             android:textSize="13sp"
             android:lineSpacingExtra="3dp"
-            android:textColor="#C7B9AF"/>
+            android:textColor="@color/text_hint_dark" />
 
-
-        <!-- Form đăng ký -->
+        <!-- ==================== REGISTRATION FORM ==================== -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -105,14 +103,16 @@
             android:orientation="vertical"
             android:padding="18dp">
 
-            <!-- Họ tên -->
+            <!-- ==================== PERSONAL INFORMATION ==================== -->
+
+            <!-- FULL NAME -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Họ và tên"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="13sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/edtFullName"
@@ -125,20 +125,21 @@
                 android:singleLine="true"
                 android:paddingStart="15dp"
                 android:paddingEnd="15dp"
-                android:textColor="#FFF8F1"
+                android:textColor="@color/card_cream"
                 android:textColorHint="#A99A91"
-                android:textSize="14sp"
-                android:autofillHints="name"/>
+                android:textSize="16sp"
+                android:autofillHints="name"
+                android:minHeight="52dp" />
 
-            <!-- Email -->
+            <!-- EMAIL -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:text="Email"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="13sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/edtEmail"
@@ -151,20 +152,21 @@
                 android:singleLine="true"
                 android:paddingStart="15dp"
                 android:paddingEnd="15dp"
-                android:textColor="#FFF8F1"
+                android:textColor="@color/card_cream"
                 android:textColorHint="#A99A91"
-                android:textSize="14sp"
-                android:autofillHints="emailAddress"/>
+                android:textSize="16sp"
+                android:autofillHints="emailAddress"
+                android:minHeight="52dp" />
 
-            <!-- Số điện thoại -->
+            <!-- PHONE NUMBER -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:text="Số điện thoại"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="13sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/edtPhone"
@@ -178,20 +180,21 @@
                 android:singleLine="true"
                 android:paddingStart="15dp"
                 android:paddingEnd="15dp"
-                android:textColor="#FFF8F1"
+                android:textColor="@color/card_cream"
                 android:textColorHint="#A99A91"
-                android:textSize="14sp"
-                android:autofillHints="phone"/>
+                android:textSize="16sp"
+                android:autofillHints="phone"
+                android:minHeight="52dp" />
 
-            <!-- Ngày sinh -->
+            <!-- DATE OF BIRTH -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:text="Ngày sinh"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="13sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/edtDateOfBirth"
@@ -208,20 +211,20 @@
                 android:drawableEnd="@android:drawable/ic_menu_my_calendar"
                 android:drawableTint="#D8975B"
                 android:drawablePadding="8dp"
-                android:textColor="#FFF8F1"
+                android:textColor="@color/card_cream"
                 android:textColorHint="#A99A91"
-                android:textSize="14sp"/>
+                android:textSize="16sp"
+                android:minHeight="52dp" />
 
-            <!-- Giới tính -->
+            <!-- GENDER -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:text="Giới tính"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="13sp"
-                android:textStyle="bold"/>
-
+                android:textStyle="bold" />
 
             <RadioGroup
                 android:id="@+id/radioGroupGender"
@@ -239,7 +242,7 @@
                     android:text="Nam"
                     android:textColor="#493326"
                     android:textSize="14sp"
-                    app:buttonTint="@color/fixnear_radio_tint"/>
+                    app:buttonTint="@color/fixnear_radio_tint" />
 
                 <androidx.appcompat.widget.AppCompatRadioButton
                     android:id="@+id/rbFemale"
@@ -248,12 +251,11 @@
                     android:text="Nữ"
                     android:textColor="#493326"
                     android:textSize="14sp"
-                    app:buttonTint="@color/fixnear_radio_tint"/>
+                    app:buttonTint="@color/fixnear_radio_tint" />
 
             </RadioGroup>
 
-
-            <!-- THÔNG TIN ĐỊA CHỈ -->
+            <!-- ==================== ADDRESS INFORMATION ==================== -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -261,23 +263,23 @@
                 android:text="ĐỊA CHỈ CỦA BẠN"
                 android:textColor="#A36A43"
                 android:textSize="12sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="9dp"
                 android:layout_marginBottom="16dp"
-                android:background="#E7D8CA"/>
+                android:background="#E7D8CA" />
 
-            <!-- Tỉnh / Thành phố -->
+            <!-- PROVINCE / CITY -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Tỉnh / Thành phố"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="13sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <Spinner
                 android:id="@+id/spProvince"
@@ -287,17 +289,17 @@
                 android:background="@drawable/fixnear_auth_input"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
-                android:spinnerMode="dropdown"/>
+                android:spinnerMode="dropdown" />
 
-            <!-- Phường / Xã -->
+            <!-- WARD -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:text="Phường / Xã"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="13sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <Spinner
                 android:id="@+id/spWard"
@@ -307,17 +309,17 @@
                 android:background="@drawable/fixnear_auth_input"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
-                android:spinnerMode="dropdown"/>
+                android:spinnerMode="dropdown" />
 
-            <!-- Địa chỉ chi tiết -->
+            <!-- ADDRESS LINE -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:text="Địa chỉ chi tiết"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="13sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/edtAddressLine"
@@ -331,19 +333,22 @@
                 android:singleLine="true"
                 android:paddingStart="15dp"
                 android:paddingEnd="15dp"
-                android:textColor="#FFF8F1"
+                android:textColor="@color/card_cream"
                 android:textColorHint="#B5A59B"
-                android:textSize="14sp"/>
+                android:textSize="16sp"
+                android:minHeight="52dp" />
 
-            <!-- Mật khẩu -->
+            <!-- ==================== PASSWORD INFORMATION ==================== -->
+
+            <!-- PASSWORD -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="Mật khẩu"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="13sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -365,10 +370,11 @@
                     android:inputType="textPassword"
                     android:singleLine="true"
                     android:padding="0dp"
-                    android:textColor="#FFF8F1"
+                    android:textColor="@color/card_cream"
                     android:textColorHint="#A99A91"
-                    android:textSize="14sp"
-                    android:autofillHints="newPassword"/>
+                    android:textSize="16sp"
+                    android:autofillHints="newPassword"
+                    android:minHeight="52dp" />
 
                 <ImageView
                     android:id="@+id/ivTogglePassword"
@@ -376,21 +382,22 @@
                     android:layout_height="40dp"
                     android:padding="8dp"
                     android:src="@drawable/ic_eye"
-                    android:tint="#D9B9A1"
+                    app:tint="#D9B9A1"
                     android:contentDescription="Hiện hoặc ẩn mật khẩu"
                     android:clickable="true"
-                    android:focusable="true"/>
+                    android:focusable="true" />
+
             </LinearLayout>
 
-            <!-- Xác nhận mật khẩu -->
+            <!-- CONFIRM PASSWORD -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:text="Xác nhận mật khẩu"
-                android:textColor="#66442F"
+                android:textColor="@color/accent_brown"
                 android:textSize="13sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -412,10 +419,11 @@
                     android:inputType="textPassword"
                     android:singleLine="true"
                     android:padding="0dp"
-                    android:textColor="#FFF8F1"
+                    android:textColor="@color/card_cream"
                     android:textColorHint="#A99A91"
-                    android:textSize="14sp"
-                    android:autofillHints="newPassword"/>
+                    android:textSize="16sp"
+                    android:autofillHints="newPassword"
+                    android:minHeight="52dp" />
 
                 <ImageView
                     android:id="@+id/ivToggleConfirmPassword"
@@ -423,14 +431,14 @@
                     android:layout_height="40dp"
                     android:padding="8dp"
                     android:src="@drawable/ic_eye"
-                    android:tint="#D9B9A1"
+                    app:tint="#D9B9A1"
                     android:contentDescription="Hiện hoặc ẩn xác nhận mật khẩu"
                     android:clickable="true"
-                    android:focusable="true"/>
+                    android:focusable="true" />
+
             </LinearLayout>
 
-            <!-- Nút đăng ký -->
-
+            <!-- ==================== REGISTER BUTTON ==================== -->
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnRegister"
                 android:layout_width="match_parent"
@@ -443,11 +451,12 @@
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:stateListAnimator="@null"/>
+                android:stateListAnimator="@null"
+                android:minHeight="48dp" />
 
         </LinearLayout>
 
-        <!-- Chuyển đăng nhập -->
+        <!-- ==================== LOGIN NAVIGATION ==================== -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -459,8 +468,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Đã có tài khoản?"
-                android:textColor="#C7B9AF"
-                android:textSize="14sp"/>
+                android:textColor="@color/text_hint_dark"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/tvGoToLogin"
@@ -470,7 +479,10 @@
                 android:text="Đăng nhập"
                 android:textColor="#E0A16D"
                 android:textStyle="bold"
-                android:textSize="14sp"/>
+                android:textSize="14sp" />
+
         </LinearLayout>
+
     </LinearLayout>
+
 </ScrollView>

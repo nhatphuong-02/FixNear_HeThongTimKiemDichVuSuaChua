@@ -7,14 +7,12 @@
     android:background="@color/background_dark"
     android:orientation="vertical"
     android:padding="20dp">
-
     <!-- HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-
         <TextView
             android:id="@+id/btnBackPayment"
             android:layout_width="48dp"
@@ -26,7 +24,6 @@
             android:contentDescription="Quay lại"
             android:clickable="true"
             android:focusable="true" />
-
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -36,21 +33,17 @@
             android:textSize="21sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary_dark" />
-
     </LinearLayout>
-
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="true">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingBottom="24dp">
-
             <!-- TRANG THAI -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -58,14 +51,14 @@
                 android:layout_marginTop="20dp"
                 app:cardBackgroundColor="@color/card_cream"
                 app:cardCornerRadius="18dp"
-                app:cardElevation="2dp">
-
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_card">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="18dp">
-
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -73,7 +66,6 @@
                         android:textColor="@color/text_primary_card"
                         android:textSize="18sp"
                         android:textStyle="bold" />
-
                     <TextView
                         android:id="@+id/tvPaymentStatus"
                         android:layout_width="match_parent"
@@ -83,13 +75,11 @@
                         android:textColor="@color/accent_gold_dark"
                         android:textSize="17sp"
                         android:textStyle="bold" />
-
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginTop="16dp"
                         android:background="@color/border_card" />
-
                     <TextView
                         android:id="@+id/tvPaymentRepairId"
                         android:layout_width="match_parent"
@@ -98,7 +88,6 @@
                         android:text="Mã yêu cầu sửa chữa: --"
                         android:textColor="@color/text_secondary_card"
                         android:textSize="14sp" />
-
                     <TextView
                         android:id="@+id/tvPaymentInvoiceId"
                         android:layout_width="match_parent"
@@ -107,10 +96,8 @@
                         android:text="Mã hóa đơn: --"
                         android:textColor="@color/text_secondary_card"
                         android:textSize="14sp" />
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
             <!-- SO TIEN -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -118,14 +105,14 @@
                 android:layout_marginTop="16dp"
                 app:cardBackgroundColor="@color/card_cream"
                 app:cardCornerRadius="18dp"
-                app:cardElevation="2dp">
-
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_card">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="18dp">
-
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -133,7 +120,6 @@
                         android:textColor="@color/text_primary_card"
                         android:textSize="17sp"
                         android:textStyle="bold" />
-
                     <TextView
                         android:id="@+id/tvPaymentAmount"
                         android:layout_width="match_parent"
@@ -143,7 +129,6 @@
                         android:textColor="@color/accent_gold_dark"
                         android:textSize="28sp"
                         android:textStyle="bold" />
-
                     <TextView
                         android:id="@+id/tvPaymentAmountDescription"
                         android:layout_width="match_parent"
@@ -152,10 +137,8 @@
                         android:text="Chưa có thông tin số tiền"
                         android:textColor="@color/text_secondary_card"
                         android:textSize="13sp" />
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
             <!-- CHI TIET THANH TOAN -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -163,14 +146,14 @@
                 android:layout_marginTop="16dp"
                 app:cardBackgroundColor="@color/card_cream"
                 app:cardCornerRadius="18dp"
-                app:cardElevation="2dp">
-
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_card">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="18dp">
-
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -178,7 +161,6 @@
                         android:textColor="@color/text_primary_card"
                         android:textSize="18sp"
                         android:textStyle="bold" />
-
                     <TextView
                         android:id="@+id/tvPaymentMethod"
                         android:layout_width="match_parent"
@@ -187,7 +169,6 @@
                         android:text="Phương thức: --"
                         android:textColor="@color/text_secondary_card"
                         android:textSize="15sp" />
-
                     <TextView
                         android:id="@+id/tvPaymentTime"
                         android:layout_width="match_parent"
@@ -196,7 +177,6 @@
                         android:text="Thời gian thanh toán: --"
                         android:textColor="@color/text_secondary_card"
                         android:textSize="15sp" />
-
                     <TextView
                         android:id="@+id/tvPaymentTransactionId"
                         android:layout_width="match_parent"
@@ -205,10 +185,8 @@
                         android:text="Mã giao dịch: --"
                         android:textColor="@color/text_secondary_card"
                         android:textSize="15sp" />
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
             <!-- THONG BAO -->
             <ProgressBar
                 android:id="@+id/progressPayment"
@@ -218,7 +196,6 @@
                 android:layout_marginTop="20dp"
                 android:indeterminateTint="@color/accent_gold"
                 android:visibility="gone" />
-
             <TextView
                 android:id="@+id/tvPaymentMessage"
                 android:layout_width="match_parent"
@@ -229,8 +206,6 @@
                 android:text="Thông tin thanh toán sẽ hiển thị khi được hệ thống cung cấp."
                 android:textColor="@color/text_secondary_dark"
                 android:textSize="13sp" />
-
         </LinearLayout>
     </ScrollView>
-
 </LinearLayout>

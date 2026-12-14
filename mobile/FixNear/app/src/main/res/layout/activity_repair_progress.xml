@@ -8,7 +8,7 @@
     android:orientation="vertical"
     android:padding="20dp">
 
-    <!-- THANH TIEU DE -->
+    <!-- ==================== HEADER ==================== -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -35,8 +35,10 @@
             android:textColor="@color/input_text"
             android:textSize="22sp"
             android:textStyle="bold" />
+
     </LinearLayout>
 
+    <!-- ==================== REPAIR CONTENT ==================== -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -49,14 +51,16 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- TRANG THAI CONG VIEC -->
+            <!-- ==================== REPAIR STATUS ==================== -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 app:cardBackgroundColor="@color/card_cream"
-                app:cardCornerRadius="20dp"
-                xmlns:app="http://schemas.android.com/apk/res-auto">
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -81,20 +85,25 @@
                         android:text="Trạng thái: Chưa tải"
                         android:textColor="@color/accent_brown"
                         android:textSize="15sp" />
+
                 </LinearLayout>
+
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- BAT DAU SUA CHUA -->
+            <!-- ==================== START REPAIR ==================== -->
             <Button
                 android:id="@+id/btnStartRepair"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="20dp"
                 android:text="Bắt đầu sửa chữa"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 android:backgroundTint="@color/accent_gold"
-                android:enabled="false" />
+                android:enabled="false"
+                android:minHeight="48dp"
+                android:textAllCaps="false" />
 
+            <!-- REPAIR LOADING STATE -->
             <ProgressBar
                 android:id="@+id/progressRepair"
                 android:layout_width="wrap_content"
@@ -104,6 +113,7 @@
                 android:indeterminateTint="@color/accent_gold"
                 android:visibility="gone" />
 
+            <!-- REPAIR MESSAGE -->
             <TextView
                 android:id="@+id/tvRepairMessage"
                 android:layout_width="match_parent"
@@ -112,24 +122,30 @@
                 android:gravity="center"
                 android:textColor="@color/input_hint"
                 android:textSize="14sp" />
+
+            <!-- RETRY LOADING -->
             <Button
                 android:id="@+id/btnRetryRepairStatus"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="12dp"
                 android:text="Thử tải lại"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 android:backgroundTint="@color/accent_gold"
-                android:visibility="gone" />
-            <!-- GHI NHAN LINH KIEN -->
+                android:visibility="gone"
+                android:minHeight="48dp"
+                android:textAllCaps="false" />
+
+            <!-- ==================== RECORD USED PARTS ==================== -->
             <com.google.android.material.card.MaterialCardView
-                xmlns:app="http://schemas.android.com/apk/res-auto"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 app:cardBackgroundColor="@color/card_cream"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp">
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -153,12 +169,15 @@
                         android:textColor="@color/text_secondary_card"
                         android:textSize="13sp" />
 
+                    <!-- PART SELECTION -->
                     <Spinner
                         android:id="@+id/spinnerRepairPart"
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
                         android:layout_marginTop="16dp"
                         android:enabled="false" />
+
+                    <!-- APPROVED PART INFORMATION -->
                     <TextView
                         android:id="@+id/tvApprovedPartInfo"
                         android:layout_width="match_parent"
@@ -171,6 +190,7 @@
                         android:lineSpacingExtra="5dp"
                         android:textColor="@color/text_primary_card" />
 
+                    <!-- PART QUANTITY -->
                     <EditText
                         android:id="@+id/edtRepairPartQuantity"
                         android:layout_width="match_parent"
@@ -181,13 +201,16 @@
                         android:inputType="numberDecimal"
                         android:backgroundTint="@color/accent_gold"
                         android:textColor="@color/text_primary_card"
-                        android:textColorHint="@color/text_secondary_card" />
+                        android:textColorHint="@color/text_secondary_card"
+                        android:textSize="16sp"
+                        android:minHeight="52dp" />
 
+                    <!-- PART NOTE -->
                     <EditText
                         android:id="@+id/edtRepairPartNote"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:minHeight="80dp"
+                        android:minHeight="52dp"
                         android:layout_marginTop="12dp"
                         android:padding="12dp"
                         android:gravity="top"
@@ -196,28 +219,33 @@
                         android:maxLength="500"
                         android:backgroundTint="@color/accent_gold"
                         android:textColor="@color/text_primary_card"
-                        android:textColorHint="@color/text_secondary_card" />
+                        android:textColorHint="@color/text_secondary_card"
+                        android:textSize="16sp" />
 
+                    <!-- RECORD PART BUTTON -->
                     <Button
                         android:id="@+id/btnRecordRepairPart"
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
                         android:layout_marginTop="16dp"
                         android:text="Ghi nhận linh kiện"
-                        android:textColor="@color/button_primary_text"
+                        android:textColor="@color/text_primary_card"
                         android:backgroundTint="@color/accent_gold"
-                        android:enabled="false" />
+                        android:enabled="false"
+                        android:minHeight="48dp"
+                        android:textAllCaps="false" />
 
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
-            <!-- LICH SU LINH KIEN -->
+
+            <!-- ==================== PART USAGE HISTORY ==================== -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 app:cardBackgroundColor="@color/card_cream"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="18dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/border_card"
                 app:strokeWidth="1dp">
@@ -244,6 +272,7 @@
                         android:textColor="@color/text_secondary_card"
                         android:textSize="13sp" />
 
+                    <!-- TOTAL PART VALUE -->
                     <TextView
                         android:id="@+id/tvPartHistoryTotal"
                         android:layout_width="match_parent"
@@ -254,6 +283,7 @@
                         android:textSize="17sp"
                         android:textStyle="bold" />
 
+                    <!-- REFRESH PART HISTORY -->
                     <Button
                         android:id="@+id/btnRefreshPartHistory"
                         android:layout_width="match_parent"
@@ -262,8 +292,10 @@
                         android:text="Tải lại linh kiện"
                         android:textAllCaps="false"
                         android:backgroundTint="@color/accent_gold"
-                        android:textColor="@color/button_primary_text" />
+                        android:textColor="@color/text_primary_card"
+                        android:minHeight="48dp" />
 
+                    <!-- PART HISTORY LOADING -->
                     <ProgressBar
                         android:id="@+id/progressPartHistory"
                         android:layout_width="32dp"
@@ -273,6 +305,7 @@
                         android:indeterminateTint="@color/accent_gold"
                         android:visibility="gone" />
 
+                    <!-- PART HISTORY STATE -->
                     <TextView
                         android:id="@+id/tvPartHistoryState"
                         android:layout_width="match_parent"
@@ -283,6 +316,7 @@
                         android:textColor="@color/text_secondary_card"
                         android:textSize="14sp" />
 
+                    <!-- DYNAMIC PART HISTORY ITEMS -->
                     <LinearLayout
                         android:id="@+id/layoutPartHistoryItems"
                         android:layout_width="match_parent"
@@ -293,15 +327,17 @@
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
-            <!-- HOAN TAT SUA CHUA -->
+
+            <!-- ==================== COMPLETE REPAIR ==================== -->
             <com.google.android.material.card.MaterialCardView
-                xmlns:app="http://schemas.android.com/apk/res-auto"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 app:cardBackgroundColor="@color/card_cream"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp">
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/border_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -325,7 +361,7 @@
                         android:textColor="@color/text_secondary_card"
                         android:textSize="14sp" />
 
-                    <!-- KET QUA SUA CHUA -->
+                    <!-- REPAIR RESULT -->
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -340,7 +376,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:minHeight="90dp"
+                        android:minHeight="52dp"
                         android:gravity="top"
                         android:padding="12dp"
                         android:hint="Nhập kết quả sửa chữa"
@@ -348,9 +384,10 @@
                         android:maxLength="1000"
                         android:backgroundTint="@color/accent_gold"
                         android:textColor="@color/text_primary_card"
-                        android:textColorHint="@color/text_secondary_card" />
+                        android:textColorHint="@color/text_secondary_card"
+                        android:textSize="16sp" />
 
-                    <!-- CONG VIEC DA THUC HIEN -->
+                    <!-- COMPLETED WORK DESCRIPTION -->
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -365,7 +402,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:minHeight="90dp"
+                        android:minHeight="52dp"
                         android:gravity="top"
                         android:padding="12dp"
                         android:hint="Mô tả những việc đã làm"
@@ -373,9 +410,10 @@
                         android:maxLength="2000"
                         android:backgroundTint="@color/accent_gold"
                         android:textColor="@color/text_primary_card"
-                        android:textColorHint="@color/text_secondary_card" />
+                        android:textColorHint="@color/text_secondary_card"
+                        android:textSize="16sp" />
 
-                    <!-- KHUYEN NGHI -->
+                    <!-- RECOMMENDATION -->
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -390,7 +428,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:minHeight="90dp"
+                        android:minHeight="52dp"
                         android:gravity="top"
                         android:padding="12dp"
                         android:hint="Nhập khuyến nghị nếu có"
@@ -398,18 +436,23 @@
                         android:maxLength="1000"
                         android:backgroundTint="@color/accent_gold"
                         android:textColor="@color/text_primary_card"
-                        android:textColorHint="@color/text_secondary_card" />
+                        android:textColorHint="@color/text_secondary_card"
+                        android:textSize="16sp" />
 
+                    <!-- COMPLETE REPAIR BUTTON -->
                     <Button
                         android:id="@+id/btnCompleteRepair"
                         android:layout_width="match_parent"
                         android:layout_height="52dp"
                         android:layout_marginTop="16dp"
                         android:text="Xác nhận hoàn tất"
-                        android:textColor="@color/button_primary_text"
+                        android:textColor="@color/text_primary_card"
                         android:backgroundTint="@color/accent_gold"
-                        android:enabled="false" />
+                        android:enabled="false"
+                        android:minHeight="48dp"
+                        android:textAllCaps="false" />
 
+                    <!-- COMPLETION STATE MESSAGE -->
                     <TextView
                         android:id="@+id/tvCompleteRepairMessage"
                         android:layout_width="match_parent"
@@ -425,6 +468,7 @@
             </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
+
     </ScrollView>
 
 </LinearLayout>

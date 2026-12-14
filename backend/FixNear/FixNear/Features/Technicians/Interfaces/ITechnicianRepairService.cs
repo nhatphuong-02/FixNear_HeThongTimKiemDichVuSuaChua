@@ -5,6 +5,7 @@ namespace FixNear.Features.Technicians.Interfaces;
 
 public interface ITechnicianRepairService
 {
+    Task<object> GetQuotesAsync(int userId, int repairRequestId);
     // Bắt đầu khảo sát
     Task StartSurveyAsync(
         int userId,
@@ -23,6 +24,9 @@ public interface ITechnicianRepairService
     Task StartRepairAsync(
         int userId,
         int repairRequestId);
+
+    // Đọc linh kiện được duyệt và lịch sử theo đúng phân công đang nhận.
+    Task<TechnicianPartsSnapshot> GetPartUsagesAsync(int userId, int repairRequestId);
 
     // Ghi nhận linh kiện thực tế đã sử dụng
     Task<int> RecordPartUsageAsync(
