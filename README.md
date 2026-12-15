@@ -14,6 +14,7 @@
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-74%20b%E1%BA%A3ng-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![Gemini](https://img.shields.io/badge/AI-Google%20Gemini-4285F4?logo=googlegemini&logoColor=white)
 ![SignalR](https://img.shields.io/badge/Realtime-SignalR-0078D4)
+![Firebase](https://img.shields.io/badge/Push-Firebase%20FCM-FFCA28?logo=firebase&logoColor=black)
 ![JWT](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white)
 
 </div>
@@ -148,7 +149,7 @@ Trong một cửa hàng, thành viên còn có vai trò nội bộ **Owner / Man
 
 ## 🚀 Điểm nhấn kỹ thuật
 
-### 🤖 Trợ lý AI (Google Gemini) 
+### 🤖 Trợ lý AI (Google Gemini) — thiết kế để *không bịa*
 - **Chatbot theo vai trò** lưu lịch sử hội thoại, tra cứu hồ sơ nghiệp vụ thật (yêu cầu, lịch hẹn, báo giá, hóa đơn, bảo hành, doanh thu, khiếu nại…) qua **22 nhóm tra cứu**.
 - **Backend tự nhận diện ý định và ID**, không để AI tự suy đoán mã hồ sơ.
 - **Gợi ý dịch vụ:** AI chỉ *xếp hạng* các dịch vụ đã lấy từ database; đầu ra bắt buộc theo **JSON schema** và mọi ID được **đối chiếu lại với DB**. AI không được tự sinh ID, giá hay cửa hàng; dữ liệu đầu vào luôn được coi là dữ liệu, không phải chỉ dẫn.
@@ -176,15 +177,14 @@ Trong một cửa hàng, thành viên còn có vai trò nội bộ **Owner / Man
 
 ---
 
-
 ## 🛠️ Công nghệ sử dụng
 
 | Lớp | Công nghệ |
 |---|---|
-| **Mobile** | Kotlin · Android (minSdk 24, targetSdk 37) · XML + ViewBinding · Material Design · Retrofit + Gson · Glide · RecyclerView|
-| **Backend** | C# · .NET 10 · ASP.NET Core Web API + MVC (Razor, Areas) · Entity Framework Core 10 · SignalR · JWT Bearer · Swagger / OpenAPI · MailKit  |
-| **Database** | Microsoft SQL Server  — 74 bảng, 71 index, trigger / stored procedure |
-| **Dịch vụ ngoài** | Google Gemini · LocationIQ  · SMTP |
+| **Mobile** | Kotlin · Android (minSdk 24, targetSdk 37) · XML + ViewBinding · Material Design · Retrofit + Gson · Glide · RecyclerView · Firebase Cloud Messaging |
+| **Backend** | C# · .NET 10 · ASP.NET Core Web API + MVC (Razor, Areas) · Entity Framework Core 10 · SignalR · JWT Bearer · Swagger / OpenAPI · MailKit · Hosted Services |
+| **Database** | Microsoft SQL Server (collation `Vietnamese_CI_AS`, `READ_COMMITTED_SNAPSHOT`) — 74 bảng, 71 index, trigger / stored procedure |
+| **Dịch vụ ngoài** | Google Gemini · LocationIQ · Firebase Cloud Messaging · SMTP |
 | **Công cụ** | Git / GitHub · Android Studio · Visual Studio · SSMS · Postman · Figma · Trello |
 
 ---
@@ -215,9 +215,90 @@ FixNear/
 
 ---
 
+## ⚙️ Hướng dẫn cài đặt
+
+### Yêu cầu
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- SQL Server hoặc **LocalDB** (đi kèm Visual Studio) + SSMS
+- Android Studio (bản hỗ trợ Android Gradle Plugin 9.3) và emulator hoặc thiết bị thật
+- *(Tùy chọn)* khóa Gemini, LocationIQ, dự án Firebase
+
+### 1️⃣ Cơ sở dữ liệu
+
+Mở **SSMS** và chạy **lần lượt, mỗi file trong một cửa sổ query mới**:
+
+1. `database/FixNearDB.sql` — tạo database `FixNearDB` cùng toàn bộ cấu trúc
+2. `database/DataFixNear.sql` — nạp dữ liệu tĩnh
+
+> ℹ️ Script chỉ chạy trên database **chưa tồn tại** và sẽ dừng để không ghi đè dữ liệu cũ. Dữ liệu tĩnh **không** kèm tài khoản mẫu — hãy tạo tài khoản ở bước 2.
+
+### 2️⃣ Backend
+
+```powershell
+cd backend/FixNear/FixNear
+
+# Bắt buộc: khóa ký JWT (tối thiểu 32 ký tự ngẫu nhiên)
+dotnet user-secrets set "Jwt:Key" "<chuoi-ngau-nhien-tu-32-ky-tu-tro-len>"
+
+# Cần để gửi OTP đăng ký (Gmail: dùng App Password)
+dotnet user-secrets set "EmailSettings:SenderEmail" "you@gmail.com"
+dotnet user-secrets set "EmailSettings:Username"    "you@gmail.com"
+dotnet user-secrets set "EmailSettings:Password"    "<app-password>"
+
+# Chỉ khi không dùng LocalDB mặc định
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<connection-string>"
+```
+
+**Tạo tài khoản Admin đầu tiên:**
+
+```powershell
+$env:FIXNEAR_ADMIN_EMAIL    = "admin@example.com"
+$env:FIXNEAR_ADMIN_PASSWORD = "<mat-khau-toi-thieu-12-ky-tu>"
+$env:FIXNEAR_ADMIN_NAME     = "Quản trị FixNear"   # tùy chọn
+dotnet run -- --create-admin
+```
+
+**Chạy server:**
+
+```powershell
+dotnet run --launch-profile http
+```
+
+| | Địa chỉ |
+|---|---|
+| Web Portal | `http://localhost:5150` |
+| Swagger UI *(chỉ môi trường Development)* | `http://localhost:5150/swagger` |
+
+> Server lắng nghe trên `0.0.0.0:5150` để điện thoại thật cùng mạng LAN kết nối được. Nhớ cho phép cổng **5150** qua tường lửa.
+
+### 3️⃣ Ứng dụng Android
+
+1. Mở thư mục `mobile/FixNear` bằng **Android Studio**, chờ Gradle sync.
+2. Trỏ ứng dụng tới backend bằng thuộc tính `fixnear.apiBaseUrl` (**phải kết thúc bằng `/`**):
+
+```bash
+# Emulator (10.0.2.2 chính là localhost của máy chủ)
+./gradlew assembleDebug -Pfixnear.apiBaseUrl=http://10.0.2.2:5150/
+
+# Điện thoại thật: dùng IP LAN của máy chạy backend
+./gradlew assembleDebug -Pfixnear.apiBaseUrl=http://192.168.1.10:5150/
+```
+
+Hoặc đặt cố định trong `gradle.properties`:
+
+```properties
+fixnear.apiBaseUrl=http://10.0.2.2:5150/
+```
+
+> 🔓 Bản **debug** cho phép HTTP; bản **release** yêu cầu HTTPS.
+> 🔔 Muốn dùng push notification: đặt `google-services.json` (tải từ Firebase Console) vào `mobile/FixNear/app/`. Không có tệp này, ứng dụng vẫn chạy bình thường.
+
+---
+
 ## 🔧 Cấu hình
 
-Cấu hình nhạy cảm **không** được commit — đặt qua **User Secrets** hoặc **biến môi trường** 
+Cấu hình nhạy cảm **không** được commit — đặt qua **User Secrets** hoặc **biến môi trường** (ví dụ `Jwt__Key`).
 
 | Khóa | Bắt buộc | Ý nghĩa |
 |---|:-:|---|
@@ -226,7 +307,8 @@ Cấu hình nhạy cảm **không** được commit — đặt qua **User Secret
 | `Jwt:ExpireMinutes` | — | Thời hạn access token (mặc định 15 phút) |
 | `EmailSettings:*` | ✅ | SMTP gửi OTP (`SmtpServer`, `Port`, `SenderEmail`, `Username`, `Password`) |
 | `AiSuggestion:Enabled` · `ApiKey` · `Model` | — | Bật chatbot và gợi ý dịch vụ bằng Gemini (mặc định **tắt**) |
-| `LocationIQ:ApiKey` | — | Chuyển địa chỉ thành tọa độ || — | Gửi push qua FCM (mặc định **tắt**) |
+| `LocationIQ:ApiKey` | — | Chuyển địa chỉ thành tọa độ |
+| `Push:Enabled` · `ProjectId` · `ClientEmail` · `PrivateKey` | — | Gửi push qua FCM (mặc định **tắt**) |
 | `FIXNEAR_ADMIN_EMAIL` · `_PASSWORD` · `_NAME` | — | Chỉ dùng khi chạy `--create-admin` |
 
 ---
@@ -237,6 +319,19 @@ Cấu hình nhạy cảm **không** được commit — đặt qua **User Secret
 - Xác thực bằng header `Authorization: Bearer <JWT>`; quyền hạn theo vai trò `1–4`.
 - **Swagger UI** có sẵn ở môi trường Development, hỗ trợ nhập Bearer token.
 - Import `postman/FixNear.postman_collection.json` — **90 request** trong 9 nhóm: *Auth, AccountSecurity, Customer, Customer Search, Shop, Technician, Schedule, Messaging, Notification*. Base URL mặc định `http://localhost:5150`; đăng nhập qua nhóm **Auth** rồi dán JWT nhận được vào biến token tương ứng.
+
+---
+
+## 🧪 Kiểm thử
+
+```bash
+cd mobile/FixNear
+
+./gradlew testDebugUnitTest            # 22 file unit test
+./gradlew connectedDebugAndroidTest    # 14 file UI test (cần emulator/thiết bị)
+```
+
+Phạm vi kiểm thử gồm: hợp đồng API và DTO, xử lý lỗi mạng và `AuthInterceptor`, phân trang danh mục, quy tắc bảo hành, chính sách báo giá, chính sách thao tác phân công, định tuyến push, `CatalogViewModel`, cùng các bài UI test theo luồng nghiệp vụ của từng vai trò.
 
 ---
 
@@ -289,6 +384,8 @@ Cấu hình nhạy cảm **không** được commit — đặt qua **User Secret
 ---
 
 <div align="center">
+
+⭐ Nếu thấy dự án hữu ích, hãy tặng repo một **Star** nhé!
 
 **FixNear** — *Tìm dịch vụ sửa chữa gần bạn* 🔧
 
