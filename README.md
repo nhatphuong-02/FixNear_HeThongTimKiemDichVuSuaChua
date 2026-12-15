@@ -14,7 +14,6 @@
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-74%20b%E1%BA%A3ng-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![Gemini](https://img.shields.io/badge/AI-Google%20Gemini-4285F4?logo=googlegemini&logoColor=white)
 ![SignalR](https://img.shields.io/badge/Realtime-SignalR-0078D4)
-![Firebase](https://img.shields.io/badge/Push-Firebase%20FCM-FFCA28?logo=firebase&logoColor=black)
 ![JWT](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white)
 
 </div>
@@ -149,7 +148,7 @@ Trong một cửa hàng, thành viên còn có vai trò nội bộ **Owner / Man
 
 ## 🚀 Điểm nhấn kỹ thuật
 
-### 🤖 Trợ lý AI (Google Gemini) — thiết kế để *không bịa*
+### 🤖 Trợ lý AI (Google Gemini) 
 - **Chatbot theo vai trò** lưu lịch sử hội thoại, tra cứu hồ sơ nghiệp vụ thật (yêu cầu, lịch hẹn, báo giá, hóa đơn, bảo hành, doanh thu, khiếu nại…) qua **22 nhóm tra cứu**.
 - **Backend tự nhận diện ý định và ID**, không để AI tự suy đoán mã hồ sơ.
 - **Gợi ý dịch vụ:** AI chỉ *xếp hạng* các dịch vụ đã lấy từ database; đầu ra bắt buộc theo **JSON schema** và mọi ID được **đối chiếu lại với DB**. AI không được tự sinh ID, giá hay cửa hàng; dữ liệu đầu vào luôn được coi là dữ liệu, không phải chỉ dẫn.
@@ -181,10 +180,10 @@ Trong một cửa hàng, thành viên còn có vai trò nội bộ **Owner / Man
 
 | Lớp | Công nghệ |
 |---|---|
-| **Mobile** | Kotlin · Android (minSdk 24, targetSdk 37) · XML + ViewBinding · Material Design · Retrofit + Gson · Glide · RecyclerView · Firebase Cloud Messaging |
+| **Mobile** | Kotlin · Android (minSdk 24, targetSdk 37) · XML + ViewBinding · Material Design · Retrofit + Gson · Glide · RecyclerView |
 | **Backend** | C# · .NET 10 · ASP.NET Core Web API + MVC (Razor, Areas) · Entity Framework Core 10 · SignalR · JWT Bearer · Swagger / OpenAPI · MailKit · Hosted Services |
-| **Database** | Microsoft SQL Server (collation `Vietnamese_CI_AS`, `READ_COMMITTED_SNAPSHOT`) — 74 bảng, 71 index, trigger / stored procedure |
-| **Dịch vụ ngoài** | Google Gemini · LocationIQ · Firebase Cloud Messaging · SMTP |
+| **Database** | Microsoft SQL Server — 74 bảng, 71 index, trigger / stored procedure |
+| **Dịch vụ ngoài** | Google Gemini · LocationIQ · SMTP |
 | **Công cụ** | Git / GitHub · Android Studio · Visual Studio · SSMS · Postman · Figma · Trello |
 
 ---
