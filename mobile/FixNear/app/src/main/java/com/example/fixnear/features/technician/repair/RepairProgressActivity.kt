@@ -831,7 +831,17 @@ class RepairProgressActivity : AppCompatActivity() {
                         else -> "Trạng thái #$status"
                     }
 
-                tvStatus.text = "Trạng thái: $statusText"
+                val stage = when (status) {
+                    2, 4 -> "Mới tiếp nhận"
+                    5, 6, 7, 8 -> "Đang xử lý"
+                    9, 10 -> "Hoàn thành"
+                    else -> "Trạng thái khác"
+                }
+
+                tvStatus.text = "Trạng thái: $stage - $statusText"
+
+                btnRetry.text = "Cập nhật trạng thái"
+                btnRetry.visibility = View.VISIBLE
 
                 btnStart.isEnabled = status == RepairStatus.QUOTE_APPROVED
 

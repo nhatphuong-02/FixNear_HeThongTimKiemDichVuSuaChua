@@ -226,40 +226,27 @@ class AssignmentAdapter(
     // ============================
 
     private fun getStatusText(item: TechnicianAssignment): String {
-
-        // Trang thai phan cong duoc uu tien
-        // neu KTV da tu choi hoac bi huy phan cong.
-
         when (item.assignmentStatus) {
-            AssignStatus.REJECTED -> return "●  ĐÃ TỪ CHỐI PHÂN CÔNG"
+            AssignStatus.REJECTED ->
+                return "● ĐÃ TỪ CHỐI PHÂN CÔNG"
 
-            AssignStatus.CANCELLED -> return "●  PHÂN CÔNG ĐÃ HỦY"
+            AssignStatus.CANCELLED ->
+                return "● PHÂN CÔNG ĐÃ HỦY"
         }
 
         return when (item.repairStatus) {
-            1 -> "●  CHỜ CỬA HÀNG TIẾP NHẬN"
-
-            2 -> "●  CHỜ NHẬN VIỆC"
-
-            3 -> "●  YÊU CẦU BỊ TỪ CHỐI"
-
-            RepairStatus.ASSIGNED -> "●  ĐÃ PHÂN CÔNG"
-
-            RepairStatus.INSPECTING -> "●  ĐANG KHẢO SÁT"
-
-            RepairStatus.QUOTED -> "●  ĐÃ BÁO GIÁ"
-
-            RepairStatus.QUOTE_APPROVED -> "●  ĐÃ DUYỆT BÁO GIÁ"
-
-            RepairStatus.REPAIRING -> "●  ĐANG SỬA CHỮA"
-
-            RepairStatus.COMPLETED -> "●  ĐÃ HOÀN THÀNH"
-
-            10 -> "●  ĐÃ THANH TOÁN"
-
-            11 -> "●  YÊU CẦU ĐÃ HỦY"
-
-            else -> "●  TRẠNG THÁI ${item.repairStatus}"
+            1 -> "● CHỜ TIẾP NHẬN"
+            2 -> "● MỚI TIẾP NHẬN - CHỜ NHẬN VIỆC"
+            3 -> "● YÊU CẦU BỊ TỪ CHỐI"
+            4 -> "● MỚI TIẾP NHẬN - ĐÃ PHÂN CÔNG"
+            5 -> "● ĐANG XỬ LÝ - KHẢO SÁT"
+            6 -> "● ĐANG XỬ LÝ - ĐÃ BÁO GIÁ"
+            7 -> "● ĐANG XỬ LÝ - ĐÃ DUYỆT GIÁ"
+            8 -> "● ĐANG XỬ LÝ - SỬA CHỮA"
+            9 -> "● HOÀN THÀNH SỬA CHỮA"
+            10 -> "● HOÀN THÀNH - ĐÃ THANH TOÁN"
+            11 -> "● YÊU CẦU ĐÃ HỦY"
+            else -> "● TRẠNG THÁI KHÔNG XÁC ĐỊNH"
         }
     }
 
