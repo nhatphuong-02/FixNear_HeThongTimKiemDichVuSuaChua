@@ -9,6 +9,7 @@ public class ChangePasswordRequestDto
 
     [Required]
     [MinLength(8)]
+    [FixNear.Infrastructure.Validation.StrongPassword]
     public string NewPassword { get; set; } = null!;
 
     [Required]

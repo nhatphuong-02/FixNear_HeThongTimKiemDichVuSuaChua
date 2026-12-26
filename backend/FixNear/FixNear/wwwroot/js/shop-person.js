@@ -31,9 +31,6 @@
                 else facts.push(['Kinh nghiệm', row.experienceYears == null ? null : row.experienceYears + ' năm'], ['Giới thiệu', row.introduction], ['Cửa hàng chính', row.isPrimary ? 'Có' : 'Không']);
                 for (const [label, value] of facts) $('personFacts').append(node('dt', label), node('dd', value || 'Chưa có thông tin'));
                 if (app.dataset.kind === 'technicians') {
-                    const link = node('a', 'Ca làm việc', 'btn btn-fixnear');
-                    link.href = app.dataset.root + 'MyShops/Shifts?' + new URLSearchParams({ shopId: app.dataset.shop, technicianId: row.technicianId });
-                    $('personActions').append(link);
                 }
                 const back = node('a', 'Danh sách nhân sự', 'btn btn-secondary-fixnear');
                 back.href = app.dataset.root + 'MyShops/Team?' + new URLSearchParams({ shopId: app.dataset.shop, tab: app.dataset.kind });

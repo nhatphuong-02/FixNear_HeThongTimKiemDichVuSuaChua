@@ -12,7 +12,7 @@ internal static class ChatbotLookupIntent
         "repairs", "schedules", "quotes", "invoices",
         "warranties", "warrantyRequests", "warrantySchedules",
         "tasks", "revenue", "settlements", "partnerRequests", "complaints",
-        "proposals", "shifts", "availableTechnicians", "shops", "travelFees",
+        "proposals", "availableTechnicians", "shops", "travelFees",
         "platformFee", "policies", "assignments", "repairItems", "repairParts", "activity"
     };
 
@@ -49,7 +49,6 @@ internal static class ChatbotLookupIntent
             else if (text.Contains("de xuat danh muc") || text.Contains("de xuat linh kien") || text.Contains("de xuat dich vu")) type = "proposals";
             else if (text.Contains("xac minh") || text.Contains("nhuong quyen") || text.Contains("chuyen nhuong") || text.Contains("dong cua hang") || text.Contains("ho so doi tac")) type = "partnerRequests";
             else if (text.Contains("trong lich") || text.Contains("ranh lich") || text.Contains("ky thuat vien ranh")) type = "availableTechnicians";
-            else if (text.Contains("ca lam") || text.Contains("lich lam viec")) type = "shifts";
             else if (text.Contains("cong viec") || text.Contains("cho xu ly") || text.Contains("tong quan") || text.Contains("thong ke don")) type = "tasks";
             else if (text.Contains("phan cong")) type = role == 3 ? "assignments" : "tasks";
             else if (text.Contains("nhat ky hoat dong")) type = "activity";

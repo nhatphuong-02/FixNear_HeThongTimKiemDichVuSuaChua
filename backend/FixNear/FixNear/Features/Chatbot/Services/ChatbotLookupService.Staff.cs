@@ -77,16 +77,14 @@ public sealed partial class ChatbotLookupService
         var partner = management && await db.ManagerProfile.AnyAsync(m => m.UserId == userId && m.IsPartner, ct);
         var assistantRole = admin ? "admin" : technician ? "technician" : partner ? "partner" : "manager";
         var allowed = technician
-            ? new[] { "tasks", "assignments", "repairs", "schedules", "quotes", "warrantyRequests", "warrantySchedules", "shifts", "partnerRequests", "repairItems", "repairParts" }
-            : new[] { "tasks", "repairs", "schedules", "quotes", "invoices", "warranties", "warrantyRequests", "warrantySchedules", "shops", "revenue", "settlements", "partnerRequests", "complaints", "proposals", "shifts", "availableTechnicians", "travelFees", "platformFee", "policies", "activity" };
+            ? new[] { "tasks", "assignments", "repairs", "schedules", "quotes", "warrantyRequests", "warrantySchedules", "partnerRequests", "repairItems", "repairParts" }
+            : new[] { "tasks", "repairs", "schedules", "quotes", "invoices", "warranties", "warrantyRequests", "warrantySchedules", "shops", "revenue", "settlements", "partnerRequests", "complaints", "proposals", "availableTechnicians", "travelFees", "platformFee", "policies", "activity" };
         if ((!admin && !management && !technician) || !allowed.Contains(type))
             throw new ArgumentException("Vai trò hiện tại không hỗ trợ loại tra cứu này.");
         if (type == "partnerRequests" && management && !partner)
             throw new ArgumentException("Hồ sơ đối tác dành cho chủ cửa hàng.");
         if (type == "activity" && !admin)
             throw new ArgumentException("Nhật ký hoạt động chỉ dành cho Admin.");
-        if (type == "shifts" && admin)
-            throw new ArgumentException("Admin không có chức năng xem ca làm việc trong trợ lý.");
         if (id.HasValue && (type is "tasks" or "revenue" or "availableTechnicians" or "activity"))
             throw new ArgumentException("Loại tổng hợp này không sử dụng lookupId; hãy dùng shopId nếu cần.");
         if ((input.From.HasValue || input.To.HasValue) && type is not ("revenue" or "availableTechnicians"))
@@ -435,38 +433,15 @@ public sealed partial class ChatbotLookupService
                     r.WebPath = $"/V8/Index/proposals?recordId={r.Id}";
                 }
                 break;
-            case "shifts":
-                label = "ca làm việc";
-                result.ListWebPath = "/V8/Index/shifts";
-                rows = await db.WorkShifts.AsNoTracking().Where(w => shopQuery.Any(s => s.ShopId == w.ShopId) &&
-                    (!technician || w.TechnicianId == techId) && (id.HasValue ? w.Id == id.Value : !w.IsCancelled && w.EndUtc > now))
-                    .OrderBy(w => w.StartUtc).ThenBy(w => w.Id).Take(PageSize + 1)
-                    .Select(w => new ChatbotRecordDto
-                    {
-                        Id = w.Id,
-                        ShopId = w.ShopId,
-                        Title = "Ca làm việc",
-                        StatusLabel = w.IsCancelled ? "Đã hủy" : "Đã xếp ca",
-                        StartTime = w.StartUtc,
-                        EndTime = w.EndUtc
-                    }).ToListAsync(ct);
-                foreach (var r in rows)
-                {
-                    r.Target = "workShift";
-                    r.TargetId = r.Id;
-                    r.WebPath = "/V8/Index/shifts";
-                }
-                break;
             case "availableTechnicians":
                 if (!shopId.HasValue) throw new ArgumentException("Hãy chọn shopId để tìm kỹ thuật viên trống lịch.");
-                label = "kỹ thuật viên có ca phù hợp và chưa có lịch trùng";
+                label = "kỹ thuật viên đã xác minh và chưa có lịch trùng";
                 var (slotStart, slotEnd) = Period(input, now, true);
                 result.FromUtc = slotStart;
                 result.ToUtc = slotEnd;
                 rows = await db.TechnicianShop.AsNoTracking().Where(t => t.ShopId == shopId.Value && shopQuery.Any(s => s.ShopId == t.ShopId) &&
                     t.LeftAt == null && t.Status == TechnicianShopStatus.Active &&
                     t.Technician.IsVerified && t.Technician.User.Status == 1 && t.Shop.IsVerified && t.Shop.Status == (int)ShopStatus.Active &&
-                    db.WorkShifts.Any(w => w.ShopId == t.ShopId && w.TechnicianId == t.TechnicianId && !w.IsCancelled && w.StartUtc <= slotStart && w.EndUtc >= slotEnd) &&
                     !db.RepairSchedule.Any(s => s.TechnicianId == t.TechnicianId && s.IsCurrent && s.Status == (int)RepairScheduleStatus.Scheduled && s.StartTime < slotEnd && s.EndTime > slotStart) &&
                     !db.WarrantySchedule.Any(s => s.TechnicianId == t.TechnicianId && s.IsCurrent && s.CancelledAt == null && s.CompletedAt == null && s.StartTime < slotEnd && s.EndTime > slotStart))
                     .OrderBy(t => t.TechnicianId).Take(PageSize + 1)

@@ -7,7 +7,6 @@
     android:orientation="vertical"
     android:background="@color/background_dark"
     android:fitsSystemWindows="true">
-
     <!-- HEADER -->
     <!-- HEADER -->
     <LinearLayout
@@ -17,23 +16,20 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="20dp"
         android:background="@color/background_dark">
-
         <!-- FIXNEAR BRAND -->
-        <TextView
+        <com.example.fixnear.core.ui.BrandTextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="FixNear"
             android:textSize="28sp"
             android:textStyle="bold"
-            android:fontFamily="sans-serif-black"
+            android:fontFamily="sans-serif-medium"
             android:textColor="@color/accent_gold" />
-
         <!-- NOTIFICATION -->
         <FrameLayout
             android:layout_width="48dp"
             android:layout_height="48dp">
-
             <ImageButton
                 android:id="@+id/btnNotification"
                 android:layout_width="match_parent"
@@ -43,7 +39,6 @@
                 android:src="@drawable/ic_tech_notification"
                 android:scaleType="fitCenter"
                 android:contentDescription="Thông báo" />
-
             <TextView
                 android:id="@+id/tvNotificationBadge"
                 android:layout_width="wrap_content"
@@ -59,19 +54,15 @@
                 android:textColor="#FFFFFF"
                 android:background="@drawable/bg_notification_badge"
                 android:visibility="gone" />
-
         </FrameLayout>
-
     </LinearLayout>
-
     <!-- MAIN CONTENT -->
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:fillViewport="true"
         android:clipToPadding="false">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -79,16 +70,14 @@
             android:paddingHorizontal="20dp"
             android:paddingTop="12dp"
             android:paddingBottom="24dp">
-
             <!-- GREETING -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Xin chào kỹ thuật viên 👋"
+                android:text="Xin chào kỹ thuật viên"
                 android:textSize="24sp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary_dark" />
-
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -97,8 +86,6 @@
                 android:textSize="14sp"
                 android:textColor="@color/text_secondary_dark"
                 android:lineSpacingExtra="3dp" />
-
-
             <!-- STATISTICS TITLE -->
             <TextView
                 style="@style/FixNearSectionTitle"
@@ -107,31 +94,27 @@
                 android:layout_marginTop="28dp"
                 android:layout_marginBottom="12dp"
                 android:text="Tổng quan công việc" />
-
             <!-- STATISTICS CARDS -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
-
                 <!-- PENDING -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="112dp"
                     android:layout_weight="1"
                     app:cardBackgroundColor="@color/card_cream"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
                     app:strokeColor="@color/border_card"
                     app:strokeWidth="1dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:orientation="vertical"
                         android:gravity="center"
                         android:padding="10dp">
-
                         <TextView
                             android:id="@+id/tvCountPending"
                             android:layout_width="wrap_content"
@@ -140,7 +123,6 @@
                             android:textSize="28sp"
                             android:textStyle="bold"
                             android:textColor="@color/status_pending" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -150,7 +132,6 @@
                             android:textColor="@color/text_secondary_card" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
                 <!-- ACTIVE -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
@@ -158,18 +139,16 @@
                     android:layout_weight="1"
                     android:layout_marginStart="10dp"
                     app:cardBackgroundColor="@color/card_cream"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
                     app:strokeColor="@color/border_card"
                     app:strokeWidth="1dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:orientation="vertical"
                         android:gravity="center"
                         android:padding="10dp">
-
                         <TextView
                             android:id="@+id/tvCountActive"
                             android:layout_width="wrap_content"
@@ -178,7 +157,6 @@
                             android:textSize="28sp"
                             android:textStyle="bold"
                             android:textColor="@color/status_processing" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -188,7 +166,6 @@
                             android:textColor="@color/text_secondary_card" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
                 <!-- COMPLETED -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
@@ -196,18 +173,16 @@
                     android:layout_weight="1"
                     android:layout_marginStart="10dp"
                     app:cardBackgroundColor="@color/card_cream"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
                     app:strokeColor="@color/border_card"
                     app:strokeWidth="1dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:orientation="vertical"
                         android:gravity="center"
                         android:padding="10dp">
-
                         <TextView
                             android:id="@+id/tvCountDone"
                             android:layout_width="wrap_content"
@@ -216,7 +191,6 @@
                             android:textSize="28sp"
                             android:textStyle="bold"
                             android:textColor="@color/status_completed" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -227,7 +201,6 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
-
             <!-- JOB LIST TITLE -->
             <TextView
                 style="@style/FixNearSectionTitle"
@@ -236,7 +209,6 @@
                 android:layout_marginTop="28dp"
                 android:layout_marginBottom="14dp"
                 android:text="Danh sách công việc" />
-
             <!-- FILTERS -->
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipGroupStatus"
@@ -246,7 +218,6 @@
                 app:selectionRequired="true"
                 app:singleLine="true"
                 app:chipSpacingHorizontal="4dp">
-
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipAll"
                     style="@style/Widget.Material3.Chip.Filter"
@@ -262,7 +233,6 @@
                     app:textStartPadding="4dp"
                     app:textEndPadding="4dp"
                     app:checkedIconVisible="false" />
-
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipPending"
                     style="@style/Widget.Material3.Chip.Filter"
@@ -277,7 +247,6 @@
                     app:textStartPadding="4dp"
                     app:textEndPadding="4dp"
                     app:checkedIconVisible="false" />
-
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipInProgress"
                     style="@style/Widget.Material3.Chip.Filter"
@@ -292,7 +261,6 @@
                     app:textStartPadding="4dp"
                     app:textEndPadding="4dp"
                     app:checkedIconVisible="false" />
-
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipDone"
                     style="@style/Widget.Material3.Chip.Filter"
@@ -307,11 +275,7 @@
                     app:textStartPadding="4dp"
                     app:textEndPadding="4dp"
                     app:checkedIconVisible="false" />
-
             </com.google.android.material.chip.ChipGroup>
-
-
-
             <!-- LOADING STATE -->
             <LinearLayout
                 android:id="@+id/layoutLoadingAssignments"
@@ -322,14 +286,12 @@
                 android:gravity="center"
                 android:padding="28dp"
                 android:visibility="gone">
-
                 <ProgressBar
                     android:id="@+id/progressAssignments"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:indeterminate="true"
                     android:indeterminateTint="@color/accent_gold" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -338,7 +300,6 @@
                     android:textSize="14sp"
                     android:textColor="@color/text_secondary_dark" />
             </LinearLayout>
-
             <!-- ERROR STATE -->
             <LinearLayout
                 android:id="@+id/layoutErrorAssignments"
@@ -350,7 +311,6 @@
                 android:padding="20dp"
                 android:background="@drawable/bg_register_card"
                 android:visibility="gone">
-
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -359,7 +319,6 @@
                     android:textSize="17sp"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary_card" />
-
                 <TextView
                     android:id="@+id/tvErrorAssignments"
                     android:layout_width="match_parent"
@@ -369,7 +328,6 @@
                     android:text="Đã xảy ra lỗi. Vui lòng thử lại."
                     android:textSize="13sp"
                     android:textColor="@color/text_secondary_card" />
-
                 <Button
                     android:id="@+id/btnRetryAssignments"
                     android:layout_width="match_parent"
@@ -379,10 +337,10 @@
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:textAllCaps="false"
-                    android:textColor="@color/button_primary_text"
-                    android:backgroundTint="@color/accent_gold" />
+                    android:textColor="@color/text_primary_card"
+                    android:backgroundTint="@color/accent_gold"
+                    android:minHeight="48dp" />
             </LinearLayout>
-
             <!-- EMPTY STATE -->
             <TextView
                 android:id="@+id/tvEmptyAssignments"
@@ -397,7 +355,6 @@
                 android:textColor="@color/text_primary_card"
                 android:background="@drawable/bg_register_card"
                 android:visibility="gone" />
-
             <!-- SUCCESS STATE: ASSIGNMENT LIST -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvAssignments"
@@ -408,21 +365,19 @@
                 android:nestedScrollingEnabled="false"
                 android:clipToPadding="false"
                 android:visibility="gone" />
-
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/accent_gold"
         android:alpha="0.25" />
-
     <!-- THANH DIEU HUONG CO DINH -->
-
     <com.google.android.material.tabs.TabLayout
+        app:tabTextAppearance="@style/FixNearCompactTabText"
         android:id="@+id/tabAssignmentSection"
         android:layout_width="match_parent"
-        android:layout_height="72dp"
+        android:layout_height="64dp"
         android:background="@color/input_background"
         app:tabMode="fixed"
         app:tabGravity="fill"
@@ -437,31 +392,25 @@
         app:tabIconTint="@color/technician_nav_icon"
         app:tabSelectedTextColor="@color/accent_gold"
         app:tabTextColor="@color/text_secondary_dark">
-
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:icon="@drawable/ic_tech_work"
             android:text="Công việc" />
-
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:icon="@drawable/ic_tech_review"
             android:text="Đánh giá" />
-
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:icon="@drawable/ic_profile_calendar"
             android:text="Lịch làm việc" />
-
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:icon="@drawable/ic_tech_account"
             android:text="Hồ sơ" />
-
     </com.google.android.material.tabs.TabLayout>
-
 </LinearLayout>

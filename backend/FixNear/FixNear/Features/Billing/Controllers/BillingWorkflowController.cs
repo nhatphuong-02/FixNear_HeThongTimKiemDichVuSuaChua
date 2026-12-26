@@ -27,6 +27,20 @@ public sealed class BillingWorkflowController : ControllerBase
             (sm.ShopRole == ShopRole.Owner || sm.ShopRole == ShopRole.Manager));
 
     // Shop đặt tài khoản thụ hưởng. Không để Customer tự truyền tài khoản khi trả tiền.
+    // Mobile cần đọc giá trị hiện tại giống trang cài đặt web; chỉ chủ sở hữu được xem.
+    [HttpGet("shops/{shopId:int}/payment-account")]
+    [Authorize(Roles = "2")]
+    public async Task<IActionResult> GetBank(int shopId)
+    {
+        if (UserId is not int userId) return Unauthorized();
+        if (!await _db.ShopMember.AnyAsync(m => m.ShopId == shopId && m.Manager.UserId == userId &&
+            m.Manager.IsPartner && m.ShopRole == ShopRole.Owner && m.LeftAt == null && m.Status == ShopMemberStatus.Active))
+            return Forbid();
+        var bank = await _db.Shop.AsNoTracking().Where(s => s.ShopId == shopId)
+            .Select(s => new { s.BankBin, s.BankAccountNo, s.BankAccountName }).SingleOrDefaultAsync();
+        return bank == null ? NotFound() : Ok(bank);
+    }
+
     [HttpPut("shops/{shopId:int}/payment-account")]
     [Authorize(Roles = "2")]
     public async Task<IActionResult> UpdateBank(int shopId, [FromBody] ShopBankAccountDto dto)

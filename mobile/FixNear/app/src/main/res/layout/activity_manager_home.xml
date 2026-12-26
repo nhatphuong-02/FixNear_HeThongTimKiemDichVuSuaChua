@@ -4,550 +4,399 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#151210"
+    android:background="@color/background_dark"
     android:fitsSystemWindows="true">
-
-    <!-- KHU VỰC NỘI DUNG CÁC TAB -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp">
+        <com.example.fixnear.core.ui.BrandTextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="FixNear"
+            android:textColor="@color/accent_gold"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="@color/text_secondary_dark"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <FrameLayout
+            android:id="@+id/layoutNotification"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="Yêu cầu mới">
+            <ImageView
+                android:id="@+id/ivNotification"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_tech_notification"
+                android:contentDescription="@null" />
+            <TextView
+                android:id="@+id/tvNotificationBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_notification_badge"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:paddingHorizontal="5dp"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
-
-        <!-- TAB TRANG CHỦ -->
         <ScrollView
             android:id="@+id/pageHome"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:fillViewport="true"
-            android:visibility="visible">
-
+            android:fillViewport="true">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingStart="18dp"
-                android:paddingEnd="18dp"
-                android:paddingTop="20dp"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="12dp"
                 android:paddingBottom="24dp">
-
-                <!-- LOGO -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="FixNear"
-                        android:textColor="#D8975B"
-                        android:textSize="29sp"
-                        android:textStyle="bold"/>
-
-                    <FrameLayout
-                        android:id="@+id/layoutNotification"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackgroundBorderless">
-
-                        <ImageView
-                            android:id="@+id/ivNotification"
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:layout_gravity="center"
-                            android:src="@drawable/ic_notification_bell"
-                            android:tint="#D8975B"
-                            android:contentDescription="Thông báo" />
-
-                        <TextView
-                            android:id="@+id/tvNotificationBadge"
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_gravity="top|end"
-                            android:gravity="center"
-                            android:background="@drawable/bg_notification_badge"
-                            android:text="0"
-                            android:textColor="#FFFFFF"
-                            android:textSize="10sp"
-                            android:textStyle="bold"
-                            android:visibility="gone" />
-                    </FrameLayout>
-                </LinearLayout>
-
-                <!-- LỜI CHÀO -->
                 <TextView
                     android:id="@+id/tvGreeting"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="28dp"
-                    android:text="Xin chào, Quản lý!"
-                    android:textColor="#FFF4EA"
-                    android:textSize="25sp"
-                    android:textStyle="bold"
-                    android:maxLines="2"/>
-
+                    style="@style/FnHeadline"
+                    android:text="Không gian quản lý" />
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Tổng quan cửa hàng của bạn"
-                    android:textColor="#C7B9AF"
-                    android:textSize="14sp"/>
-
-                <!-- THẺ SHOP -->
+                    style="@style/FnBody"
+                    android:text="Tiếp nhận yêu cầu, điều phối công việc và chăm sóc khách hàng."
+                    android:layout_marginTop="8dp" />
                 <LinearLayout
                     android:id="@+id/cardShop"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="26dp"
-                    android:background="@drawable/fixnear_manager_cream_card"
-                    android:gravity="center_vertical"
+                    android:layout_marginTop="24dp"
                     android:orientation="horizontal"
-                    android:padding="18dp"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_action_surface"
+                    android:padding="20dp"
                     android:clickable="true"
                     android:focusable="true">
-
-                    <TextView
-                        android:layout_width="62dp"
-                        android:layout_height="70dp"
-                        android:gravity="center"
-                        android:text="⌂"
-                        android:textSize="43sp"
-                        android:textColor="#A5652B"
-                        android:contentDescription="Cửa hàng"/>
-
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_profile_shop"
+                        android:contentDescription="@null" />
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical"
-                        android:paddingStart="12dp">
-
+                        android:layout_marginStart="16dp">
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Cửa hàng của bạn"
-                            android:textColor="#66442F"
-                            android:textSize="12sp"/>
-
+                            android:text="CỬA HÀNG ĐANG VẬN HÀNH"
+                            android:textColor="@color/text_secondary_card"
+                            android:textSize="11sp" />
                         <TextView
                             android:id="@+id/tvShopName"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
-                            android:text="Đang tải cửa hàng..."
-                            android:textColor="#251A14"
-                            android:textSize="19sp"
+                            android:layout_marginTop="6dp"
+                            android:text="Đang tải cửa hàng…"
+                            android:textSize="20sp"
                             android:textStyle="bold"
-                            android:maxLines="2"/>
-
+                            android:textColor="@color/text_primary_card" />
                         <TextView
                             android:id="@+id/tvShopStatus"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="7dp"
-                            android:text="Đang kết nối backend"
-                            android:textColor="#996536"
-                            android:textSize="12sp"/>
-
+                            android:layout_marginTop="6dp"
+                            android:text="Đang tải thông tin"
+                            android:textColor="@color/text_secondary_card"
+                            android:textSize="13sp" />
                     </LinearLayout>
                 </LinearLayout>
-
-                <!-- TIÊU ĐỀ THỐNG KÊ -->
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="27dp"
-                    android:layout_marginBottom="13dp"
-                    android:text="Tổng quan"
-                    android:textColor="#FFF4EA"
-                    android:textSize="19sp"
-                    android:textStyle="bold"/>
-
-                <!-- 3 THẺ THỐNG KÊ -->
+                    style="@style/FnSection"
+                    android:text="Tổng quan công việc" />
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="130dp"
+                    android:layout_height="wrap_content"
                     android:orientation="horizontal">
-
                     <LinearLayout
                         android:id="@+id/cardNewRequests"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="112dp"
                         android:layout_weight="1"
-                        android:layout_marginEnd="5dp"
+                        android:layout_marginHorizontal="4dp"
                         android:orientation="vertical"
                         android:gravity="center"
-                        android:background="@drawable/fixnear_manager_cream_card"
-                        android:padding="8dp"
+                        android:background="@drawable/bg_action_surface"
+                        android:padding="10dp"
                         android:clickable="true"
                         android:focusable="true">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="▤"
-                            android:textColor="#A5652B"
-                            android:textSize="28sp"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:layout_marginTop="5dp"
-                            android:text="Yêu cầu mới"
-                            android:textColor="#38251B"
-                            android:textSize="12sp"
-                            android:textStyle="bold"/>
-
                         <TextView
                             android:id="@+id/tvNewRequests"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
                             android:text="—"
-                            android:textColor="#A5652B"
-                            android:textSize="26sp"
-                            android:textStyle="bold"/>
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/cardProcessing"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:layout_marginStart="5dp"
-                        android:layout_marginEnd="5dp"
-                        android:orientation="vertical"
-                        android:gravity="center"
-                        android:background="@drawable/fixnear_manager_cream_card"
-                        android:padding="8dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
+                            android:textSize="28sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/accent_brown" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="⚙"
-                            android:textColor="#A5652B"
-                            android:textSize="28sp"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:layout_marginTop="5dp"
-                            android:text="Đang xử lý"
-                            android:textColor="#38251B"
-                            android:textSize="12sp"
-                            android:textStyle="bold"/>
-
+                            android:layout_marginTop="8dp"
+                            android:text="Chờ tiếp nhận"
+                            android:textColor="@color/text_secondary_card"
+                            android:textSize="13sp"
+                            android:gravity="center" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/cardProcessing"
+                        android:layout_width="0dp"
+                        android:layout_height="112dp"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="4dp"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:background="@drawable/bg_action_surface"
+                        android:padding="10dp"
+                        android:clickable="true"
+                        android:focusable="true">
                         <TextView
                             android:id="@+id/tvProcessing"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
                             android:text="—"
-                            android:textColor="#A5652B"
-                            android:textSize="26sp"
-                            android:textStyle="bold"/>
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/cardToday"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:layout_marginStart="5dp"
-                        android:orientation="vertical"
-                        android:gravity="center"
-                        android:background="@drawable/fixnear_manager_cream_card"
-                        android:padding="8dp"
-                        android:clickable="true"
-                        android:focusable="true">
-
+                            android:textSize="28sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/accent_brown" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="▦"
-                            android:textColor="#A5652B"
-                            android:textSize="28sp"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:layout_marginTop="5dp"
-                            android:text="Lịch hôm nay"
-                            android:textColor="#38251B"
-                            android:textSize="12sp"
-                            android:textStyle="bold"/>
-
+                            android:layout_marginTop="8dp"
+                            android:text="Đang xử lý"
+                            android:textColor="@color/text_secondary_card"
+                            android:textSize="13sp"
+                            android:gravity="center" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/cardToday"
+                        android:layout_width="0dp"
+                        android:layout_height="112dp"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="4dp"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:background="@drawable/bg_action_surface"
+                        android:padding="10dp"
+                        android:clickable="true"
+                        android:focusable="true">
                         <TextView
                             android:id="@+id/tvToday"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
-                            android:text="—"
-                            android:textColor="#A5652B"
-                            android:textSize="26sp"
-                            android:textStyle="bold"/>
-
+                            android:text="Xem lịch"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/accent_brown" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Lịch sửa chữa"
+                            android:textColor="@color/text_secondary_card"
+                            android:textSize="13sp"
+                            android:gravity="center" />
                     </LinearLayout>
                 </LinearLayout>
-
-                <!-- HOẠT ĐỘNG GẦN ĐÂY -->
+                <TextView
+                    xmlns:android="http://schemas.android.com/apk/res/android"
+                    style="@style/FnSection"
+                    android:text="Vận hành cửa hàng" />
+                <LinearLayout
+                    xmlns:android="http://schemas.android.com/apk/res/android"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnHomeServices"
+                        style="@style/FnSecondary"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
+                        android:text="Dịch vụ &amp; giá" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnHomeMembers"
+                        style="@style/FnSecondary"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="5dp"
+                        android:text="Nhân sự" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    xmlns:android="http://schemas.android.com/apk/res/android"
+                    android:id="@+id/btnHomeChats"
+                    style="@style/FnSecondary"
+                    android:text="Hội thoại với khách hàng"
+                    android:layout_marginTop="6dp" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="28dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="24dp">
                     <TextView
+                        style="@style/FnHeadline"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Hoạt động gần đây"
-                        android:textColor="#FFF4EA"
-                        android:textSize="19sp"
-                        android:textStyle="bold"/>
-
+                        android:text="Yêu cầu gần đây"
+                        android:textSize="19sp" />
                     <TextView
                         android:id="@+id/btnSeeAll"
                         android:layout_width="wrap_content"
                         android:layout_height="48dp"
                         android:gravity="center"
-                        android:text="Xem tất cả ›"
-                        android:textColor="#D8975B"
-                        android:textSize="13sp"
-                        android:clickable="true"
-                        android:focusable="true"/>
+                        android:text="Xem tất cả"
+                        android:textColor="@color/accent_gold"
+                        android:textSize="14sp"
+                        android:paddingHorizontal="8dp" />
                 </LinearLayout>
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/fixnear_manager_cream_card"
                     android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="24dp">
-
+                    android:background="@drawable/bg_action_surface"
+                    android:padding="20dp">
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center"
+                        android:tag="fixnear_recent_title"
                         android:text="Chưa có dữ liệu hoạt động"
-                        android:textColor="#38251B"
-                        android:textSize="16sp"
-                        android:textStyle="bold"/>
-
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary_card" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center"
-                        android:text="Danh sách yêu cầu sửa chữa sẽ được đồng bộ từ backend ở bước tiếp theo."
-                        android:textColor="#8B7160"
-                        android:textSize="13sp"
-                        android:textAlignment="center"/>
-
+                        android:tag="fixnear_recent_subtitle"
+                        android:text="Danh sách yêu cầu sẽ xuất hiện khi tải xong."
+                        android:textSize="14sp"
+                        android:textColor="@color/text_secondary_card"
+                        android:layout_marginTop="8dp" />
                 </LinearLayout>
-
+                <TextView
+                    style="@style/FnBody"
+                    android:text="Quản lý thành viên, dịch vụ và hội thoại trong mục Tài khoản."
+                    android:layout_marginTop="20dp" />
             </LinearLayout>
         </ScrollView>
-
-        <!-- TAB LỊCH PHÂN CÔNG -->
         <LinearLayout
             android:id="@+id/pageSchedule"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:padding="22dp"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:text="Lịch phân công"
-                android:textColor="#FFF4EA"
-                android:textSize="26sp"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:text="Quản lý công việc và lịch của kỹ thuật viên"
-                android:textColor="#B9A79B"
-                android:textSize="14sp"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:background="@drawable/fixnear_manager_cream_card"
-                android:padding="24dp"
-                android:text="Chưa tải lịch phân công.\n\nTab này sẽ kết nối API lịch sửa chữa và phân công của Manager."
-                android:textColor="#66442F"
-                android:textSize="15sp"
-                android:lineSpacingExtra="6dp"/>
-
-        </LinearLayout>
-
-        <!-- TAB TÌM KIẾM -->
+            android:visibility="gone" />
         <include
             android:id="@+id/pageSearch"
             layout="@layout/layout_manager_search"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone" />
-
-        <!-- TAB HỒ SƠ -->
         <include
             android:id="@+id/pageProfile"
             layout="@layout/layout_manager_profile"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone" />
-
     </FrameLayout>
-
-    <!-- THANH ĐIỀU HƯỚNG CỐ ĐỊNH -->
     <LinearLayout
+        android:id="@+id/bottomNavigation"
         android:layout_width="match_parent"
-        android:layout_height="78dp"
-        android:orientation="horizontal"
-        android:background="@drawable/fixnear_manager_bottom_nav"
-        android:paddingStart="7dp"
-        android:paddingEnd="7dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="5dp">
-
+        android:layout_height="64dp"
+        android:background="@color/input_background"
+        android:orientation="horizontal">
         <LinearLayout
             android:id="@+id/navHome"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            style="@style/HomeNavItem"
             android:orientation="vertical"
-            android:gravity="center"
-            android:clickable="true"
-            android:focusable="true">
-
+            android:gravity="center">
             <TextView
                 android:id="@+id/iconHome"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="⌂"
-                android:textColor="#D8975B"
-                android:textSize="27sp"/>
-
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/fn_ic_home"
+                android:backgroundTint="@color/accent_gold"
+                android:importantForAccessibility="no" />
             <TextView
                 android:id="@+id/labelHome"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Trang chủ"
-                android:textColor="#D8975B"
-                android:textSize="11sp"
-                android:textStyle="bold"/>
+                style="@style/HomeNavLabel"
+                android:layout_marginTop="5dp"
+                android:text="Tổng quan"
+                android:textColor="@color/accent_gold" />
         </LinearLayout>
-
         <LinearLayout
             android:id="@+id/navSchedule"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            style="@style/HomeNavItem"
             android:orientation="vertical"
-            android:gravity="center"
-            android:clickable="true"
-            android:focusable="true">
-
+            android:gravity="center">
             <TextView
                 android:id="@+id/iconSchedule"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="▦"
-                android:textColor="#C7B9AF"
-                android:textSize="26sp"/>
-
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/ic_profile_calendar"
+                android:backgroundTint="@color/text_secondary_dark"
+                android:importantForAccessibility="no" />
             <TextView
                 android:id="@+id/labelSchedule"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Lịch phân công"
-                android:textColor="#C7B9AF"
-                android:textSize="11sp"/>
+                style="@style/HomeNavLabel"
+                android:layout_marginTop="5dp"
+                android:text="Lịch hẹn"
+                android:textColor="@color/text_secondary_dark" />
         </LinearLayout>
-
         <LinearLayout
             android:id="@+id/navSearch"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            style="@style/HomeNavItem"
             android:orientation="vertical"
-            android:gravity="center"
-            android:clickable="true"
-            android:focusable="true">
-
+            android:gravity="center">
             <TextView
                 android:id="@+id/iconSearch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="⌕"
-                android:textColor="#C7B9AF"
-                android:textSize="29sp"/>
-
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/fn_ic_search"
+                android:backgroundTint="@color/text_secondary_dark"
+                android:importantForAccessibility="no" />
             <TextView
                 android:id="@+id/labelSearch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Tìm kiếm"
-                android:textColor="#C7B9AF"
-                android:textSize="11sp"/>
+                style="@style/HomeNavLabel"
+                android:layout_marginTop="5dp"
+                android:text="Công việc"
+                android:textColor="@color/text_secondary_dark" />
         </LinearLayout>
-
         <LinearLayout
             android:id="@+id/navProfile"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            style="@style/HomeNavItem"
             android:orientation="vertical"
-            android:gravity="center"
-            android:clickable="true"
-            android:focusable="true">
-
-
+            android:gravity="center">
             <TextView
                 android:id="@+id/iconProfile"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:background="@drawable/ic_fixnear_profile"
-                android:backgroundTint="#C7B9AF"
-                android:gravity="center"
-                android:contentDescription="Hồ sơ" />
-
-
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/ic_tech_account"
+                android:backgroundTint="@color/text_secondary_dark"
+                android:importantForAccessibility="no" />
             <TextView
                 android:id="@+id/labelProfile"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Hồ sơ"
-                android:textColor="#C7B9AF"
-                android:textSize="11sp"/>
+                style="@style/HomeNavLabel"
+                android:layout_marginTop="5dp"
+                android:text="Tài khoản"
+                android:textColor="@color/text_secondary_dark" />
         </LinearLayout>
-
     </LinearLayout>
-
 </LinearLayout>

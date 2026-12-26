@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style
+        name="FixNear.WindowAnimation"
+        parent="@android:style/Animation.Activity">
+        <item
+            name="android:activityOpenEnterAnimation">@anim/fn_fade_in</item>
+        <item
+            name="android:activityOpenExitAnimation">@anim/fn_fade_out</item>
+        <item
+            name="android:activityCloseEnterAnimation">@anim/fn_fade_in</item>
+        <item
+            name="android:activityCloseExitAnimation">@anim/fn_fade_out</item>
+    </style>
+</resources>

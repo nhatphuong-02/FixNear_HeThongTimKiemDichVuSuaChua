@@ -7,7 +7,6 @@
     android:orientation="vertical"
     android:background="@color/background_dark"
     android:fitsSystemWindows="true">
-
     <!-- HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,18 +15,15 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="20dp"
         android:background="@color/background_dark">
-
-        <TextView
+        <com.example.fixnear.core.ui.BrandTextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="FixNear"
             android:textSize="28sp"
             android:textStyle="bold"
-            android:fontFamily="sans-serif-black"
+            android:fontFamily="sans-serif-medium"
             android:textColor="@color/accent_gold" />
-
     </LinearLayout>
-
     <!-- NOI DUNG CHINH -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -37,7 +33,6 @@
         android:paddingHorizontal="20dp"
         android:paddingTop="16dp"
         android:paddingBottom="12dp">
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -45,7 +40,6 @@
             android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary_dark" />
-
         <TextView
             android:id="@+id/tvFeedbackDescription"
             android:layout_width="match_parent"
@@ -55,7 +49,6 @@
             android:textColor="@color/text_secondary_dark"
             android:textSize="13sp"
             android:lineSpacingExtra="3dp" />
-
         <!-- THE THONG KE NHAN XET -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -66,22 +59,20 @@
             app:cardElevation="0dp"
             app:strokeColor="@color/border_card"
             app:strokeWidth="1dp">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 android:padding="20dp">
-
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
                     app:cardBackgroundColor="@color/accent_gold"
-                    app:cardCornerRadius="14dp"
+                    app:cardCornerRadius="18dp"
                     app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
-
+                    app:strokeWidth="1dp"
+                    app:strokeColor="@color/border_card">
                     <ImageView
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -89,16 +80,13 @@
                         android:src="@drawable/ic_tech_feedback"
                         android:contentDescription="Nhận xét"
                         app:tint="@color/button_primary_text" />
-
                 </com.google.android.material.card.MaterialCardView>
-
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="16dp"
                     android:orientation="vertical">
-
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -106,7 +94,6 @@
                         android:textColor="@color/text_primary_card"
                         android:textSize="16sp"
                         android:textStyle="bold" />
-
                     <TextView
                         android:id="@+id/tvFeedbackCount"
                         android:layout_width="match_parent"
@@ -116,13 +103,9 @@
                         android:textColor="@color/accent_gold_dark"
                         android:textSize="15sp"
                         android:textStyle="bold" />
-
                 </LinearLayout>
-
             </LinearLayout>
-
         </com.google.android.material.card.MaterialCardView>
-
         <!-- TIEU DE DANH SACH -->
         <TextView
             android:layout_width="match_parent"
@@ -133,13 +116,11 @@
             android:textColor="@color/text_primary_dark"
             android:textSize="18sp"
             android:textStyle="bold" />
-
         <!-- VUNG DANH SACH VA TRANG THAI -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1">
-
             <!-- DANH SACH NHAN XET -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvTechnicianFeedback"
@@ -148,7 +129,6 @@
                 android:clipToPadding="false"
                 android:paddingBottom="12dp"
                 android:visibility="gone" />
-
             <!-- EMPTY / ERROR STATE -->
             <ScrollView
                 android:id="@+id/layoutFeedbackState"
@@ -156,14 +136,12 @@
                 android:layout_height="match_parent"
                 android:fillViewport="true"
                 android:scrollbars="none">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:gravity="center"
                     android:padding="20dp">
-
                     <ImageView
                         android:layout_width="52dp"
                         android:layout_height="52dp"
@@ -171,7 +149,6 @@
                         android:src="@drawable/ic_tech_feedback"
                         android:contentDescription="Phản hồi khách hàng"
                         app:tint="@color/accent_gold" />
-
                     <TextView
                         android:id="@+id/tvFeedbackStateTitle"
                         android:layout_width="match_parent"
@@ -181,7 +158,6 @@
                         android:textColor="@color/text_primary_dark"
                         android:textSize="18sp"
                         android:textStyle="bold" />
-
                     <TextView
                         android:id="@+id/tvFeedbackStateMessage"
                         android:layout_width="match_parent"
@@ -192,7 +168,6 @@
                         android:textColor="@color/text_secondary_dark"
                         android:textSize="14sp"
                         android:lineSpacingExtra="4dp" />
-
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRetryFeedback"
                         android:layout_width="wrap_content"
@@ -200,15 +175,13 @@
                         android:layout_marginTop="18dp"
                         android:text="Thử lại"
                         android:textAllCaps="false"
-                        android:textColor="@color/button_primary_text"
+                        android:textColor="@color/text_primary_card"
                         android:visibility="gone"
                         app:backgroundTint="@color/accent_gold"
-                        app:cornerRadius="12dp" />
-
+                        app:cornerRadius="12dp"
+                        android:minHeight="48dp" />
                 </LinearLayout>
-
             </ScrollView>
-
             <!-- DANG TAI DU LIEU -->
             <ProgressBar
                 android:id="@+id/progressFeedback"
@@ -217,9 +190,7 @@
                 android:layout_gravity="center"
                 android:indeterminateTint="@color/accent_gold"
                 android:visibility="gone" />
-
         </FrameLayout>
-
         <!-- XEM THEM -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLoadMoreFeedback"
@@ -231,8 +202,8 @@
             android:textColor="@color/text_primary_card"
             android:visibility="gone"
             app:backgroundTint="@color/card_cream"
-            app:cornerRadius="14dp" />
-
+            app:cornerRadius="14dp"
+            android:minHeight="48dp" />
         <ProgressBar
             android:id="@+id/progressMoreFeedback"
             android:layout_width="wrap_content"
@@ -241,21 +212,19 @@
             android:layout_marginTop="10dp"
             android:indeterminateTint="@color/accent_gold"
             android:visibility="gone" />
-
     </LinearLayout>
-
     <!-- DUONG PHAN CACH -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/accent_gold"
         android:alpha="0.25" />
-
     <!-- THANH DIEU HUONG CO DINH -->
     <com.google.android.material.tabs.TabLayout
+        app:tabTextAppearance="@style/FixNearCompactTabText"
         android:id="@+id/tabFeedbackSection"
         android:layout_width="match_parent"
-        android:layout_height="72dp"
+        android:layout_height="64dp"
         android:background="@color/input_background"
         app:tabMode="fixed"
         app:tabGravity="fill"
@@ -269,31 +238,25 @@
         app:tabIconTint="@color/technician_nav_icon"
         app:tabSelectedTextColor="@color/accent_gold"
         app:tabTextColor="@color/text_secondary_dark">
-
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:icon="@drawable/ic_tech_work"
             android:text="Công việc" />
-
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:icon="@drawable/ic_tech_review"
             android:text="Đánh giá" />
-
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:icon="@drawable/ic_tech_feedback"
             android:text="Phản hồi" />
-
         <com.google.android.material.tabs.TabItem
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:icon="@drawable/ic_tech_account"
             android:text="Tài khoản" />
-
     </com.google.android.material.tabs.TabLayout>
-
 </LinearLayout>

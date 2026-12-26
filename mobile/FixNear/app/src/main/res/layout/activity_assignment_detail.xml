@@ -8,12 +8,10 @@
     android:fillViewport="true"
     android:fitsSystemWindows="true"
     android:clipToPadding="false">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
-
         <!-- HEADER -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -22,7 +20,6 @@
             android:gravity="center_vertical"
             android:paddingHorizontal="20dp"
             android:background="@color/background_dark">
-
             <!-- BACK BUTTON -->
             <TextView
                 android:id="@+id/btnBack"
@@ -37,7 +34,6 @@
                 android:contentDescription="Quay lại"
                 android:clickable="true"
                 android:focusable="true" />
-
             <!-- HEADER TITLE -->
             <TextView
                 android:layout_width="0dp"
@@ -48,7 +44,6 @@
                 android:textStyle="bold"
                 android:textSize="18sp"
                 android:textColor="@color/text_primary_dark" />
-
             <!-- ROLE BADGE -->
             <TextView
                 android:layout_width="wrap_content"
@@ -60,9 +55,7 @@
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="7dp"
                 android:background="@drawable/bg_header_role" />
-
         </LinearLayout>
-
         <!-- MAIN CONTENT -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -71,7 +64,6 @@
             android:paddingHorizontal="20dp"
             android:paddingTop="12dp"
             android:paddingBottom="28dp">
-
             <!-- REPAIR REQUEST ID -->
             <TextView
                 android:id="@+id/tvRepairRequestId"
@@ -81,7 +73,6 @@
                 android:textSize="23sp"
                 android:textStyle="bold"
                 android:textColor="@color/accent_gold" />
-
             <!-- REPAIR STATUS -->
             <TextView
                 android:id="@+id/tvAssignmentDetailStatus"
@@ -95,7 +86,6 @@
                 android:textStyle="bold"
                 android:textColor="@color/accent_gold"
                 android:background="@drawable/bg_header_role" />
-
             <!-- INFORMATION CARD -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -103,16 +93,14 @@
                 android:layout_marginTop="20dp"
                 app:cardBackgroundColor="@color/card_cream"
                 app:cardCornerRadius="18dp"
-                app:cardElevation="2dp"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/border_card"
                 app:strokeWidth="1dp">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="18dp">
-
                     <!-- CARD TITLE -->
                     <TextView
                         android:layout_width="match_parent"
@@ -121,7 +109,6 @@
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary_card" />
-
                     <!-- CUSTOMER LABEL -->
                     <TextView
                         android:layout_width="match_parent"
@@ -130,7 +117,6 @@
                         android:text="Khách hàng"
                         android:textSize="13sp"
                         android:textColor="@color/text_secondary_card" />
-
                     <!-- CUSTOMER NAME -->
                     <TextView
                         android:id="@+id/tvDetailCustomerName"
@@ -141,7 +127,6 @@
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary_card" />
-
                     <!-- SHOP LABEL -->
                     <TextView
                         android:layout_width="match_parent"
@@ -150,7 +135,6 @@
                         android:text="Cửa hàng phụ trách"
                         android:textSize="13sp"
                         android:textColor="@color/text_secondary_card" />
-
                     <!-- SHOP NAME -->
                     <TextView
                         android:id="@+id/tvDetailShopName"
@@ -160,7 +144,6 @@
                         android:text="Tên cửa hàng"
                         android:textSize="15sp"
                         android:textColor="@color/text_primary_card" />
-
                     <!-- SERVICES LABEL -->
                     <TextView
                         android:layout_width="match_parent"
@@ -169,7 +152,6 @@
                         android:text="Dịch vụ yêu cầu"
                         android:textSize="13sp"
                         android:textColor="@color/text_secondary_card" />
-
                     <!-- SERVICES -->
                     <TextView
                         android:id="@+id/tvDetailServices"
@@ -180,7 +162,6 @@
                         android:textSize="15sp"
                         android:textStyle="bold"
                         android:textColor="@color/accent_brown" />
-
                     <!-- REPAIR METHOD LABEL -->
                     <TextView
                         android:layout_width="match_parent"
@@ -189,7 +170,6 @@
                         android:text="Hình thức sửa chữa"
                         android:textSize="13sp"
                         android:textColor="@color/text_secondary_card" />
-
                     <!-- REPAIR METHOD -->
                     <TextView
                         android:id="@+id/tvDetailRepairType"
@@ -199,7 +179,6 @@
                         android:text="Hình thức sửa chữa"
                         android:textSize="15sp"
                         android:textColor="@color/text_primary_card" />
-
                     <!-- APPOINTMENT LABEL -->
                     <TextView
                         android:layout_width="match_parent"
@@ -208,7 +187,6 @@
                         android:text="Lịch hẹn"
                         android:textSize="13sp"
                         android:textColor="@color/text_secondary_card" />
-
                     <!-- APPOINTMENT -->
                     <TextView
                         android:id="@+id/tvDetailAppointment"
@@ -218,7 +196,6 @@
                         android:text="Thời gian hẹn"
                         android:textSize="15sp"
                         android:textColor="@color/text_primary_card" />
-
                     <!-- DESCRIPTION LABEL -->
                     <TextView
                         android:layout_width="match_parent"
@@ -227,7 +204,6 @@
                         android:text="Mô tả tình trạng thiết bị"
                         android:textSize="13sp"
                         android:textColor="@color/text_secondary_card" />
-
                     <!-- DESCRIPTION -->
                     <TextView
                         android:id="@+id/tvDetailDescription"
@@ -238,7 +214,6 @@
                         android:textSize="15sp"
                         android:textColor="@color/text_primary_card"
                         android:lineSpacingExtra="3dp" />
-
                     <!-- NOTE LABEL -->
                     <TextView
                         android:layout_width="match_parent"
@@ -247,7 +222,6 @@
                         android:text="Ghi chú phân công"
                         android:textSize="13sp"
                         android:textColor="@color/text_secondary_card" />
-
                     <!-- NOTE -->
                     <TextView
                         android:id="@+id/tvDetailNote"
@@ -258,10 +232,8 @@
                         android:textSize="15sp"
                         android:textColor="@color/text_primary_card"
                         android:lineSpacingExtra="3dp" />
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
             <!-- NHAN TIN NHOM -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGroupChat"
@@ -272,16 +244,15 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 android:visibility="gone"
                 app:backgroundTint="@color/accent_gold"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_tech_feedback"
                 app:iconGravity="textStart"
                 app:iconPadding="8dp"
-                app:iconTint="@color/button_primary_text" />
-
-
+                app:iconTint="@color/button_primary_text"
+                android:minHeight="48dp" />
             <!-- START SURVEY -->
             <Button
                 android:id="@+id/btnStartSurvey"
@@ -292,11 +263,11 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 android:backgroundTint="@color/accent_gold"
                 android:stateListAnimator="@null"
-                android:visibility="gone" />
-
+                android:visibility="gone"
+                android:minHeight="48dp" />
             <!-- SURVEY FORM -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/layoutSurveyForm"
@@ -306,16 +277,14 @@
                 android:visibility="gone"
                 app:cardBackgroundColor="@color/card_cream"
                 app:cardCornerRadius="18dp"
-                app:cardElevation="2dp"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/border_card"
                 app:strokeWidth="1dp">
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="18dp">
-
                     <!-- SURVEY TITLE -->
                     <TextView
                         android:layout_width="match_parent"
@@ -324,7 +293,6 @@
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary_card" />
-
                     <!-- DIAGNOSIS LABEL -->
                     <TextView
                         android:layout_width="match_parent"
@@ -335,7 +303,6 @@
                         android:textStyle="bold"
                         android:textColor="@color/text_primary_card"
                         android:labelFor="@id/edtDiagnosis" />
-
                     <!-- DIAGNOSIS INPUT -->
                     <EditText
                         android:id="@+id/edtDiagnosis"
@@ -344,7 +311,7 @@
                         android:layout_marginTop="8dp"
                         android:gravity="top|start"
                         android:hint="Nhập tình trạng lỗi và kết quả kiểm tra (5–2000 ký tự)"
-                        android:textSize="14sp"
+                        android:textSize="16sp"
                         android:textColor="@color/input_text"
                         android:textColorHint="@color/input_hint"
                         android:background="@drawable/bg_register_input"
@@ -352,8 +319,8 @@
                         android:padding="14dp"
                         android:inputType="textMultiLine|textCapSentences"
                         android:maxLength="2000"
-                        android:importantForAutofill="no" />
-
+                        android:importantForAutofill="no"
+                        android:minHeight="52dp" />
                     <!-- RECOMMENDATION LABEL -->
                     <TextView
                         android:layout_width="match_parent"
@@ -364,7 +331,6 @@
                         android:textStyle="bold"
                         android:textColor="@color/text_primary_card"
                         android:labelFor="@id/edtRecommendation" />
-
                     <!-- RECOMMENDATION INPUT -->
                     <EditText
                         android:id="@+id/edtRecommendation"
@@ -373,7 +339,7 @@
                         android:layout_marginTop="8dp"
                         android:gravity="top|start"
                         android:hint="Đề xuất phương án sửa chữa (tối đa 1000 ký tự)"
-                        android:textSize="14sp"
+                        android:textSize="16sp"
                         android:textColor="@color/input_text"
                         android:textColorHint="@color/input_hint"
                         android:background="@drawable/bg_register_input"
@@ -381,8 +347,8 @@
                         android:padding="14dp"
                         android:inputType="textMultiLine|textCapSentences"
                         android:maxLength="1000"
-                        android:importantForAutofill="no" />
-
+                        android:importantForAutofill="no"
+                        android:minHeight="52dp" />
                     <!-- SAVE SURVEY -->
                     <Button
                         android:id="@+id/btnSaveSurvey"
@@ -393,13 +359,12 @@
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:textAllCaps="false"
-                        android:textColor="@color/button_primary_text"
+                        android:textColor="@color/text_primary_card"
                         android:backgroundTint="@color/accent_gold"
-                        android:stateListAnimator="@null" />
-
+                        android:stateListAnimator="@null"
+                        android:minHeight="48dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
             <!-- SURVEY COMPLETED -->
             <TextView
                 android:id="@+id/tvSurveyDone"
@@ -413,7 +378,6 @@
                 android:textColor="@color/status_completed"
                 android:background="@drawable/bg_header_role"
                 android:visibility="gone" />
-
             <!-- CREATE QUOTE -->
             <Button
                 android:id="@+id/btnCreateQuote"
@@ -424,10 +388,11 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 android:backgroundTint="@color/accent_gold"
                 android:stateListAnimator="@null"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:minHeight="48dp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnViewRepairQuotes"
                 android:layout_width="match_parent"
@@ -436,11 +401,11 @@
                 android:text="Xem báo giá đã lập"
                 android:textAllCaps="false"
                 android:textStyle="bold"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 android:visibility="gone"
                 app:backgroundTint="@color/accent_gold"
-                app:cornerRadius="12dp" />
-
+                app:cornerRadius="12dp"
+                android:minHeight="48dp" />
             <!-- REPAIR PROGRESS -->
             <Button
                 android:id="@+id/btnRepairProgress"
@@ -451,11 +416,11 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 android:backgroundTint="@color/accent_gold"
                 android:stateListAnimator="@null"
-                android:visibility="gone" />
-
+                android:visibility="gone"
+                android:minHeight="48dp" />
             <!-- TECHNICIAN UI06 - HOA DON -->
             <Button
                 android:id="@+id/btnViewInvoice"
@@ -466,10 +431,10 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"
-                android:textColor="@color/button_primary_text"
+                android:textColor="@color/text_primary_card"
                 android:backgroundTint="@color/accent_gold"
-                android:stateListAnimator="@null" />
-
+                android:stateListAnimator="@null"
+                android:minHeight="48dp" />
             <!-- TECHNICIAN UI07 - THANH TOAN -->
             <Button
                 android:id="@+id/btnViewPayment"
@@ -482,9 +447,8 @@
                 android:textAllCaps="false"
                 android:textColor="@color/button_secondary_text"
                 android:backgroundTint="@color/card_cream"
-                android:stateListAnimator="@null" />
-
-
+                android:stateListAnimator="@null"
+                android:minHeight="48dp" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

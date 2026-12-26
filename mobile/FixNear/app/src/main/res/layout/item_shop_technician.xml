@@ -7,47 +7,42 @@
     android:background="@drawable/fixnear_manager_cream_card"
     android:orientation="vertical"
     android:padding="16dp">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-
         <TextView
             android:id="@+id/tvName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Tên kỹ thuật viên"
-            android:textColor="#251A14"
+            android:textColor="@color/text_primary_card"
             android:textSize="16sp"
-            android:textStyle="bold"/>
-
+            android:textStyle="bold" />
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Trạng thái"
-            android:textColor="#A5652B"
-            android:textSize="12sp"/>
+            android:textColor="@color/accent_gold_dark"
+            android:textSize="12sp" />
     </LinearLayout>
-
     <TextView
         android:id="@+id/tvEmail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Thông tin liên hệ"
-        android:textColor="#66442F"
-        android:textSize="14sp"/>
-
+        android:textColor="@color/accent_brown"
+        android:textSize="14sp" />
     <TextView
         android:id="@+id/tvExtra"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:text="Thông tin bổ sung"
-        android:textColor="#8B7160"
-        android:textSize="12sp"/>
+        android:textColor="@color/text_secondary_card"
+        android:textSize="12sp" />
 </LinearLayout>

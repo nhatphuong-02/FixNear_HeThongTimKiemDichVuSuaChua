@@ -63,6 +63,7 @@
 </head>
 
 <body>
+    <a class="skip-to-content" href="#main-content">Đi tới nội dung chính</a>
 
     <!-- ================= HEADER ================= -->
 
@@ -196,7 +197,7 @@
 
     <!-- ================= MAIN ================= -->
 
-    <main class="main-content">
+    <main id="main-content" class="main-content" tabindex="-1">
 
         @await Html.PartialAsync("~/Views/Shared/_Breadcrumb.cshtml")
         @RenderBody()

@@ -96,9 +96,7 @@
                 tr.append(el('td', '', row.experienceYears == null ? 'Chưa có thông tin' : `${row.experienceYears} năm`),
                     el('td', '', Number(row.ratingAverage) > 0 ? `${Number(row.ratingAverage).toLocaleString('vi-VN')} / 5` : 'Chưa có đánh giá'),
                     el('td', '', date(row.joinedAt)));
-                const shift = el('a', 'btn btn-sm btn-secondary-fixnear', 'Ca làm việc');
-                shift.href = root + 'MyShops/Shifts?' + new URLSearchParams({ shopId: content.dataset.shop, technicianId: row.technicianId });
-                group.append(detailLink(row), shift,
+                group.append(detailLink(row),
                     action('Gỡ khỏi cửa hàng', () => change(`technicians/${row.technicianShopId}`, 'DELETE', undefined, 'Gỡ kỹ thuật viên này khỏi cửa hàng?'), true));
             } else if (current === 'members') {
                 tr.append(el('td', '', roles[row.shopRole] || 'Chưa xác định'), el('td', '', date(row.joinedAt)));

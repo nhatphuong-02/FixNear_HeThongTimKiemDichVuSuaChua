@@ -50,7 +50,7 @@
             </li>
             break;
     }
-    
+
     @if (isPartner || Model is 3 or 4)
     {
         <li class="nav-item">
@@ -60,14 +60,7 @@
     @if (Model is >= 1 and <= 4)
     {
         <li class="nav-item">
-            @if (Model == 3)
-            {
-                <a class="nav-link" asp-area="" asp-controller="MyShops" asp-action="Shifts">Lịch làm việc</a>
-            }
-            else
-            {
-                <a class="nav-link" asp-area="" asp-controller="ScheduleWeb" asp-action="Index">Lịch sửa chữa</a>
-            }
+            <a class="nav-link" asp-area="" asp-controller="ScheduleWeb" asp-action="Index">Lịch sửa chữa</a>
         </li>
     }
     @if (Model is 0 or 1)

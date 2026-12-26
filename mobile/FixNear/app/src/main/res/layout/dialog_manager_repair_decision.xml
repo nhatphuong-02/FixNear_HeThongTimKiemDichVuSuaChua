@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nội dung popup dùng context màu kem; nút xác nhận do AlertDialog quản lý. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+    <TextView
+        android:id="@+id/decisionDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_primary_card"
+        android:textSize="14sp" />
+    <EditText
+        android:id="@+id/decisionNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:minLines="3"
+        android:maxLength="500"
+        android:gravity="top"
+        android:inputType="textCapSentences|textMultiLine"
+        android:hint="@string/repair_decision_note"
+        android:textSize="16sp"
+        android:textColor="@color/text_primary_card" />
+</LinearLayout>

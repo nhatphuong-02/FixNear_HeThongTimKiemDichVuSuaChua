@@ -12,7 +12,8 @@
 <div class="container technician-home-v31">
     <header class="tech-home-header mb-4">
         <div><h1>Công việc của tôi</h1><p class="mb-0">@User.Identity?.Name · @Model.ShopCount cửa hàng hợp tác</p></div>
-        <a asp-controller="MyShops" asp-action="Shifts" class="btn btn-outline-fixnear"><i class="bi bi-calendar-event me-1"></i>Lịch làm việc</a>
+
+        <a asp-controller="ScheduleWeb" asp-action="Index" class="btn btn-outline-fixnear"><i class="bi bi-calendar-event me-1"></i>Lịch sửa chữa</a>
     </header>
     <section class="fixnear-card fn-tech-board mb-3">
         <nav class="fn-tech-tabs" aria-label="Nhóm công việc">

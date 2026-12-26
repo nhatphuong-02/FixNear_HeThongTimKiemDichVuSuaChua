@@ -76,6 +76,25 @@ public sealed class ProfileApiController(
     // TẢI LÊN VÀ CẬP NHẬT ẢNH ĐẠI DIỆN
     // =========================================================
 
+    // Cùng hợp đồng cập nhật cho mobile ở cả bốn actor; không nhận UserId từ client.
+    [HttpPut("me")]
+    [Authorize(Roles = "1,2,3")]
+    public async Task<IActionResult> Update(
+        FixNear.Features.Profile.DTOs.PersonalProfileInput input, CancellationToken ct)
+    {
+        var name = input.FullName.Trim();
+        if (name.Length < 3 || input.DateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)))
+            return BadRequest(new { message = "Họ tên cần ít nhất 3 ký tự và ngày sinh không được ở tương lai." });
+        var user = await db.User.SingleOrDefaultAsync(u => u.UserId == Uid && u.Status == 1, ct);
+        if (user == null) return NotFound();
+        user.FullName = name;
+        user.DateOfBirth = input.DateOfBirth;
+        user.Gender = input.Gender.HasValue ? input.Gender == 1 : null;
+        user.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(ct);
+        return await Me(ct);
+    }
+
     // Cho phép người dùng tải lên hoặc thay đổi ảnh đại diện.
     // Sử dụng multipart/form-data để nhận tệp ảnh.
     [HttpPost("avatar")]

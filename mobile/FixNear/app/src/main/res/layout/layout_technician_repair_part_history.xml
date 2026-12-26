@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="20dp"
+    app:cardBackgroundColor="@color/card_cream"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/border_card"
+    app:strokeWidth="1dp"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Lịch sử linh kiện"
+            android:textColor="@color/text_primary_card"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Các linh kiện đã được ghi nhận trong yêu cầu sửa chữa."
+            android:textColor="@color/text_secondary_card"
+            android:textSize="13sp" />
+        <TextView
+            android:id="@+id/tvPartHistoryTotal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Tổng giá trị linh kiện: --"
+            android:textColor="@color/accent_brown"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+        <Button
+            android:id="@+id/btnRefreshPartHistory"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:text="Tải lại linh kiện"
+            android:textAllCaps="false"
+            android:backgroundTint="@color/accent_gold"
+            android:textColor="@color/text_primary_card"
+            android:minHeight="48dp" />
+        <ProgressBar
+            android:id="@+id/progressPartHistory"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center"
+            android:layout_marginTop="16dp"
+            android:indeterminateTint="@color/accent_gold"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/tvPartHistoryState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:text="Chưa tải lịch sử linh kiện."
+            android:textColor="@color/text_secondary_card"
+            android:textSize="14sp" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/layoutPartHistoryItems"
+            android:layout_width="match_parent"
+            android:layout_height="420dp"
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            android:scrollbars="vertical" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -7,23 +7,20 @@
     android:layout_marginBottom="14dp"
     app:cardBackgroundColor="@color/card_cream"
     app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
+    app:cardElevation="0dp"
     app:strokeColor="@color/border_card"
     app:strokeWidth="1dp">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="18dp">
-
         <!-- KHACH HANG VA NGAY DANH GIA -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical">
-
             <TextView
                 android:id="@+id/tvTechnicianReviewCustomer"
                 android:layout_width="0dp"
@@ -33,7 +30,6 @@
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary_card" />
-
             <TextView
                 android:id="@+id/tvTechnicianReviewDate"
                 android:layout_width="wrap_content"
@@ -42,9 +38,7 @@
                 android:text="--/--/----"
                 android:textSize="12sp"
                 android:textColor="@color/text_secondary_card" />
-
         </LinearLayout>
-
         <!-- SO SAO -->
         <TextView
             android:id="@+id/tvTechnicianReviewStars"
@@ -54,7 +48,6 @@
             android:text="☆☆☆☆☆"
             android:textSize="23sp"
             android:textColor="@color/accent_gold_dark" />
-
         <!-- NOI DUNG NHAN XET -->
         <TextView
             android:id="@+id/tvTechnicianReviewComment"
@@ -64,7 +57,6 @@
             android:text="Khách hàng không để lại nhận xét."
             android:textSize="14sp"
             android:textColor="@color/text_primary_card" />
-
         <!-- ANH DANH GIA -->
         <ImageView
             android:id="@+id/imgTechnicianReview"
@@ -74,7 +66,6 @@
             android:contentDescription="Ảnh đánh giá của khách hàng"
             android:scaleType="centerCrop"
             android:visibility="gone" />
-
         <!-- SO ANH CON LAI -->
         <TextView
             android:id="@+id/tvTechnicianReviewImagesCount"
@@ -85,7 +76,5 @@
             android:textSize="12sp"
             android:textColor="@color/accent_gold_dark"
             android:visibility="gone" />
-
     </LinearLayout>
-
 </com.google.android.material.card.MaterialCardView>

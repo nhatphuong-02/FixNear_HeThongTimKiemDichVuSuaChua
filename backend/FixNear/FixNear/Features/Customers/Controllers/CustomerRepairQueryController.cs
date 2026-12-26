@@ -209,6 +209,7 @@ public sealed class CustomerRepairQueryController : ControllerBase
                         s.TechnicianId,
                         TechnicianName = s.Technician.User.FullName
                     }).ToList(),
+                HasReviews = _db.Review.Any(review => review.RepairRequestId == r.RepairRequestId && review.Customer.UserId == userId.Value),
                 ScheduleHistory = r.RepairSchedule
                     .Where(s => !s.IsCurrent)
                     .OrderByDescending(s => s.CreatedAt)

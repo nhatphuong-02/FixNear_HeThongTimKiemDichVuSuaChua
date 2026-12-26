@@ -34,9 +34,7 @@ public sealed class WarrantiesController(IWarrantyService service, ILogger<Warra
     {
         51301 => "Phân công kỹ thuật viên hoặc trạng thái bảo hành đã thay đổi. Tải lại yêu cầu.",
         51302 => "Kỹ thuật viên có lịch sửa chữa hoặc bảo hành trùng khung giờ.",
-        51303 => "SQL Server yêu cầu lịch nằm trong ca làm việc. Kiểm tra ca đã tạo và bản cập nhật Upgrade_V32_Warranty_Shift.sql.",
         51304 => "Khách hàng có lịch đã xác nhận trùng khung giờ.",
-        51305 => "Ca làm việc còn gắn với lịch bảo hành hiện hành.",
         2601 or 2627 => "Đã có lịch bảo hành hiện hành hoặc dữ liệu bị trùng. Tải lại yêu cầu.",
         _ => "Có thao tác đồng thời. Vui lòng tải lại và thử lại."
     };

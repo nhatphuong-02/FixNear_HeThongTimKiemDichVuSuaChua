@@ -14,7 +14,7 @@ public sealed class V8Controller : Controller
         ["warranty-requests"]=("Yêu cầu bảo hành", "1234"), ["policies"]=("Chính sách bảo hành", "24"),
         ["proposals"]=("Đề xuất danh mục", "24"), ["travel"]=("Phí di chuyển", "24"),
         ["platform"]=("Phí nền tảng", "4"), ["settlements"]=("Đối soát phí nền tảng", "24"),
-        ["revenue"]=("Thống kê doanh thu", "24"), ["shifts"]=("Ca làm việc kỹ thuật viên", "23"),
+        ["revenue"]=("Thống kê doanh thu", "24"),
         ["catalog"]=("Danh mục hệ thống", "4"), ["admin-dashboard"]=("Tổng quan quản trị", "4"),
         ["admin-technicians"]=("Quản lý kỹ thuật viên", "4"),
         ["admin-users"]=("Quản lý tài khoản", "4"), ["activity"]=("Nhật ký hoạt động", "4"),
@@ -41,7 +41,7 @@ public sealed class V8Controller : Controller
         if (id == "travel" && User.IsInRole("2"))
             return RedirectToAction("Travel", "ShopSettings", new { shopId });
         if (id == "shifts")
-            return RedirectToAction("Shifts", "MyShops", new { shopId, technicianId = Request.Query["technicianId"].ToString() });
+            return RedirectToAction("Index", "ScheduleWeb", new { shopId });
         if (id == "platform")
             return RedirectToAction("Platform", "ShopSettings");
         if (id == "policies")

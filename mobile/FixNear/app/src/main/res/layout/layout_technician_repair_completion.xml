@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="20dp"
+    app:cardBackgroundColor="@color/card_cream"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="@color/border_card"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Hoàn tất sửa chữa"
+            android:textColor="@color/text_primary_card"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Xác nhận sau khi đã thực hiện đầy đủ công việc sửa chữa và ghi nhận linh kiện sử dụng."
+            android:textColor="@color/text_secondary_card"
+            android:textSize="14sp" />
+        <!-- KET QUA SUA CHUA -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Kết quả sửa chữa *"
+            android:textColor="@color/text_primary_card"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+        <EditText
+            android:id="@+id/edtRepairResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="top"
+            android:hint="Nhập kết quả sửa chữa"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLength="1000"
+            style="@style/Widget.FixNear.CreamInput" />
+        <!-- CONG VIEC DA THUC HIEN -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Công việc đã thực hiện"
+            android:textColor="@color/text_primary_card"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+        <EditText
+            android:id="@+id/edtRepairWorkDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="top"
+            android:hint="Mô tả những việc đã làm"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLength="2000"
+            style="@style/Widget.FixNear.CreamInput" />
+        <!-- KHUYEN NGHI -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Khuyến nghị cho khách hàng"
+            android:textColor="@color/text_primary_card"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+        <EditText
+            android:id="@+id/edtRepairRecommendation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="top"
+            android:hint="Nhập khuyến nghị nếu có"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLength="1000"
+            style="@style/Widget.FixNear.CreamInput" />
+        <Button
+            android:id="@+id/btnCompleteRepair"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
+            android:text="Xác nhận hoàn tất"
+            android:textColor="@color/text_primary_card"
+            android:backgroundTint="@color/accent_gold"
+            android:enabled="false"
+            android:minHeight="48dp"
+            android:textAllCaps="false" />
+        <TextView
+            android:id="@+id/tvCompleteRepairMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="Chỉ có thể hoàn tất khi công việc đang sửa chữa"
+            android:textColor="@color/text_secondary_card"
+            android:textSize="12sp" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

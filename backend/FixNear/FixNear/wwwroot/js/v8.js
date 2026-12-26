@@ -304,7 +304,7 @@
             }, 'btn btn-outline-danger');
     }
     function proposalBody(fd) { let kind = num(fd, 'kind'); return { kind, categoryId: kind === 1 ? opt(fd, 'categoryId') : null, name: txt(fd, 'name'), code: txt(fd, 'code') || null, unit: txt(fd, 'unit') || null, description: txt(fd, 'description'), suggestedPrice: num(fd, 'suggestedPrice') }; }
-    async function proposalForm(parent, title, item, submit) { let cats = (await lookup('categoryId')).map(r => [r.value, r.name]); const d = form(parent, title, [f('kind', 'Loại đề xuất', 'select', choices(['Dịch vụ', 'Hạng mục', 'Linh kiện']), item?.kind || 1), f('categoryId', 'Nhóm dịch vụ', 'select', cats, item?.categoryId, false), f('name', 'Tên', 'text', [], item?.name), f('code', 'Mã danh mục (hạng mục/linh kiện)', 'text', [], item?.code, false), f('unit', 'Đơn vị', 'text', [], item?.unit, false), f('description', 'Mô tả', 'textarea', [], item?.description), f('suggestedPrice', 'Giá đề xuất', 'number', [], item?.suggestedPrice || 0)], submit); const fm = d.querySelector('form'), sync = () => { let service = fm.elements.kind.value === '1'; fm.elements.categoryId.disabled = !service; fm.elements.categoryId.required = service; fm.elements.code.required = !service; }; fm.elements.kind.onchange = sync; sync(); return d; }
+    async function proposalForm(parent, title, item, submit) { let cats = (await lookup('categoryId')).map(r => [r.value, r.name]); const d = form(parent, title, [f('kind', 'Loại đề xuất', 'select', choices(['Dịch vụ', 'Hạng mục', 'Linh kiện']), item?.kind || 1), f('categoryId', 'Nhóm dịch vụ', 'select', cats, item?.categoryId, false), f('name', 'Tên', 'text', [], item?.name), f('unit', 'Đơn vị', 'text', [], item?.unit, false), f('description', 'Mô tả', 'textarea', [], item?.description), f('suggestedPrice', 'Giá đề xuất', 'number', [], item?.suggestedPrice || 0)], submit); const fm = d.querySelector('form'), sync = () => { let service = fm.elements.kind.value === '1'; fm.elements.categoryId.disabled = !service; fm.elements.categoryId.required = service;  }; fm.elements.kind.onchange = sync; sync(); return d; }
     // Chọn yêu cầu theo tên, không yêu cầu khách hàng nhập mã hệ thống.
     async function createComplaint() {
         const opts = (await lookup('repairRequestId')).map(r => [r.value, r.name]);
@@ -472,34 +472,6 @@
             revenueTable(rows, "Chi tiết theo ngày", d.daily, true);
             return;
         }
-        if (module === 'shifts') {
-            const shop = num(values(), 'shopId');
-            if (role === 2 && !shop) {
-                rows.append(el('p', 'Chọn cửa hàng.'));
-                return;
-            }
-            const d = await api('api/work-shifts?' + dateQuery());
-            const techs = role === 2 ? await techOptions(shop) : [];
-            const names = new Map(techs.map(([i, n]) => [i, n]));
-            const requestedTech = Number(new URLSearchParams(location.search).get('technicianId'));
-            const selectedTech = role === 2 && techs.some(([id]) => Number(id) === requestedTech) ? requestedTech : null;
-            const a = d.shifts.filter(s => !selectedTech || Number(s.technicianId) === selectedTech).map(s => ({ ...s, technicianName: names.get(s.technicianId) || 'Kỹ thuật viên' }));
-            cardList(a, r => r.technicianName, async (r) => {
-                showDetail('Chi tiết ca làm việc', r, null);
-                if (role === 2)
-                    button(actions, 'Hủy ca làm việc', async () => {
-                        if (await window.fixnearConfirm('Xác nhận hủy ca?')) {
-                            await api('api/work-shifts/shops/' + shop + '/' + r.id, 'DELETE');
-                            await load();
-                        }
-                    }, 'btn btn-outline-danger');
-            });
-            rows.append(el('h3', 'Lịch hẹn trong khoảng thời gian', 'h5 mt-4'));
-            render(d.appointments, rows);
-            if (role === 2)
-                form(rows, 'Tạo ca làm việc', [f('technicianId', 'Kỹ thuật viên', 'select', techs, selectedTech || ''), f('start', 'Bắt đầu (giờ Việt Nam)', 'datetime-local'), f('end', 'Kết thúc (giờ Việt Nam)', 'datetime-local')], fd => api('api/work-shifts/shops/' + shop, 'POST', { technicianId: num(fd, 'technicianId'), start: txt(fd, 'start') + ':00+07:00', end: txt(fd, 'end') + ':00+07:00' }));
-            return;
-        }
         if (module === 'admin-dashboard') {
             const d = await api('api/admin/dashboard');
             const grid = el('div', undefined, 'v8-card-grid');
@@ -661,7 +633,7 @@
     $('v8Next').onclick = () => { page++; refresh().catch(e => msg(e.message, true)); };
     filters.onsubmit = e => { e.preventDefault(); page = 1; refresh().catch(e => msg(e.message, true)); };
     (async () => {
-        if (['policies', 'travel', 'media', 'shifts', 'revenue', 'settlements', 'proposals'].includes(module) && role !== 3)
+        if (['policies', 'travel', 'media', 'revenue', 'settlements', 'proposals'].includes(module) && role !== 3)
             filter('shopId', 'Cửa hàng', await shopOptions(), queryShop || '');
         if (states[module])
             filter(module === 'warranty-requests' ? 'status' : 'state', 'Trạng thái', choices(states[module].slice(1)));
@@ -671,7 +643,7 @@
             filter('kind', 'Loại chính sách', choices(['Dịch vụ', 'Hạng mục', 'Linh kiện']), 1);
         if (module === 'settlements')
             filter('settled', 'Đối soát', [['true', 'Đã đối soát'], ['false', 'Chưa đối soát']]);
-        if (['shifts', 'revenue'].includes(module)) dateFilter();
+        if (['revenue'].includes(module)) dateFilter();
         if (module === 'revenue') {
             const period = addField(filters, 'period', 'Khoảng thời gian', 'select', [['day','Hôm nay'],['week','Tuần này'],['month','Tháng này'],['year','Năm nay'],['custom','Tùy chọn']], 'month', false);
             const setRange = () => {

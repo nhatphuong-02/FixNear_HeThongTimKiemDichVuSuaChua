@@ -9,32 +9,27 @@
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="@color/card_cream"
-    app:cardCornerRadius="16dp"
+    app:cardCornerRadius="18dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/border_card"
     app:strokeWidth="1dp">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="top"
         android:padding="16dp">
-
         <!-- ICON THONG BAO -->
         <FrameLayout
             android:layout_width="44dp"
             android:layout_height="44dp">
-
             <ImageView
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_tech_notification"
                 android:contentDescription="Thông báo" />
-
         </FrameLayout>
-
         <!-- NOI DUNG THONG BAO -->
         <LinearLayout
             android:layout_width="0dp"
@@ -42,7 +37,6 @@
             android:layout_weight="1"
             android:layout_marginStart="10dp"
             android:orientation="vertical">
-
             <!-- TIEU DE -->
             <TextView
                 android:id="@+id/tvNotificationTitle"
@@ -51,7 +45,6 @@
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary_card" />
-
             <!-- NOI DUNG -->
             <TextView
                 android:id="@+id/tvNotificationBody"
@@ -61,7 +54,6 @@
                 android:textSize="13sp"
                 android:lineSpacingExtra="3dp"
                 android:textColor="@color/text_secondary_card" />
-
             <!-- THOI GIAN VA TRANG THAI -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -69,7 +61,6 @@
                 android:layout_marginTop="12dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
-
                 <TextView
                     android:id="@+id/tvNotificationTime"
                     android:layout_width="0dp"
@@ -77,7 +68,6 @@
                     android:layout_weight="1"
                     android:textSize="11sp"
                     android:textColor="@color/text_secondary_card" />
-
                 <TextView
                     android:id="@+id/tvNotificationReadStatus"
                     android:layout_width="wrap_content"
@@ -85,11 +75,8 @@
                     android:textSize="11sp"
                     android:textStyle="bold"
                     android:textColor="@color/accent_gold" />
-
             </LinearLayout>
-
         </LinearLayout>
-
         <!-- DAU HIEU CHUA DOC -->
         <View
             android:id="@+id/viewNotificationUnread"
@@ -99,7 +86,5 @@
             android:layout_marginTop="6dp"
             android:background="@color/accent_gold"
             android:visibility="gone" />
-
     </LinearLayout>
-
 </com.google.android.material.card.MaterialCardView>

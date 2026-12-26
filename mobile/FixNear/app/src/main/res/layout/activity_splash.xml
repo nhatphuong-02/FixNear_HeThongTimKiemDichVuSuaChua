@@ -4,9 +4,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#151210"
+    android:background="@color/background_dark"
     android:fitsSystemWindows="true">
-
     <!-- NHÓM NỘI DUNG CĂN GIỮA -->
     <LinearLayout
         android:id="@+id/splashContent"
@@ -20,7 +19,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
-
         <!-- LOGO -->
         <androidx.cardview.widget.CardView
             android:id="@+id/cardLogo"
@@ -29,50 +27,44 @@
             android:layout_marginBottom="28dp"
             app:cardCornerRadius="66dp"
             app:cardElevation="8dp"
-            app:cardBackgroundColor="#FFF8F1">
-
+            app:cardBackgroundColor="@color/card_cream">
             <ImageView
                 android:id="@+id/ivLogo"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:src="@drawable/logo_fixnear"
                 android:scaleType="centerCrop"
-                android:contentDescription="Logo FixNear"/>
+                android:contentDescription="Logo FixNear" />
         </androidx.cardview.widget.CardView>
-
         <!-- TÊN THƯƠNG HIỆU -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="horizontal">
-
             <TextView
                 android:id="@+id/tvFix"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="FIX"
-                android:textColor="#D8975B"
+                android:text="Fix"
+                android:textColor="@color/text_primary_dark"
                 android:textSize="36sp"
-                android:textStyle="bold"/>
-
+                android:textStyle="bold" />
             <TextView
                 android:id="@+id/tvNear"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="NEAR"
-                android:textColor="#FFF4EA"
+                android:text="Near"
+                android:textColor="@color/accent_gold"
                 android:textSize="36sp"
-                android:textStyle="bold"/>
+                android:textStyle="bold" />
         </LinearLayout>
-
         <!-- ĐƯỜNG NHẤN -->
         <View
             android:layout_width="52dp"
             android:layout_height="3dp"
             android:layout_marginTop="18dp"
-            android:background="#D8975B"/>
-
+            android:background="@color/accent_gold" />
         <!-- SLOGAN -->
         <TextView
             android:id="@+id/tvTagline"
@@ -83,8 +75,7 @@
             android:text="Tìm dịch vụ gần bạn"
             android:textColor="#E0A16D"
             android:textSize="19sp"
-            android:textStyle="bold"/>
-
+            android:textStyle="bold" />
         <!-- MÔ TẢ -->
         <TextView
             android:id="@+id/tvDescription"
@@ -93,12 +84,39 @@
             android:layout_marginTop="12dp"
             android:gravity="center"
             android:lineSpacingExtra="5dp"
-            android:text="Sửa chữa thiết bị và tiện ích tại nhà&#10;nhanh chóng, thuận tiện và tin cậy"
-            android:textColor="#C7B9AF"
-            android:textSize="14sp"/>
-
+            android:text="Sửa chữa thiết bị và tiện ích tại nhà&#xA;nhanh chóng, thuận tiện và tin cậy"
+            android:textColor="@color/text_hint_dark"
+            android:textSize="14sp" />
+        <ProgressBar
+            android:id="@+id/splashLoading"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="180dp"
+            android:layout_height="4dp"
+            android:layout_marginTop="24dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/accent_gold" />
+        <TextView
+            android:id="@+id/splashState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="Đang chuẩn bị dữ liệu…"
+            android:textColor="@color/text_secondary_dark"
+            android:textSize="13sp" />
+        <Button
+            android:id="@+id/splashRetry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Thử lại"
+            android:visibility="gone" />
+        <Button
+            android:id="@+id/splashLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Đăng nhập tài khoản"
+            android:visibility="gone" />
     </LinearLayout>
-
     <!-- FOOTER -->
     <TextView
         android:layout_width="match_parent"
@@ -109,6 +127,5 @@
         android:textColor="#796B62"
         android:textSize="10sp"
         android:letterSpacing="0.12"
-        app:layout_constraintBottom_toBottomOf="parent"/>
-
+        app:layout_constraintBottom_toBottomOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kích thước và nhãn dùng chung cho hóa đơn/báo giá; màu lấy từ design system. -->
+    <dimen
+        name="document_panel_padding">18dp</dimen>
+    <dimen
+        name="document_section_gap">12dp</dimen>
+    <string
+        name="document_refresh">Tải lại dữ liệu</string>
+    <string
+        name="document_invoice_title">Thông tin hóa đơn</string>
+    <string
+        name="document_quote_title">Thông tin báo giá</string>
+    <string
+        name="document_line_items">Chi tiết hạng mục</string>
+    <string
+        name="document_empty_lines">Chưa có hạng mục.</string>
+    <string
+        name="repair_decision_accept">Tiếp nhận</string>
+    <string
+        name="repair_decision_reject">Từ chối</string>
+    <string
+        name="repair_decision_note">Ghi chú hoặc lý do</string>
+    <style
+        name="Widget.FixNear.CreamInput"
+        parent="Widget.AppCompat.EditText">
+        <item
+            name="android:minHeight">52dp</item>
+        <item
+            name="android:padding">12dp</item>
+        <item
+            name="android:textSize">16sp</item>
+        <item
+            name="android:textColor">@color/text_primary_card</item>
+        <item
+            name="android:textColorHint">@color/text_secondary_card</item>
+        <item
+            name="android:background">@drawable/bg_form_field_cream</item>
+        <item
+            name="android:backgroundTint">@null</item>
+    </style>
+</resources>

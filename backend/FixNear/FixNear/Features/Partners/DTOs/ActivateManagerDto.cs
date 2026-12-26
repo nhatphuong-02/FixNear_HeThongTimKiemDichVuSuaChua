@@ -11,5 +11,6 @@ public sealed class ActivateManagerDto
     public string Code { get; set; } = "";
 
     [Required, MinLength(8), MaxLength(128)]
+    [FixNear.Infrastructure.Validation.StrongPassword]
     public string Password { get; set; } = "";
 }

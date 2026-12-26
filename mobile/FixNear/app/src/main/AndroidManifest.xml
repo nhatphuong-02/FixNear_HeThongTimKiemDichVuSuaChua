@@ -1,225 +1,358 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-
     <!-- PERMISSIONS -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-
+    <uses-permission
+        android:name="android.permission.INTERNET" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission
+        android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission
+        android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION" />
     <application
         android:name=".FixNearApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/logo_fixnear"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@drawable/logo_fixnear"
         android:supportsRtl="true"
         android:theme="@style/Theme.Fixnear"
-        android:usesCleartextTraffic="true">
-
+        android:usesCleartextTraffic="${allowCleartext}">
+        <activity
+            android:name=".features.shared.operations.RoleFunctionsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.partner.shop.PartnerShopFormActivity"
+            android:exported="false" />
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="fixnear_updates" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/fn_ic_notification" />
+        <service
+            android:name=".core.push.FixNearMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action
+                    android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".core.push.PushTokenJobService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="true" />
+        <activity
+            android:name=".features.shared.notification.NotificationCenterActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.shared.notification.PushSettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.shared.notification.NotificationRouteActivity"
+            android:exported="false">
+            <intent-filter>
+                <action
+                    android:name="com.example.fixnear.OPEN_NOTIFICATION" />
+                <category
+                    android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".features.shared.account.AccountCenterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.account.PersonalInfoActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.account.AccountSecurityActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.account.CustomerAddressesActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.assistant.AssistantActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.assistant.DiagnosisActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.warranty.WarrantyCenterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.warranty.WarrantyDetailActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.warranty.WarrantyActionActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.operations.WorkflowHubActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.operations.ShopWorkspaceActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.operations.WorkShiftsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.operations.StoreFinanceActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.operations.ComplaintsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.operations.CatalogProposalsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.operations.BillingActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.auth.register.VerifyEmailActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.operations.ShopCatalogActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".features.shared.operations.QuoteReadActivity"
+            android:exported="false" />
         <!-- SPLASH -->
         <activity
-            android:name=".ui.splash.SplashActivity"
+            android:name=".features.auth.splash.SplashActivity"
             android:exported="true"
             android:theme="@style/Theme.Fixnear.Starting">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action
+                    android:name="android.intent.action.MAIN" />
+                <category
+                    android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
         <!-- AUTH -->
         <activity
-            android:name=".ui.auth.LoginActivity"
+            android:name=".features.auth.login.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.auth.RegisterActivity"
+            android:name=".features.auth.register.RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.auth.ChooseRegisterRoleActivity"
+            android:name=".features.auth.register.ChooseRegisterRoleActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.auth.RoleRegisterActivity"
+            android:name=".features.auth.register.RoleRegisterActivity"
             android:exported="false" />
-
         <!-- CUSTOMER HOME / PROFILE -->
         <activity
-            android:name=".ui.home.HomeActivity"
+            android:name=".features.customer.home.HomeActivity"
             android:exported="false" />
-
         <!-- PROFILE -->
         <activity
-            android:name=".ui.profile.ProfileActivity"
+            android:name=".features.customer.profile.ProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
         <!-- TECHNICIAN -->
         <activity
-            android:name=".ui.assignment.AssignmentActivity"
+            android:name=".features.technician.assignment.AssignmentActivity"
             android:exported="false" />
-
         <activity
-            android:name=".ui.assignment.AssignmentDetailActivity"
+            android:name=".features.technician.assignment.AssignmentDetailActivity"
             android:exported="false" />
-
         <activity
-            android:name=".ui.quote.CreateQuoteActivity"
+            android:name=".features.technician.quote.CreateQuoteActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
-            android:name=".ui.quote.QuoteDetailActivity"
+            android:name=".features.technician.quote.QuoteDetailActivity"
             android:exported="false" />
-
         <activity
-            android:name=".ui.repair.RepairProgressActivity"
+            android:name=".features.technician.repair.RepairProgressActivity"
             android:exported="false" />
-
         <activity
-            android:name=".ui.invoice.TechnicianInvoiceActivity"
+            android:name=".features.technician.invoice.TechnicianInvoiceActivity"
             android:exported="false" />
-
         <activity
-            android:name=".ui.payment.TechnicianPaymentActivity"
+            android:name=".features.technician.payment.TechnicianPaymentActivity"
             android:exported="false" />
-
         <activity
-            android:name=".ui.review.TechnicianReviewsActivity"
+            android:name=".features.technician.review.TechnicianReviewsActivity"
             android:exported="false" />
-
-
         <!-- CUSTOMER REPAIR -->
         <activity
-            android:name=".ui.home.CustomerRepairRequestsActivity"
+            android:name=".features.customer.repair.CustomerRepairRequestsActivity"
             android:exported="false" />
-
         <activity
-            android:name=".ui.home.CustomerRepairDetailActivity"
+            android:name=".features.customer.repair.CustomerRepairDetailActivity"
             android:exported="false" />
-
         <activity
-            android:name=".ui.home.CustomerUpcomingSchedulesActivity"
+            android:name=".features.customer.schedule.CustomerUpcomingSchedulesActivity"
             android:exported="false" />
-
         <!-- CUSTOMER HOME / SEARCH -->
         <activity
-            android:name=".ui.home.CreateRepairRequestActivity"
+            android:name=".features.customer.repair.CreateRepairRequestActivity"
             android:exported="false" />
-
-
         <!-- CUSTOMER QUOTES -->
         <activity
-            android:name=".ui.home.CustomerQuotesActivity"
+            android:name=".features.customer.quote.CustomerQuotesActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.home.CustomerQuoteDetailActivity"
+            android:name=".features.customer.quote.CustomerQuoteDetailActivity"
             android:exported="false" />
-
-
         <!-- CUSTOMER CHAT -->
         <activity
-            android:name=".ui.home.CustomerConversationsActivity"
+            android:name=".features.customer.chat.CustomerConversationsActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.home.CustomerChatActivity"
+            android:name=".features.shared.chat.CustomerChatActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
         <!-- CUSTOMER NOTIFICATIONS -->
         <activity
-            android:name=".ui.home.CustomerNotificationsActivity"
+            android:name=".features.customer.notification.CustomerNotificationsActivity"
             android:exported="false" />
-
         <!-- CUSTOMER BILLING / REVIEW -->
         <activity
-            android:name=".ui.home.CustomerBillingActivity"
+            android:name=".features.customer.billing.CustomerBillingActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.home.CustomerReviewActivity"
+            android:name=".features.customer.review.MyReviewsActivity"
             android:exported="false" />
-
+        <activity
+            android:name=".features.customer.review.CustomerReviewActivity"
+            android:exported="false" />
         <!-- MANAGER -->
         <!-- CUSTOMER PROFILE -->
-
         <!-- MANAGER HOME -->
         <activity
-            android:name=".ui.manager.ManagerHomeActivity"
+            android:name=".features.manager.home.ManagerHomeActivity"
             android:exported="false" />
         <!-- THONG TIN CA NHAN KY THUAT VIEN -->
         <activity
-            android:name=".ui.account.TechnicianPersonalInfoActivity"
+            android:name=".features.technician.profile.TechnicianPersonalInfoActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <!-- HO SO CHUYEN MON KY THUAT VIEN -->
         <activity
-            android:name=".ui.account.TechnicianProfessionalProfileActivity"
+            android:name=".features.technician.profile.TechnicianProfessionalProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <!-- MANAGER SHOP MANAGEMENT -->
         <activity
-            android:name=".ui.manager.ShopProfileActivity"
+            android:name=".features.manager.shop.ShopProfileActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.manager.ShopMembersActivity"
+            android:name=".features.manager.member.ShopMembersActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.manager.ShopServicesActivity"
+            android:name=".features.manager.service.ShopServicesActivity"
             android:exported="false" />
         <!-- LOI MOI HOP TAC KY THUAT VIEN -->
         <activity
-            android:name=".ui.account.TechnicianInvitationsActivity"
+            android:name=".features.technician.invitation.TechnicianInvitationsActivity"
             android:exported="false" />
         <!-- CUA HANG CUA KY THUAT VIEN -->
         <activity
-            android:name=".ui.account.TechnicianMyShopsActivity"
+            android:name=".features.technician.shop.TechnicianMyShopsActivity"
             android:exported="false" />
-
         <!-- MANAGER REPAIR -->
         <activity
-            android:name=".ui.manager.ManagerRepairRequestsActivity"
+            android:name=".features.manager.repair.ManagerRepairRequestsActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.manager.ManagerRepairDetailActivity"
+            android:name=".features.manager.repair.ManagerRepairDetailActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.manager.ManagerSchedulesActivity"
+            android:name=".features.manager.schedule.ManagerSchedulesActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.manager.ManagerAssignActivity"
+            android:name=".features.manager.assignment.ManagerAssignActivity"
             android:exported="false" />
-
         <!-- MANAGER CHAT -->
         <activity
-            android:name=".ui.manager.ManagerChatListActivity"
+            android:name=".features.manager.chat.ManagerChatListActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.account.TechnicianAccountActivity"
+            android:name=".features.technician.account.TechnicianAccountActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <!-- TECHNICIAN LICH LAM VIEC -->
         <activity
-            android:name=".ui.account.TechnicianScheduleActivity"
+            android:name=".features.technician.schedule.TechnicianScheduleActivity"
             android:exported="false" />
         <!-- TECHNICIAN BAO MAT TAI KHOAN -->
         <activity
-            android:name=".ui.account.TechnicianAccountSecurityActivity"
+            android:name=".features.technician.security.TechnicianAccountSecurityActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <!-- TECHNICIAN HO TRO VA TRO GIUP -->
         <activity
-            android:name=".ui.account.TechnicianHelpActivity"
+            android:name=".features.technician.help.TechnicianHelpActivity"
             android:exported="false" />
         <!-- TECHNICIAN - THONG BAO -->
         <activity
-            android:name=".ui.notification.TechnicianNotificationActivity"
+            android:name=".features.technician.notification.TechnicianNotificationActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.review.TechnicianReviewImagesActivity"
+            android:name=".features.technician.review.TechnicianReviewImagesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.customer.catalog.CustomerCatalogActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.customer.discovery.NearbyShopsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.customer.shop.ShopDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.customer.shop.ShopReviewsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.technician.review.TechnicianFeedbackActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.partner.home.PartnerHomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.partner.requests.PartnerRequestsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".features.shared.warranty.WarrantyPoliciesActivity"
             android:exported="false" />
     </application>
-
 </manifest>
