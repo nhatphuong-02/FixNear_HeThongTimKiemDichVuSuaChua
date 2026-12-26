@@ -58,7 +58,7 @@ interface ShopTechnicianApi {
 
 object ShopTechnicianNetwork {
 
-    private const val BASE_URL = "http://192.168.100.156:5150/"
+    private const val BASE_URL = "http://192.168.1.140:5150/"
 
     val api: ShopTechnicianApi by lazy {
         Retrofit.Builder()

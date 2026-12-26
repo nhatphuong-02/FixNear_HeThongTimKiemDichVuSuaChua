@@ -4,7 +4,6 @@ import com.example.fixnear.data.dto.catalog.CustomerServiceItem
 import java.text.Normalizer
 import java.util.Locale
 
-/** Accent-insensitive Vietnamese search; category and keyword filters are combined. */
 fun filterServices(
     services: List<CustomerServiceItem>,
     categoryId: Int?,

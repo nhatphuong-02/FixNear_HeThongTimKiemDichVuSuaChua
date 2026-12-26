@@ -7,7 +7,7 @@ if (file("google-services.json").exists()) {
 
 // Override locally with -Pfixnear.apiBaseUrl=http://10.0.2.2:5150/ for the emulator.
 val apiBaseUrl =
-    providers.gradleProperty("fixnear.apiBaseUrl").orElse("http://192.168.100.156:5150/").get()
+    providers.gradleProperty("fixnear.apiBaseUrl").orElse("http://192.168.1.140:5150/").get()
 
 require(apiBaseUrl.matches(Regex("https?://[A-Za-z0-9.\\-\\[\\]:]+(?:/[A-Za-z0-9_./-]*)?/"))) {
     "fixnear.apiBaseUrl must be an http(s) base URL ending in /"
